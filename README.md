@@ -1,0 +1,60 @@
+[繁體中文](README.md) · [English](README.en.md) · [简体中文](README.zh-CN.md)
+
+# vmrun 管理工具（流浪翰加強版）
+
+**Windows 桌面工具，整合 VMware Workstation 的虛擬機操作、網路診斷與連接埠轉送。**
+
+在 Windows Server 2016 上，我曾遇到 Workstation 26H2 因找不到 `SetDialogDpiChangeBehavior` 而無法開啟主視窗。同一台主機上的 `vmrun` 卻仍能列出、啟動和管理虛擬機。這個落差催生了 vmrun Manager。
+
+3.2 沿用已安裝的 VMware 引擎，將 **47 個 vmrun 指令**整理成可搜尋的表單。平常用滑鼠操作，需要排錯或寫腳本時，就從視窗底部查看對應指令。
+
+## 從快照開始
+
+按 **Ctrl+K**，輸入 `snapshot`，就能找到列出、建立、刪除和還原快照的操作。想先確認現況，請選「列出快照」。底部可複製指令，**Ctrl+H** 可查看這次工作階段的紀錄。
+
+![搜尋 snapshot 後列出的四種快照操作](docs/images/search-0.png)
+
+## 連不上服務時，先看哪裡？
+
+假設要把主機的 TCP 18080 轉到虛擬機的 8080。按 **Alt+4** 開啟網路，依序確認下列項目。
+
+| 分頁 | 要確認的事 |
+| --- | --- |
+| 虛擬機網卡 | 確認實際連線模式、IPv4 和閘道來源。選「測試上網」可從 Windows 客體測試 HTTPS。 |
+| VMware NAT 轉送 | 使用 VMware NAT 時，在對應的 VMnet 設定 TCP 或 UDP 規則。 |
+| Windows PortProxy | 若改由 Windows 主機接收 TCP，指定監聽 IPv4、連接埠及目的地，例如 `192.0.2.10:18080 → 192.168.56.50:8080`。 |
+
+同一個入口請選一種轉送方式。主機顯示「監聽中」時，仍要確認客體服務、防火牆和外部用戶端的連線結果。工具不會自動開放防火牆。
+
+![網卡、VMware NAT 轉送與 Windows PortProxy 各自獨立](docs/images/network-0.png)
+
+*兩張圖都是 3.2 實際操作畫面。截圖時使用空白清單，因此沒有主機識別資料或客體 IP。*
+
+## 日常維運
+
+- **電源與硬體**　支援背景啟動、暫停、繼續和正常關機。修改 CPU、核心數與記憶體前會檢查關機狀態，套用前備份 VMX。
+- **網卡熱切換**　在支援的環境中，可切換 NAT、橋接和僅主機模式。切換會短暫斷線，請先保留其他管理管道。
+- **客體操作**　傳送檔案、管理共用資料夾、列出程序與執行程式。部分操作需要 VMware Tools 和客體帳密。
+- **VNC 與密碼**　可啟動 UltraVNC Viewer 連至本機回送位址。可選擇用目前 Windows 使用者的 DPAPI 記住虛擬機解密密碼。客體登入密碼另行輸入。
+- **操作習慣**　預設繁體中文，另有英文、簡體中文與深淺色。按 **F1** 搜尋 20 組熱鍵，**Alt+1 至 Alt+0** 切換十個分頁。
+
+## 從原始碼執行
+
+使用 64 位元 Windows、Windows PowerShell 5.1 和含 WPF、C# 編譯器的 .NET Framework 4.x。請先安裝 VMware Workstation，確認 `%ProgramFiles%\VMware\VMware Workstation` 內有 `vmrun.exe` 和 `vmcli.exe`。VNC 功能另需 `%ProgramFiles%\uvnc\UltraVNC\vncviewer.exe`。
+
+```powershell
+git clone https://github.com/eric2100/vmrun-manager.git
+cd vmrun-manager
+.\Build.ps1
+.\Vmrun32.exe
+```
+
+建置腳本會執行測試並產生單一 EXE。第一次開啟按 **Ctrl+O** 匯入既有的 `.vmx`，先用測試機驗證相容性。程式設定儲存在 `%LOCALAPPDATA%\VmrunManager`。
+
+## 使用範圍與回報
+
+工具在 VMware 主機上執行。VNC 預設限本機，遠端存取需自行安排安全通道。PortProxy 僅支援 IPv4 TCP，修改可能需要系統管理員權限。「測試上網」會從客體連至 `https://example.com`。表單測試涵蓋 47 個指令，實際支援程度仍取決於 VMware 版本、主機與客體設定。
+
+請在 [Issues](https://github.com/eric2100/vmrun-manager/issues) 提供 Windows、Workstation 和工具版本、重現步驟及預期與實際結果。分享指令、截圖或紀錄前，請移除帳密、主機名稱、IP、MAC 位址與私人路徑。
+
+本專案由社群獨立開發。VMware Workstation 及 UltraVNC 需另行取得。

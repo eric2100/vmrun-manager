@@ -1,0 +1,260 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Net.Sockets;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Markup;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Microsoft.Win32;
+
+partial class Manager {
+    static readonly string Folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"VmrunManager");
+    static readonly string Catalog=Path.Combine(Folder,"machines.txt");
+    static readonly string Run=Path.Combine(Machine.Root,"vmrun.exe");
+    static readonly string Cli=Path.Combine(Machine.Root,"vmcli.exe");
+    readonly Window window;
+    readonly ListBox list;
+    readonly List<string> paths=new List<string>();
+    readonly HashSet<string> paused=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    readonly DispatcherTimer timer=new DispatcherTimer { Interval=TimeSpan.FromSeconds(8) };
+    bool busy, polling;
+    Machine current;
+    T Find<T>(string id) where T:FrameworkElement { return (T)window.FindName(id); }
+    Button Btn(string id) { return Find<Button>(id); }
+    TextBlock Text(string id) { return Find<TextBlock>(id); }
+    void Status(string text) { Text("Info").Text=text; Text("Info").ToolTip=text; }
+    bool Confirm(string msg) {
+        return Prompt(msg,true);
+    }
+
+    [STAThread]
+    public static void Main(string[] args) {
+        try {
+            var app=new Application();
+            Lang.Load(Pref);
+            if(args.Length==1&&args[0]=="--switch-test"){CheckSwitch(app);return;}
+            if(args.Length==3&&args[0]=="--audit"){Lang.Index=int.Parse(args[1]);Lang.Dark=args[2]=="1";}
+            if(args.Length==1&&args[0]=="--check"){CheckProfiles();return;}
+            var manager=new Manager();
+            if(args.Length>=1&&args[0]=="--audit"){manager.TestKeys();manager.Audit();return;}
+            app.Run(manager.window);
+        } catch(Exception e) {
+            Environment.ExitCode=1;
+            if(args.Length!=0)Console.Error.WriteLine(e.ToString());else MessageBox.Show(e.Message,Lang.T("啟動失敗"));
+        }
+    }
+    Manager() {
+        using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml"))
+            window=ReadWindow(stream);
+        list=Find<ListBox>("Machines");
+        InitPlus();InitAppearance();InitKeys();
+        window.Width=Math.Min(window.Width,SystemParameters.WorkArea.Width);window.Height=Math.Min(window.Height,SystemParameters.WorkArea.Height);
+        Directory.CreateDirectory(Folder);
+        if(File.Exists(Catalog)) paths.AddRange(File.ReadAllLines(Catalog).Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase));
+        foreach(var path in paths) AddRow(path);
+        list.SelectionChanged+=delegate { SelectVm(); };
+        Btn("Add").Click+=delegate {
+            var dialog=new OpenFileDialog { Filter=Lang.T("VMware 虛擬機 (*.vmx)|*.vmx"), CheckFileExists=true };
+            if(dialog.ShowDialog(window)!=true) return;
+            try {
+                string path=dialog.FileName;
+                Machine.Load(path);
+                int index=paths.FindIndex(item=>String.Equals(item,path,StringComparison.OrdinalIgnoreCase));
+                if(index<0) {
+                    paths.Add(path); AddRow(path); Save(); index=paths.Count-1;
+                }
+                list.SelectedIndex=index;
+            } catch(Exception e) { Status(e.Message); }
+        };
+        Btn("Remove").Click+=delegate {
+            int index=list.SelectedIndex;
+            if(index<0 || !Confirm(Lang.T("只從清單移除這台虛擬機？磁碟和設定檔會保留。"))) return;
+            paths.RemoveAt(index);
+            list.Items.RemoveAt(index);
+            try { Save(); } catch(Exception e) { Status(e.Message); }
+            list.SelectedIndex=paths.Count-1;
+        };
+        Btn("Start").Click+=delegate { Power("start"); };
+        Btn("Stop").Click+=delegate { Power("stop"); };
+        Btn("Restart").Click+=delegate { Power("reset"); };
+        Btn("Pause").Click+=delegate { if(current!=null) Power(paused.Contains(current.FilePath)?"unpause":"pause"); };
+        Btn("Refresh").Click+=delegate { Execute(Preview); };
+        Btn("Vnc").Click+=delegate { Execute(Connect); };
+        Btn("Settings").Click+=delegate { Execute(Settings); };
+        timer.Tick+=delegate { Poll(); };
+        window.Loaded+=delegate {
+            if(paths.Count>0) list.SelectedIndex=Math.Max(0,paths.FindIndex(p=>p==initialPath)); else SelectVm();
+            timer.Start();
+        };
+        window.Closing+=(sender,e)=>{if(busy){e.Cancel=true;Status(Lang.T("請先完成或取消 VMware 操作。"));}};
+    }
+    void Save() {
+        string tmp=Catalog+"."+Guid.NewGuid().ToString("N");
+        File.WriteAllLines(tmp,paths);
+        if(File.Exists(Catalog)) File.Replace(tmp,Catalog,null); else File.Move(tmp,Catalog);
+    }
+    void AddRow(string path) {
+        var panel=new StackPanel { ToolTip=path };
+        panel.Children.Add(new TextBlock {Text=Path.GetFileNameWithoutExtension(path),FontSize=17,FontWeight=FontWeights.SemiBold,TextTrimming=TextTrimming.CharacterEllipsis});
+        panel.Children.Add(new TextBlock {Text=Lang.T("正在檢查"),FontSize=13,Margin=new Thickness(0,5,0,0)});
+        list.Items.Add(panel);
+    }
+    void ClearPreview(string hint) {
+        Find<Image>("Screen").Source=null;
+        Find<StackPanel>("Empty").Visibility=Visibility.Visible;
+        Text("Hint").Text=hint;
+    }
+    void SelectVm() {
+        current=null;FillHardware();
+        foreach(var reset in clearForms)reset();
+        Find<DockPanel>("Actions").IsEnabled=false;
+        Btn("Settings").IsEnabled=Btn("Refresh").IsEnabled=false;
+        Text("VmName").Text=Lang.T("選擇虛擬機");
+        Text("Location").Text=Text("Specs").Text=Text("State").Text="";
+        ClearPreview(Lang.T("按左側 ＋ 匯入現有的 .vmx 檔案"));
+        if(list.SelectedIndex<0) return;
+        try {
+            current=Machine.Load(paths[list.SelectedIndex]);FillHardware();LoadConfig();
+            Text("VmName").Text=current.Name;
+            Text("Location").Text=current.FilePath;
+            Text("Specs").Text=String.Join("     │     ",current.Os,current.Cpu+Lang.T(" 核心"),current.Memory,current.Encrypted?Lang.T("已加密"):Lang.T("未加密"));
+            ClearPreview(Lang.T("按「更新畫面」擷取目前畫面。")+(current.Encrypted?Lang.T("\n可在「開機密碼」記住此機密碼。"):""));
+            Status(Environment.MachineName+Lang.T("  ·  正在讀取狀態"));
+            Poll();
+        } catch(Exception e) { Status(e.Message); }
+    }
+    static string Inventory() {
+        var info=new ProcessStartInfo(Run,"-T ws list") { UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true };
+        using(var proc=Process.Start(info)) {
+            var output=proc.StandardOutput.ReadToEndAsync();
+            if(!proc.WaitForExit(9000) || proc.ExitCode!=0) throw new IOException(Lang.T("無法讀取 VMware 執行清單。"));
+            return output.Result;
+        }
+    }
+    async void Poll() {
+        if(!window.IsLoaded || polling || busy || current==null) return;
+        polling=true;
+        try {
+            string output=await Task.Run<string>(()=>Inventory());
+            if(busy || current==null) return;
+            for(int i=0;i<paths.Count;i++) {
+                bool active=Machine.Running(paths[i],output);
+                if(!active) paused.Remove(paths[i]);
+                bool frozen=paused.Contains(paths[i]);
+                var state=(TextBlock)((StackPanel)list.Items[i]).Children[1];
+                state.Text=frozen?Lang.T("Ⅱ  已暫停"):active?Lang.T("●  執行中"):Lang.T("○  未執行");
+                state.Foreground=frozen?Tone("#94510C","#FFCE82"):active?Tone("#116E50","#60DEBA"):Tone("#536782","#ACBBD0");
+                if(i!=list.SelectedIndex) continue;
+                Text("State").Text=state.Text;
+                Text("State").Foreground=state.Foreground;
+                Find<DockPanel>("Actions").IsEnabled=true;
+                Btn("Start").IsEnabled=!active;
+                Btn("Stop").IsEnabled=Btn("Restart").IsEnabled=Btn("Refresh").IsEnabled=active && !frozen;
+                Btn("Pause").IsEnabled=Btn("Vnc").IsEnabled=active;
+                Btn("Suspend").IsEnabled=active&&!frozen;
+                Btn("Pause").Content=frozen?Lang.T("▷  繼續"):Lang.T("Ⅱ  暫停");
+                Btn("Settings").IsEnabled=true;
+                HardwareState(Kit.Offline(current.FilePath,output,false));
+                if(!active) ClearPreview(Lang.T("虛擬機未執行"));
+                if(Text("Info").Text.Contains(Lang.T("正在讀取狀態"))) Status(Lang.T("主機  ·  ")+Environment.MachineName);
+            }
+        } catch(Exception e) {
+            Find<DockPanel>("Actions").IsEnabled=false;
+            Btn("Settings").IsEnabled=Btn("Refresh").IsEnabled=false;
+            HardwareState(false);Text("State").Text=Lang.T("狀態未知"); Status(e.Message);
+        } finally {polling=false;}
+    }
+    async void Execute(Func<Machine,Task> action,bool global=false) {
+        if((current==null && !global) || busy) return;
+        busy=true;
+        window.IsEnabled=false;
+        try {
+            if(!global)current=Machine.Load(current.FilePath);
+            Status(Lang.T("正在執行操作…"));
+            await action(current);
+        } catch(OperationCanceledException){Status(Lang.T("操作已取消"));
+        } catch(Exception e) {
+            Status(e.Message);
+            Prompt(e.Message,false);
+        } finally {sessionPassword=null;busy=false;window.IsEnabled=true;Poll();}
+    }
+    void Power(string verb) {
+        if(current==null) return;
+        if(verb!="start" && verb!="unpause" && !Confirm(Lang.T("確定要對 ")+current.Name+Lang.T(" 執行「")+(verb=="stop"?Lang.T("正常關機"):verb=="reset"?Lang.T("重新啟動"):Lang.T("暫停"))+Lang.T("」？"))) return;
+        Execute(async vm=>{
+            bool running=Machine.Running(vm.FilePath,await Task.Run<string>(()=>Inventory()));
+            if((verb=="start")==running) throw new IOException(Lang.T("虛擬機狀態已改變，請重新確認。"));
+            await Call(Run,Machine.Command(verb,vm.FilePath),vm.Encrypted);
+            if(verb=="pause") paused.Add(vm.FilePath); else paused.Remove(vm.FilePath);
+            Status(Lang.T("VMware 已接受操作，請核對執行狀態。"));
+        });
+    }
+    async Task Preview(Machine vm) {
+        string output=Path.Combine(Folder,Guid.NewGuid().ToString("N")+".png");
+        try {
+            await Call(Cli,Machine.Quote(vm.FilePath)+" MKS captureScreenshot "+Machine.Quote(output),vm.Encrypted);
+            using(var file=File.OpenRead(output)) {
+                var bitmap=new BitmapImage();
+                bitmap.BeginInit();bitmap.CacheOption=BitmapCacheOption.OnLoad;
+                bitmap.StreamSource=file;bitmap.EndInit();bitmap.Freeze();
+                Find<Image>("Screen").Source=bitmap;
+            }
+            Find<StackPanel>("Empty").Visibility=Visibility.Collapsed;
+            Status(Lang.T("畫面擷取時間  ")+DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss"));
+        } finally {if(File.Exists(output)) File.Delete(output);}
+    }
+    async Task Connect(Machine vm) {
+        if(vm.Port==0) {await Settings(vm);return;}
+        await Task.Run(delegate {
+            using(var client=new TcpClient()) {
+                if(!client.ConnectAsync("127.0.0.1",vm.Port).Wait(2000)) throw new IOException(Lang.T("VNC 等待逾時。"));
+                client.ReceiveTimeout=2500;
+                using(var reader=new BinaryReader(client.GetStream())) {
+                    if(System.Text.Encoding.ASCII.GetString(reader.ReadBytes(4))!="RFB ") throw new IOException(Lang.T("此連接埠未提供 VNC 服務。"));
+                }
+            }
+        });
+        Process.Start(Machine.Viewer,"127.0.0.1::"+vm.Port);
+        Status(Lang.T("已開啟 UltraVNC Viewer  ·  127.0.0.1::")+vm.Port);
+    }
+    async Task Settings(Machine vm) {
+        if(vm.Port!=0) {Status(Lang.T("本機 VNC  ·  127.0.0.1::")+vm.Port);return;}
+        if(Machine.Running(vm.FilePath,await Task.Run<string>(()=>Inventory()))) {
+            throw new IOException(Lang.T("尚未啟用本機 VNC。請先儲存虛擬機中的工作，正常關機後選「VNC 設定」，再啟動。"));
+        }
+        await Off(vm.FilePath);
+        if(!Confirm(Lang.T("在 ")+vm.Name+Lang.T(" 啟用僅限 Host 本機的 VNC？本機使用者可直接操作主控台。加密虛擬機可能需分次輸入密碼。"))) {Status(Lang.T("已取消設定"));return;}
+        if(File.ReadLines(vm.FilePath).Any(l=>l.TrimStart().StartsWith("RemoteDisplay.vnc.",StringComparison.OrdinalIgnoreCase)))
+            throw new IOException(Lang.T("已有其他 VNC 設定，請先核對原設定。"));
+        int port=5905;
+        var used=System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners();
+        while(used.Any(e=>e.Port==port) || paths.Any(path=>File.Exists(path) && Machine.Load(path).Port==port)) port++;
+        await Unlock(vm,false);
+        string copy=vm.FilePath+".before-vnc-"+DateTime.Now.ToString("yyyyMMddHHmmss");
+        File.Copy(vm.FilePath,copy);
+        string prefix=Machine.Quote(vm.FilePath)+" ConfigParams SetEntry RemoteDisplay.vnc.";
+        try {
+            foreach(string item in new[]{"ip 127.0.0.1","port "+port,"enabled TRUE"}) {
+                if(Machine.Running(vm.FilePath,await Task.Run<string>(()=>Inventory()))) throw new IOException(Lang.T("虛擬機已啟動，停止修改。"));
+                await Call(Cli,prefix+item,vm.Encrypted);
+            }
+            if(Machine.Load(vm.FilePath).Port!=port) throw new IOException(Lang.T("未能驗證 VNC 設定。"));
+            Status(Lang.T("設定完成，啟動後按 VNC 連線。僅限本機連接埠 ")+port);
+        } catch {
+            if(Kit.Offline(vm.FilePath,Inventory(),false)) {
+                string restore=copy+".restore";
+                File.Copy(copy,restore);File.Replace(restore,vm.FilePath,null);
+            }
+            throw;
+        }
+    }
+}
+

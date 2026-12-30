@@ -1,0 +1,360 @@
+vmrun 管理工具(流浪翰加強版) 2.0	vmrun 管理工具(流浪翰加強版) 3.2	vmrun Manager 3.2 (Langhan Edition)	vmrun 管理工具(流浪翰加强版) 3.2
+複製	複製	Copy	复制
+操作紀錄	操作紀錄	History	操作记录
+原始指令	原始指令	Command	原始命令
+管理工具  /  流浪翰加強版	管理工具  /  流浪翰加強版	Langhan Edition	管理工具  /  流浪翰加强版
+＋ 匯入	＋ 匯入	+ Import	＋ 导入
+選取 .vmx 檔案	選取 .vmx 檔案	Choose a .vmx file	选择 .vmx 文件
+虛擬機	虛擬機	Virtual machines	虚拟机
+從清單移除	從清單移除	Remove from list	从列表移除
+連線 VNC	連線 VNC	Connect VNC	连接 VNC
+▷ 啟動	▷ 啟動	▷ Start	▷ 启动
+Ⅱ 暫停	Ⅱ 暫停	Ⅱ Pause	Ⅱ 暂停
+重新啟動	重新啟動	Restart	重新启动
+正常關機	正常關機	Shut down	正常关机
+掛起	儲存執行狀態	Suspend	挂起
+主控台	主控台	Console	控制台
+更新畫面	更新畫面	Refresh preview	刷新画面
+VNC 設定	VNC 設定	VNC settings	VNC 设置
+靜態預覽	虛擬機畫面預覽	VM preview	虚拟机屏幕预览
+硬體	硬體	Hardware	硬件
+處理器與記憶體	處理器與記憶體	CPU and memory	处理器与内存
+虛擬 CPU 總數	虛擬 CPU 總數	Total vCPUs	虚拟 CPU 总数
+每插槽核心數	每插槽核心數	Cores per socket	每插槽核心数
+記憶體 (MB)	記憶體 (MB)	Memory (MB)	内存 (MB)
+記憶體快速調整   256 MB    	記憶體快速調整   256 MB    	Memory   256 MB    	内存快速调整   256 MB    
+總數必須是每插槽核心數的整數倍。記憶體以 4 MB 為單位。套用前會備份 VMX。	總數必須是每插槽核心數的整數倍。記憶體以 4 MB 為單位。套用前會備份 VMX。	Total vCPUs must be a multiple of cores per socket. Use multiples of 4 MB for memory. The VMX file will be backed up first.	总数必须是每插槽核心数的整数倍。内存以 4 MB 为单位。应用前会备份 VMX。
+備份並套用	備份並套用	Back up and apply	备份并应用
+顯示卡、網路卡與儲存裝置	顯示卡、網路卡與儲存裝置	Display, network and storage	显卡、网卡与存储设备
+快照	快照	Snapshots	快照
+網路	網路	Network	网络
+檔案	檔案	Files	文件
+程序	程序	Processes	进程
+共用	共用	Shares	共享
+裝置	裝置	Devices	设备
+管理	管理	Manage	管理
+開機密碼	開機密碼	Password	开机密码
+加密密碼只供這台虛擬機使用。選擇記住後，目前的 Windows 帳戶可自動解密。客體 Windows 登入密碼不會保存。	記住密碼後，下次啟動這台虛擬機就不用再輸入。密碼會加密儲存，只有目前的 Windows 帳戶能使用。虛擬機內的登入密碼不會儲存。	Save this password to start the VM without typing it again. Only this Windows account can decrypt it. Guest login passwords are never saved.	记住密码后，下次启动这台虚拟机就不用再输入。密码会加密保存，只有当前的 Windows 账户能使用。虚拟机内的登录密码不会保存。
+驗證並記住密碼	驗證並記住密碼	Verify and save password	验证并记住密码
+清除已存密碼	清除已存密碼	Forget password	清除已存密码
+vmrun 管理工具(流浪翰加強版)	vmrun 管理工具(流浪翰加強版)	vmrun Manager (Langhan Edition)	vmrun 管理工具(流浪翰加强版)
+啟動失敗	啟動失敗	Startup failed	启动失败
+VMware 虛擬機 (*.vmx)|*.vmx	VMware 虛擬機 (*.vmx)|*.vmx	VMware virtual machine (*.vmx)|*.vmx	VMware 虚拟机 (*.vmx)|*.vmx
+只從清單移除這台虛擬機？磁碟和設定檔會保留。	只從清單移除這台虛擬機？磁碟和設定檔會保留。	Remove this VM from the list? Its disks and configuration files will be kept.	只从列表移除这台虚拟机？磁盘和设置文件会保留。
+請先完成或取消 VMware 操作。	請先完成或取消 VMware 操作。	Finish or cancel the current VMware operation first.	请先完成或取消 VMware 操作。
+正在檢查	正在檢查	Checking…	正在检查
+選擇虛擬機	選擇虛擬機	Select a VM	选择虚拟机
+按左側 ＋ 匯入現有的 .vmx 檔案	按左側 ＋ 匯入現有的 .vmx 檔案	Use Import to open an existing .vmx file.	按左侧 ＋ 导入现有的 .vmx 文件
+ 核心	 核心	 cores	 核心
+已加密	已加密	Encrypted	已加密
+未加密	未加密	Unencrypted	未加密
+按「更新畫面」擷取目前畫面。	按「更新畫面」擷取目前畫面。	Select Refresh preview to capture the current screen.	按「刷新画面」撷取当前画面。
+\n可在「開機密碼」記住此機密碼。	\n可在「開機密碼」記住此機密碼。	\nUse the Password tab to save this VM's password.	\n可在「开机密码」记住此机密码。
+  ·  正在讀取狀態	  ·  正在讀取狀態	  ·  Reading status	  ·  正在读取状态
+無法讀取 VMware 執行清單。	無法讀取 VMware 執行清單。	Could not list running VMware machines.	无法读取 VMware 执行列表。
+Ⅱ  已暫停	Ⅱ  已暫停	Ⅱ  Paused	Ⅱ  已暂停
+●  執行中	●  執行中	●  Running	●  运行中
+○  未執行	○  未執行	○  Stopped	○  未运行
+▷  繼續	▷  繼續	▷  Resume	▷  继续
+Ⅱ  暫停	Ⅱ  暫停	Ⅱ  Pause	Ⅱ  暂停
+虛擬機未執行	虛擬機目前沒有執行	This VM is not running.	虚拟机当前没有执行
+正在讀取狀態	正在讀取狀態	Reading status	正在读取状态
+主機  ·  	主機  ·  	Host  ·  	主机  ·  
+狀態未知	狀態未知	Status unknown	状态未知
+正在執行操作…	正在執行操作…	Working…	正在执行操作…
+操作已取消	操作已取消	Canceled	操作已取消
+VMware 管理員	VMware 管理員	VMware Manager	VMware 管理员
+確定要對 	確定要對 	Confirm action on 	确定要对 
+ 執行「	 執行「	  ·  	 执行「
+暫停	暫停	Pause	暂停
+虛擬機狀態已改變，請重新確認。	虛擬機狀態已改變，請重新確認。	The VM state has changed. Check its status and try again.	虚拟机状态已改变，请重新确认。
+VMware 已接受操作，請核對執行狀態。	VMware 已接受操作，請核對執行狀態。	VMware accepted the request. Check the new status.	VMware 已接受操作，请核对执行状态。
+畫面擷取時間  	畫面擷取時間  	Captured at  	画面撷取时间  
+VNC 等待逾時。	VNC 等待逾時。	VNC timed out.	VNC 等待超时。
+此連接埠未提供 VNC 服務。	此連接埠未提供 VNC 服務。	This port does not provide VNC.	此端口未提供 VNC 服务。
+已開啟 UltraVNC Viewer  ·  127.0.0.1::	已開啟 UltraVNC Viewer  ·  127.0.0.1::	UltraVNC Viewer opened  ·  127.0.0.1::	已开启 UltraVNC Viewer  ·  127.0.0.1::
+本機 VNC  ·  127.0.0.1::	本機 VNC  ·  127.0.0.1::	Local VNC  ·  127.0.0.1::	本机 VNC  ·  127.0.0.1::
+尚未啟用本機 VNC。請先儲存虛擬機中的工作，正常關機後選「VNC 設定」，再啟動。	尚未啟用本機 VNC。請先儲存虛擬機中的工作，正常關機後選「VNC 設定」，再啟動。	Local VNC is off. Save your work, shut down the VM, open VNC settings, then start the VM again.	尚未启用本机 VNC。请先保存虚拟机中的工作，正常关机后选「VNC 设置」，再启动。
+在 	在 	Enable local VNC for 	在 
+ 啟用僅限 Host 本機的 VNC？本機使用者可直接操作主控台。加密虛擬機可能需分次輸入密碼。	 啟用僅限 Host 本機的 VNC？本機使用者可直接操作主控台。加密虛擬機可能需分次輸入密碼。	? Users signed in to Host can control this VM. An encrypted VM may prompt for its password more than once.	 启用仅限 Host 本机的 VNC？本机用户可直接操作控制台。加密虚拟机可能需分次输入密码。
+已取消設定	已取消設定	Setup canceled	已取消设置
+已有其他 VNC 設定，請先核對原設定。	已有其他 VNC 設定，請先核對原設定。	Review the existing VNC settings first.	已有其他 VNC 设置，请先核对原设置。
+虛擬機已啟動，停止修改。	虛擬機已啟動，停止修改。	Changes stopped because the VM started.	虚拟机已启动，停止修改。
+未能驗證 VNC 設定。	未能驗證 VNC 設定。	Could not verify VNC settings.	未能验证 VNC 设置。
+設定完成，啟動後按 VNC 連線。僅限本機連接埠 	設定完成，啟動後按 VNC 連線。僅限本機連接埠 	VNC is ready. Start the VM and connect on local port 	设置完成，启动后按 VNC 连接。仅限本机端口 
+驗證成功，本次未保存。	驗證成功，本次未保存。	Verified. No password saved.	验证成功，本次未保存。
+已驗證密碼，從 Windows 加密儲存重新讀取並通過 vmrun 複驗。	密碼已加密儲存並驗證成功，下次可自動使用。	Password verified and saved securely for next time.	密码已加密保存并验证成功，下次可自动使用。
+清除 	清除 	Forget the password for 	清除 
+ 在此 Windows 帳戶儲存的密碼？	 在此 Windows 帳戶儲存的密碼？	 on this Windows account?	 在此 Windows 账户保存的密码？
+已清除。	已清除。	Password cleared.	已清除。
+請先選取虛擬機	請先選取虛擬機	Select a VM first	请先选择虚拟机
+未偵測到 VMX 加密	這台虛擬機未設定加密	This VM is not encrypted	这台虚拟机未设置加密
+此帳戶已記住密碼	此帳戶已記住密碼	Password saved for this account	此账户已记住密码
+尚未記住密碼	尚未記住密碼	No password saved	尚未记住密码
+重新驗證或更換密碼	重新驗證或更換密碼	Verify or change password	重新验证或更换密码
+在此 Windows 帳戶記住密碼	在此 Windows 帳戶記住密碼	Save for this Windows account	在此 Windows 账户记住密码
+取消	取消	Cancel	取消
+確認	確認	OK	确认
+VMware 操作失敗 (	VMware 操作失敗 (	VMware operation failed (	VMware 操作失败 (
+ 的 VMware 加密密碼	 的 VMware 加密密碼	  ·  VMware encryption password	 的 VMware 加密密码
+密碼不可空白。	密碼不可空白。	Enter a password.	密码不可空白。
+無法驗證 	無法驗證 	Could not verify the password for 	无法验证 
+ 的密碼。請重新輸入，或取消以保留原設定。	 的密碼。請重新輸入，或取消以保留原設定。	. Try again or cancel to keep your current settings.	 的密码。请重新输入，或取消以保留原设置。
+密碼驗證失敗	密碼驗證失敗	Password verification failed	密码验证失败
+已關機。套用後於下次啟動生效。	已關機。套用後於下次啟動生效。	Powered off. Changes take effect at the next start.	已关机。应用后於下次启动生效。
+僅完整關機且狀態確認後可修改。執行、暫停及掛起時保持鎖定。	請先將虛擬機正常關機，再修改硬體設定。暫停或儲存執行狀態都無法修改。	Shut down the VM before editing hardware. Pausing or suspending the VM is not enough.	请先将虚拟机正常关机，再修改硬件设置。暂停或挂起都无法修改。
+無法確認已完整關機，取消修改。	尚未確認虛擬機已關機，設定沒有變更。請確認後再試一次。	No settings changed. Check that the VM has shut down and try again.	尚未确认虚拟机已关机，设置没有变更。请确认后再试一次。
+請檢查核心數、每插槽核心數與記憶體。	請檢查核心數、每插槽核心數與記憶體。	Check the vCPU count, cores per socket and memory.	请检查核心数、每插槽核心数与内存。
+ 將使用 	 將使用 	 will use 	 将使用 
+ 顆虛擬 CPU，每插槽 	 顆虛擬 CPU，每插槽 	 vCPUs, 	 颗虚拟 CPU，每插槽 
+ 核，記憶體 	 核，記憶體 	 cores per socket and 	 核，内存 
+ MB。確定套用？	 MB。確定套用？	 MB of RAM. Apply changes?	 MB。确定应用？
+讀回數值不符。	讀回數值不符。	The saved values do not match.	读回数值不符。
+已還原設定。	已還原設定。	Settings restored. 	已还原设置。
+硬體已更新，備份於 	硬體已更新，備份於 	Hardware updated. Backup saved to 	硬件已更新，备份於 
+顯示卡	顯示卡	Display	显卡
+網路卡	網路卡	Network adapter	网卡
+磁碟	磁碟	Disk	磁盘
+控制器	控制器	Controller	控制器
+調整解析度	調整解析度	Set resolution	调整分辨率
+解析度	解析度	Resolution	分辨率
+讀取 VMX	讀取 VMX	Reload VMX	读取 VMX
+請先正常關機再修改硬體。	請先正常關機再修改硬體。	Shut down the VM before editing hardware.	请先正常关机再修改硬件。
+啟用 3D 加速	啟用 3D 加速	Enable 3D acceleration	启用 3D 加速
+顯示記憶體 (MB)，留白保留原值	顯示記憶體 (MB)，留白保留原值	Graphics memory (MB). Leave blank to keep the current value.	显示内存 (MB)，留白保留原值
+寬度 (px)	寬度 (px)	Width (px)	宽度 (px)
+高度 (px)	高度 (px)	Height (px)	高度 (px)
+虛擬網路卡	虛擬網路卡	Virtual adapter	虚拟网卡
+連線模式	連線模式	Connection type	连接模式
+橋接	橋接	Bridged	桥接
+僅主機	僅主機	Host-only	仅主机
+自訂 VMnet	自訂 VMnet	Custom VMnet	自订 VMnet
+自訂網路名稱	自訂網路名稱	Custom network name	自订网络名称
+開機時連線	開機時連線	Connect at startup	开机时连接
+網路名稱	網路名稱	Network name	网络名称
+SATA / NVMe 控制器	SATA / NVMe 控制器	SATA / NVMe controller	SATA / NVMe 控制器
+狀態	狀態	Status	状态
+啟用	啟用	Enabled	启用
+停用（只允許空控制器）	停用（只允許空控制器）	Disable (empty controllers only)	禁用（只允许空控制器）
+虛擬磁碟	虛擬磁碟	Virtual disk	虚拟磁盘
+找不到已掛載的 VMDK。	找不到已掛載的 VMDK。	No attached VMDK found.	找不到已挂载的 VMDK。
+變更項目	變更項目	Setting	变更项目
+開機時不連線	開機時不連線	Disconnect at startup	开机时不连接
+設為唯讀	設為唯讀	Read only	设为只读
+允許寫入	允許寫入	Allow writes	允许写入
+需客體執行中。	需客體執行中。	The VM must be running.	需客户机运行中。
+只變更 VMX 設定。套用前會備份，不修改虛擬磁碟內容。	只變更 VMX 設定。套用前會備份，不修改虛擬磁碟內容。	Only the VMX settings will change. A backup is created first. Virtual disk contents stay intact.	只变更 VMX 设置。应用前会备份，不修改虚拟磁盘内容。
+檢查設定	檢查設定	Review changes	检查设置
+設定值無效、裝置不存在，或控制器仍有裝置。	設定值無效、裝置不存在，或控制器仍有裝置。	Check the values, device and controller connections.	设置值无效、设备不存在，或控制器仍有设备。
+\n確定套用以下設定？\n	\n確定套用以下設定？\n	\nApply these changes?\n	\n确定应用以下设置？\n
+已送出解析度變更。	已送出解析度變更。	Resolution request sent.	已送出分辨率变更。
+已還原 VMX。	已還原 VMX。	VMX restored. 	已还原 VMX。
+已套用，備份於 	已套用，備份於 	Applied. Backup saved to 	已应用，备份於 
+上層	上層	Up	上层
+前往	前往	Go	前往
+主機:255|大小:100	主機:255|大小:100	Host:255|Size:100	主机:255|大小:100
+客體檔案與目錄:390	客體檔案與目錄:390	Guest files and folders:390	客户机文件与目录:390
+資料夾	資料夾	Folder	文件夹
+只顯示前 3000 項。	只顯示前 3000 項。	Showing the first 3,000 entries.	只显示前 3000 项。
+雙擊進入資料夾，選取檔案後可傳送。客體端需登入。	按兩下開啟資料夾。登入虛擬機後，就能上傳或下載檔案。	Double-click a folder to open it. Sign in to the guest to transfer files.	双击开启文件夹。登录虚拟机后，就能上传或下载文件。
+NAT 網路   	NAT 網路   	NAT network   	NAT 网络   
+原始輸出	查看執行結果	View output	查看执行结果
+網路輸出	網路輸出	Network output	网络输出
+沒有可顯示的快照。	沒有可顯示的快照。	No snapshots to display.	没有可显示的快照。
+操作完成。	操作完成。	Done.	操作完成。
+網路:120|類型:125|DHCP:85|子網路:165|遮罩:165	網路:120|類型:125|DHCP:85|子網路:165|遮罩:165	Network:120|Type:125|DHCP:85|Subnet:165|Mask:165	网络:120|类型:125|DHCP:85|子网络:165|掩码:165
+停用	停用	Off	禁用
+共 	共 	Found 	共 
+ 個 VMware 網路。選取 NAT 網路後可查看轉送規則。	 個 VMware 網路。選取 NAT 網路後可查看轉送規則。	 VMware networks. Select a NAT network to see port forwarding rules.	 个 VMware 网络。选择 NAT 网络后可查看转发规则。
+協定:80|主機埠:90|客體 IP:160|客體埠:90|說明:260	協定:80|主機埠:90|客體 IP:160|客體埠:90|說明:260	Protocol:95|Host port:105|Guest IP:160|Guest port:115|Description:260	协定:80|主机端口:90|客户机 IP:160|客户机端口:90|说明:260
+  ·  已辨識 	  ·  已辨識 	  ·  Found 	  ·  已辨识 
+ 條轉送規則，可查看原始輸出。	 條轉送規則，可查看執行結果。	 forwarding rules. Select View output for details.	 条转发规则，可查看执行结果。
+已辨識 	已辨識 	Found 	已辨识 
+ 個快照。	 個快照。	 snapshots.	 个快照。
+程序 ID:100|帳戶:180|執行命令:460	程序 ID:100|帳戶:180|執行命令:460	PID:100|Account:180|Command:460	进程 ID:100|账户:180|执行命令:460
+下載完成。	下載完成。	Download complete.	下载完成。
+未傳回內容。	未傳回內容。	No output returned.	未传回内容。
+操作完成，請重新整理快照。	操作完成，請重新整理快照。	Done. Refresh the snapshot list.	操作完成，请刷新快照。
+協定|主機埠|客體 IP|客體埠|說明	協定|主機埠|客體 IP|客體埠|說明	Protocol|Host port|Guest IP|Guest port|Description	协定|主机端口|客户机 IP|客户机端口|说明
+設定已送出，請重新讀取轉送規則。	設定已送出，請重新讀取轉送規則。	Changes submitted. Reload the forwarding rules.	设置已送出，请重新读取转发规则。
+已送出終止要求，請重新列出程序。	已送出終止要求，請重新列出程序。	Stop request sent. Refresh the process list.	已送出终止要求，请重新列出进程。
+快照名稱	快照名稱	Snapshot name	快照名称
+協定	協定	Protocol	协定
+主機埠	主機埠	Host port	主机端口
+客體 IP	客體 IP	Guest IP	客户机 IP
+客體埠	客體埠	Guest port	客户机端口
+說明	說明	Description	说明
+程序 ID	程序 ID	Process ID	进程 ID
+裝置名稱	裝置名稱	Device name	设备名称
+共用名稱	共用名稱	Share name	共享名称
+主機路徑	主機路徑	Host path	主机路径
+權限	權限	Access	权限
+主機檔案	主機檔案	Host file	主机文件
+客體檔案	客體檔案	Guest file	客户机文件
+原路徑	原路徑	Original path	原路径
+客體資料夾	客體資料夾	Guest folder	客户机文件夹
+客體路徑	客體路徑	Guest path	客户机路径
+程式完整路徑	程式完整路徑	Full program path	程序完整路径
+同時刪除所有子快照	同時刪除所有子快照	Also delete all child snapshots	同时删除所有子快照
+只套用到本次執行	只套用到本次執行	Only for this session	只应用到本次执行
+啟動後立即返回	啟動後立即返回	Return immediately after launch	启动后立即返回
+在作用中視窗執行	在作用中視窗執行	Run in active window	在作用中窗口执行
+互動模式	互動模式	Interactive mode	互动模式
+等待取得 IP（可能需要較長時間）	等待取得 IP（可能需要較長時間）	Wait for an IP address (may take some time)	等待取得 IP（可能需要较长时间）
+來源快照	來源快照	Source snapshot	来源快照
+新虛擬機名稱	新虛擬機名稱	New VM name	新虚拟机名称
+背景啟動	背景啟動	Start in background	背景启动
+原廠介面	原廠介面	VMware GUI	原厂界面
+正常操作	正常操作	Graceful	正常操作
+完整複製	完整複製	Full clone	完整复制
+連結複製	連結複製	Linked clone	链接复制
+唯讀	唯讀	Read only	只读
+客體環境變數	客體環境變數	Guest environment	客户机环境变量
+客體變數	客體變數	Guest variable	客户机变量
+執行期設定	執行期設定	Runtime settings	执行期设置
+主機  	主機  	Host  	主机  
+客體	客體	Guest	客户机
+客體登入帳戶	虛擬機登入帳號	Guest login	虚拟机登录账号
+（選填）	（選填）	 (optional)	（选填）
+模式=soft	模式=soft	Graceful	模式=soft
+每行	每行	Per line	每行
+腳本內容	腳本內容	Script	脚本内容
+新 VMX 路徑	新 VMX 路徑	New VMX path	新 VMX 路径
+新虛擬機路徑	新虛擬機路徑	New VM location	新虚拟机路径
+瀏覽…	瀏覽…	Browse…	浏览…
+所有檔案|*.*	所有檔案|*.*	All files|*.*	所有文件|*.*
+請檢查「	請檢查「	Check the field: 	请检查「
+請核對操作對象。一般參數會出現在程序命令列，請勿在參數中輸入密碼。	請核對操作對象。一般參數會出現在程序命令列，請勿在參數中輸入密碼。	Check the target. Arguments appear on the process command line. Do not include passwords in arguments.	请核对操作对象。一般参数会出现在进程命令行，请勿在参数中输入密码。
+下一步	下一步	Next	下一步
+請先選取虛擬機。	請先選取虛擬機。	Select a VM first.	请先选择虚拟机。
+永久刪除	永久刪除	Delete permanently	永久删除
+\n請輸入完整 VMX 路徑。所有虛擬磁碟也會刪除。	\n請輸入完整 VMX 路徑。所有虛擬磁碟也會刪除。	\nType the full VMX path to confirm. All virtual disks will also be deleted.	\n请输入完整 VMX 路径。所有虚拟磁盘也会删除。
+請指定 VMware NAT 網路。	請指定 VMware NAT 網路。	Select a VMware NAT network.	请指定 VMware NAT 网络。
+客體登入	客體登入	Guest login	客户机登录
+ 的客體密碼（不儲存）	 的客體密碼（不儲存）	  ·  Guest password (not saved)	 的客户机密码（不保存）
+客體密碼不可空白。	客體密碼不可空白。	Enter your guest password.	客户机密码不可空白。
+ 已完成。	 已完成。	 complete.	 已完成。
+已取消。	已取消。	Canceled.	已取消。
+已完成	已完成	Done	已完成
+按兩下查看完整輸出	按兩下查看完整輸出	Double-click to view all output	双击查看完整输出
+執行結果	執行結果	Output	执行结果
+原始指令紀錄  ·  本次工作階段	原始指令紀錄  ·  本次工作階段	Command history  ·  Current session	原始命令记录  ·  本次工作阶段
+複製選取的指令	複製選取的指令	Copy selected command	复制选择的命令
+已複製指令。	已複製指令。	Command copied.	已复制命令。
+清除本次紀錄	清除本次紀錄	Clear history	清除本次记录
+上傳 →	上傳 →	Upload →	上传 →
+← 下載	← 下載	← Download	← 下载
+讀取客體目錄	讀取客體目錄	List guest files	读取客户机目录
+轉送規則	轉送規則	Forwarding rules	转发规则
+新增或修改規則	新增或修改規則	Add or edit rule	添加或修改规则
+重新整理	重新整理	Refresh	刷新
+重新整理網路	重新整理網路	Refresh networks	刷新网络
+更多 ▾	更多 ▾	More ▾	更多 ▾
+客體程序	客體程序	Guest processes	客户机进程
+主機網路	主機網路	Host networks	主机网络
+共用資料夾	共用資料夾	Shared folders	共享文件夹
+裝置與畫面	裝置與畫面	Devices and display	设备与画面
+請選擇操作。	請選擇要使用的功能	Choose a task.	请选择要使用的功能
+重新整理後可選取快照進行還原或刪除。	重新整理後可選取快照進行還原或刪除。	Refresh the list, then select a snapshot to restore or delete.	刷新后可选择快照进行还原或删除。
+列出程序後選取一列，即可帶入程序 ID。需 VMware Tools 與客體登入。	列出程序後選取一列，即可帶入程序 ID。需 VMware Tools 與客體登入。	Select a process to fill in its PID. Requires VMware Tools and a guest login.	列出进程后选择一列，即可带入进程 ID。需 VMware Tools 与客户机登录。
+主機網路為 Host 共用設定。只有 NAT 網路支援連接埠轉送。	主機網路為 Host 共用設定。只有 NAT 網路支援連接埠轉送。	Host networks are shared. Port forwarding is available on NAT networks only.	主机网络为 Host 共享设置。只有 NAT 网络支援端口转发。
+名稱:115|類型:110|DHCP:85|子網路:160|遮罩:165	名稱:115|類型:110|DHCP:85|子網路:160|遮罩:165	Name:115|Type:110|DHCP:85|Subnet:165|Mask:165	名称:115|类型:110|DHCP:85|子网络:160|掩码:165
+選取功能後填寫參數。可在視窗底部複製最近的指令。	選擇功能並填寫設定，下方會顯示實際執行的指令。	Choose a task and enter the settings. The command appears at the bottom of the window.	选择功能并填写设置，下方会显示实际执行的命令。
+搜尋功能或指令	搜尋功能或指令	Search tasks or commands	搜寻功能或命令
+搜尋指令  	搜尋指令  	Search   	搜寻命令  
+沒有符合的功能。	沒有符合的功能。	No matching tasks.	没有符合的功能。
+全部 47 項	全部 47 項	All 47 tasks	全部 47 项
+常用管理	常用管理	Common tasks	常用管理
+查看完整輸出	查看完整輸出	View full output	查看完整输出
+共用名稱:170|主機資料夾:320|寫入:90|啟用:90	共用名稱:170|主機資料夾:320|寫入:90|啟用:90	Share:170|Host folder:320|Write:90|Enabled:90	共享名称:170|主机文件夹:320|写入:90|启用:90
+顯示 VMX 設定。選取共用後可修改名稱對應的路徑和權限。	顯示 VMX 設定。選取共用後可修改名稱對應的路徑和權限。	Select a share to edit its path or permissions in the VMX settings.	显示 VMX 设置。选择共享后可修改名称对应的路径和权限。
+裝置:130|類型:165|開機連線:100|檔案或網路:325	裝置:130|類型:165|開機連線:100|檔案或網路:325	Device:130|Type:165|Connect at startup:160|File or network:325	设备:130|类型:165|开机连接:100|文件或网络:325
+預設	預設	Default	默认
+選取裝置可帶入名稱。儲存控制器與磁碟設定請至「硬體」。	選取裝置可帶入名稱。儲存控制器與磁碟設定請至「硬體」。	Select a device to fill in its name. Use Hardware to manage storage controllers and disks.	选择设备可带入名称。存储控制器与磁盘设置请至「硬件」。
+未知	未知	Unknown	未知
+未知系統	未知系統	Unknown OS	未知系统
+請選擇 VMX 檔案。	請選擇 VMX 檔案。	Select a VMX file.	请选择 VMX 文件。
+不支援的操作	不支援的操作	Unsupported operation	不支援的操作
+無法傳遞密碼。	無法傳遞密碼。	Could not send the password.	无法传递密码。
+無法建立專用 VMware 輸入視窗。請從桌面開啟管理工具。	無法建立專用 VMware 輸入視窗。請從桌面開啟管理工具。	Cannot open a private VMware input console. Start the manager from the desktop.	无法建立专用 VMware 输入窗口。请从桌面开启管理工具。
+密碼格式不支援	密碼格式不支援	Unsupported password format	密码格式不支援
+VMware 未要求解密，未驗證密碼。	VMware 未要求解密，未驗證密碼。	VMware did not request a password. Verification was skipped.	VMware 未要求解密，未验证密码。
+電源	電源	Power	电源
+啟動	啟動	Start	启动
+模式	模式	Mode	模式
+正常重新啟動	正常重新啟動	Restart guest	正常重新启动
+掛起至磁碟	儲存目前狀態，稍後繼續	Suspend and resume later	保存当前状态，稍后继续
+繼續	繼續	Resume	继续
+列出快照	列出快照	List snapshots	列出快照
+建立快照	建立快照	Take snapshot	建立快照
+刪除快照	刪除快照	Delete snapshot	删除快照
+還原快照	還原快照	Restore snapshot	还原快照
+列出主機網路	列出主機網路	List host networks	列出主机网络
+列出連接埠轉送	列出連接埠轉送	List forwarding rules	列出端口转发
+設定連接埠轉送	設定連接埠轉送	Set forwarding rule	设置端口转发
+移除連接埠轉送	移除連接埠轉送	Delete rule	移除端口转发
+執行程式	執行程式	Run program	执行程序
+參數（每行一項）	參數（每行一項）	Arguments (one per line)	参数（每行一项）
+檢查檔案	檢查檔案	Check file	检查文件
+檢查資料夾	檢查資料夾	Check folder	检查文件夹
+修改共用	修改共用	Edit share	修改共享
+新增共用	新增共用	Add share	添加共享
+移除共用	移除共用	Remove share	移除共享
+啟用共用	啟用共用	Enable sharing	启用共享
+停用共用	停用共用	Disable sharing	禁用共享
+列出程序	列出程序	List processes	列出进程
+終止程序	終止程序	End process	终止进程
+執行腳本	執行腳本	Run script	执行脚本
+直譯器路徑	直譯器路徑	Interpreter path	解释器路径
+刪除檔案	刪除檔案	Delete file	删除文件
+建立資料夾	建立資料夾	New folder	建立文件夹
+刪除資料夾	刪除資料夾	Delete folder	删除文件夹
+建立暫存檔	建立暫存檔	New temporary file	建立临时文件
+列出目錄	列出目錄	List folder	列出目录
+傳入虛擬機	上傳到虛擬機	Upload to VM	上传到虚拟机
+從虛擬機複製	從虛擬機複製	Download from VM	从虚拟机复制
+重新命名	重新命名	Rename	重命名
+新路徑	新路徑	New path	新路径
+傳送按鍵	傳送按鍵	Send keystrokes	传送按键
+按鍵文字	按鍵文字	Keystrokes	按键文字
+連接裝置	連接裝置	Connect device	连接设备
+中斷裝置	中斷裝置	Disconnect device	中断设备
+儲存螢幕截圖	儲存螢幕截圖	Save screenshot	保存屏幕截图
+變數	變數	Variables	变量
+寫入變數	寫入變數	Write variable	写入变量
+類型	類型	Type	类型
+名稱	名稱	Name	名称
+值	值	Value	值
+讀取變數	讀取變數	Read variable	读取变量
+查詢客體 IP	查詢客體 IP	Get guest IP	查询客户机 IP
+列出執行中的虛擬機	列出執行中的虛擬機	List running VMs	列出运行中的虚拟机
+升級虛擬硬體	升級虛擬硬體	Upgrade VM hardware	升级虚拟硬件
+安裝 VMware Tools	安裝 VMware Tools	Install VMware Tools	安装 VMware Tools
+檢查 Tools 狀態	檢查 Tools 狀態	Check Tools status	检查 Tools 状态
+刪除虛擬機及檔案	刪除虛擬機及檔案	Delete VM and files	删除虚拟机及文件
+複製虛擬機	複製虛擬機	Clone VM	克隆虚拟机
+方式	方式	Clone type	方式
+下載 Photon 虛擬機	下載 Photon OS（輕量級 Linux）	Download Photon OS (lightweight Linux)	下载 Photon OS（轻量级 Linux）
+密碼無效	密碼無效	Invalid password	密码无效
+路徑有誤	路徑有誤	Invalid path	路径有误
+淺色	淺色	Light	浅色
+深色	深色	Dark	深色
+切換外觀	切換外觀	Switch theme	切换外观
+語言	語言	Language	语言
+切換失敗	切換失敗	Could not switch settings	切换失败
+執行中	執行中	Running	运行中
+未執行	未執行	Stopped	未运行
+」？	」？	?	」？
+」。	」。	.	」。
+？	？	?	？
+預覽	預覽	Preview	预览
+未能儲存偏好設定。	未能儲存偏好設定。	Could not save preferences.	未能保存偏好设置。
+確定	確定	OK	确定
+是	是	Yes	是
+否	否	No	否
+已套用	已套用	Applied	已应用
+設定	設定	Settings	设置
+資料夾選擇	資料夾選擇	Choose a folder	文件夹选择
+虛擬機登入帳號	虛擬機登入帳號	Guest login	虚拟机登录账号
+未連線	未連線	Disconnected	未连接
+工作區	工作區	Workspace	工作区

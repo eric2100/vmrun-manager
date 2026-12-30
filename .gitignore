@@ -1,0 +1,14 @@
+*.exe
+*.dll
+*.pdb
+*.dpapi
+*.vmx
+*.vmdk
+*.log
+*.bak
+*.txt
+*.png
+!docs/images/*.png
+.vs/
+bin/
+obj/
