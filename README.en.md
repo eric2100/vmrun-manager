@@ -4,16 +4,26 @@
 
 **A Windows desktop tool for managing VMware Workstation VMs, diagnosing connectivity and configuring port forwarding.**
 
-**[Download 3.3 portable · Windows x64 · Vmrun33.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe)**
+**[Download 3.3.1 portable · Windows x64 · Vmrun331.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe)**
 
-[3.3 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.0) · [Previous release 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
+[3.3.1 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.1) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [Previous release 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
 
 > [!WARNING]
-> **Windows SmartScreen may show a warning.** This project does not currently use a free code-signing service. Version 3.3 of `Vmrun33.exe` is unsigned, so Windows may flag it as an unrecognized app when you download or first run it.
+> **Windows SmartScreen may show a warning.** This project does not currently use a free code-signing service. Version 3.3.1 of `Vmrun331.exe` is unsigned, so Windows may flag it as an unrecognized app when you download or first run it.
 >
-> Before running the app, open PowerShell in the download folder, run `Get-FileHash .\Vmrun33.exe -Algorithm SHA256`, and compare the result with the SHA-256 published on [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.0). If the values differ, do not run the file.
+> Before running the app, open PowerShell in the download folder, run `Get-FileHash .\Vmrun331.exe -Algorithm SHA256`, and compare the result with the SHA-256 published on [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.1). If the values differ, do not run the file.
 
 Install VMware Workstation first, then run the downloaded EXE directly. No setup or extraction required.
+
+## 3.3.1 · Automatic discovery and list migration
+
+At startup, the sidebar keeps your current list and adds discovered VMs in the background. Choose **Rescan VMs** after adding or moving a VM.
+
+- **Running VMs** come from `vmrun -T ws list`. Discovery never starts, stops or edits a VM.
+- **Powered-off VMs** can be found through the current Windows user's VMware `inventory.vmls`, recent entries in `preferences.ini`, and the `Virtual Machines` and `My Virtual Machines` folders under Documents, including one level of subfolders.
+- **Upgrades** merge existing local VMX paths from `%LOCALAPPDATA%\*-VMwareManager\machines.txt`. Legacy lists and password files are left untouched. Changes to an existing catalog create a `machines.txt.bak` backup.
+
+Discovery deduplicates full paths and skips whole-drive and network-share scans. Temporarily unavailable entries stay in the catalog. Removed entries stay hidden until you reimport them with **Ctrl+O**. Use the same shortcut for custom locations. The feature screenshots below show 3.3.
 
 ## With Workstation and vmrun already available, is this reinventing the wheel?
 
@@ -94,10 +104,10 @@ Use 64-bit Windows, Windows PowerShell 5.1 and .NET Framework 4.x with WPF and t
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
 .\Build.ps1
-.\Vmrun33.exe
+.\Vmrun331.exe
 ```
 
-The build runs tests and produces a single executable. Press **Ctrl+O** to import an existing `.vmx`. Check compatibility on a test VM first. Settings live in `%LOCALAPPDATA%\VmrunManager`.
+The build runs tests and produces a single executable. If needed, press **Ctrl+O** to import an existing `.vmx`. Check compatibility on a test VM first. Settings live in `%LOCALAPPDATA%\VmrunManager`.
 
 ## Scope and issue reports
 

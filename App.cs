@@ -17,7 +17,8 @@ using Microsoft.Win32;
 
 partial class Manager {
     static readonly string Folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"VmrunManager");
-    static readonly string Catalog=Path.Combine(Folder,"machines.txt");
+    readonly VmLibrary library=new VmLibrary(Folder,Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"VMware"),Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
+    bool detecting;
     static readonly string Run=Path.Combine(Machine.Root,"vmrun.exe");
     static readonly string Cli=Path.Combine(Machine.Root,"vmcli.exe");
     readonly Window window;
@@ -58,7 +59,10 @@ partial class Manager {
         InitPlus();InitAppearance();InitMaintenance();InitKeys();
         window.Width=Math.Min(window.Width,SystemParameters.WorkArea.Width);window.Height=Math.Min(window.Height,SystemParameters.WorkArea.Height);
         Directory.CreateDirectory(Folder);
-        if(File.Exists(Catalog)) paths.AddRange(File.ReadAllLines(Catalog).Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase));
+        paths.AddRange(library.Visible());
+        Btn("Discover").Content=PortText("重新偵測","Rescan VMs","重新检测");
+        Btn("Discover").ToolTip=PortText("搜尋 VMware、舊版清單與預設資料夾","Find VMware VMs, older lists and default folders","搜索 VMware、旧版列表和默认目录");
+        Btn("Discover").Click+=delegate{Detect(true);};
         foreach(var path in paths) AddRow(path);
         list.SelectionChanged+=delegate { SelectVm(); };
         Btn("Add").Click+=delegate {
@@ -69,7 +73,7 @@ partial class Manager {
                 Machine.Load(path);
                 int index=paths.FindIndex(item=>String.Equals(item,path,StringComparison.OrdinalIgnoreCase));
                 if(index<0) {
-                    paths.Add(path); AddRow(path); Save(); index=paths.Count-1;
+                    library.Change(path,true); paths.Add(path); AddRow(path); index=paths.Count-1;
                 }
                 list.SelectedIndex=index;
             } catch(Exception e) { Status(e.Message); }
@@ -77,9 +81,9 @@ partial class Manager {
         Btn("Remove").Click+=delegate {
             int index=list.SelectedIndex;
             if(index<0 || !Confirm(Lang.T("只從清單移除這台虛擬機？磁碟和設定檔會保留。"))) return;
+            try {library.Change(paths[index],false);}catch(Exception e){Status(e.Message);return;}
             paths.RemoveAt(index);
             list.Items.RemoveAt(index);
-            try { Save(); } catch(Exception e) { Status(e.Message); }
             list.SelectedIndex=paths.Count-1;
         };
         Btn("Start").Click+=delegate { Power("start"); };
@@ -93,13 +97,25 @@ partial class Manager {
         window.Loaded+=delegate {
             if(paths.Count>0) list.SelectedIndex=Math.Max(0,paths.FindIndex(p=>p==initialPath)); else SelectVm();
             timer.Start();
+            if(window.Opacity>0)Detect(false);
         };
         window.Closing+=(sender,e)=>{if(busy){e.Cancel=true;Status(Lang.T("請先完成或取消 VMware 操作。"));}};
     }
-    void Save() {
-        string tmp=Catalog+"."+Guid.NewGuid().ToString("N");
-        File.WriteAllLines(tmp,paths);
-        if(File.Exists(Catalog)) File.Replace(tmp,Catalog,null); else File.Move(tmp,Catalog);
+    async void Detect(bool manual) {
+        if(detecting||busy)return;
+        detecting=true;Btn("Discover").IsEnabled=false;
+        try{
+            var found=await Task.Run(()=>library.Discover(Inventory));
+            if(!window.IsLoaded)return;
+            var merged=library.Merge(found);
+            var added=merged.Except(paths,StringComparer.OrdinalIgnoreCase).ToList();
+            foreach(var path in added){paths.Add(path);AddRow(path);}
+            if(list.SelectedIndex<0&&paths.Count>0&&!busy)list.SelectedIndex=0;
+            if(manual||paths.Count==0||added.Count>0)
+                Status(PortText("已新增 ","Added ","已添加 ")+added.Count+"   /   "+PortText("清單共 ","Total ","列表共 ")+paths.Count);
+            if(added.Count>0)Poll();
+        }catch(Exception ex){Status(ex.Message);}
+        finally{detecting=false;Btn("Discover").IsEnabled=true;}
     }
     void AddRow(string path) {
         var panel=new StackPanel { ToolTip=path };

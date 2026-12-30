@@ -4,16 +4,26 @@
 
 **Windows 桌面工具，整合 VMware Workstation 的虛擬機操作、網路診斷與連接埠轉送。**
 
-**[直接下載 3.3 免安裝版 · Windows x64 · Vmrun33.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe)**
+**[直接下載 3.3.1 免安裝版 · Windows x64 · Vmrun331.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe)**
 
-[3.3 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.0) · [保留舊版 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
+[3.3.1 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.1) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [保留舊版 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
 
 > [!WARNING]
-> **Windows SmartScreen 可能顯示警告。** 本專案目前未採用免費的程式碼簽章方案，3.3 版的 `Vmrun33.exe` 未經數位簽章。下載或首次執行時，Windows 可能提示無法辨識此應用程式。
+> **Windows SmartScreen 可能顯示警告。** 本專案目前未採用免費的程式碼簽章方案，3.3.1 版的 `Vmrun331.exe` 未經數位簽章。下載或首次執行時，Windows 可能提示無法辨識此應用程式。
 >
-> 執行前，請在下載資料夾開啟 PowerShell，執行 `Get-FileHash .\Vmrun33.exe -Algorithm SHA256`，並與 [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.0) 公布的 SHA-256 比對。若不一致，請勿執行。
+> 執行前，請在下載資料夾開啟 PowerShell，執行 `Get-FileHash .\Vmrun331.exe -Algorithm SHA256`，並與 [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.1) 公布的 SHA-256 比對。若不一致，請勿執行。
 
 請先安裝 VMware Workstation。下載後直接執行 EXE，免解壓縮、免安裝管理工具。
+
+## 3.3.1 自動偵測與舊版清單匯入
+
+開啟程式後，左側會保留目前清單，並在背景自動加入找到的虛擬機。剛新增或搬移虛擬機時，按 **重新偵測** 即可，不必重開管理工具。
+
+- **執行中**　讀取 `vmrun -T ws list`，不啟動、關閉或修改虛擬機。
+- **已關機**　讀取目前 Windows 使用者的 VMware `inventory.vmls` 與 `preferences.ini` 最近使用紀錄，也檢查「文件」下的 `Virtual Machines` 和 `My Virtual Machines` 及其下一層資料夾。
+- **舊版升級**　合併 `%LOCALAPPDATA%\*-VMwareManager\machines.txt` 內仍存在的本機 VMX 路徑。原清單和密碼檔保持不變。更新現有清單前會留下 `machines.txt.bak`。
+
+自動偵測以完整路徑去重，不掃描整顆硬碟或網路分享。清單內暫時離線的項目會保留。從清單移除的項目不會自動加回。自訂位置或要重新加入時，按 **Ctrl+O** 選擇 VMX。下方功能截圖取自 3.3。
 
 ## 有了 Workstation 和 vmrun，為什麼還要做這套工具？
 
@@ -94,10 +104,10 @@
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
 .\Build.ps1
-.\Vmrun33.exe
+.\Vmrun331.exe
 ```
 
-建置腳本會執行測試並產生單一 EXE。第一次開啟按 **Ctrl+O** 匯入既有的 `.vmx`，先用測試機驗證相容性。程式設定儲存在 `%LOCALAPPDATA%\VmrunManager`。
+建置腳本會執行測試並產生單一 EXE。若未自動找到，按 **Ctrl+O** 匯入既有的 `.vmx`，先用測試機驗證相容性。程式設定儲存在 `%LOCALAPPDATA%\VmrunManager`。
 
 ## 使用範圍與回報
 

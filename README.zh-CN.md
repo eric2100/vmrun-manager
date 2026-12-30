@@ -4,16 +4,26 @@
 
 **Windows 桌面工具，集成 VMware Workstation 的虚拟机操作、网络诊断与端口转发。**
 
-**[直接下载 3.3 免安装版 · Windows x64 · Vmrun33.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe)**
+**[直接下载 3.3.1 免安装版 · Windows x64 · Vmrun331.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe)**
 
-[3.3 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.0) · [保留旧版 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
+[3.3.1 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.1) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [保留旧版 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
 
 > [!WARNING]
-> **Windows SmartScreen 可能会显示警告。** 本项目目前未采用免费的代码签名方案，3.3 版的 `Vmrun33.exe` 未经数字签名。下载或首次运行时，Windows 可能会提示无法识别此应用。
+> **Windows SmartScreen 可能会显示警告。** 本项目目前未采用免费的代码签名方案，3.3.1 版的 `Vmrun331.exe` 未经数字签名。下载或首次运行时，Windows 可能会提示无法识别此应用。
 >
-> 运行前，请在下载目录中打开 PowerShell，执行 `Get-FileHash .\Vmrun33.exe -Algorithm SHA256`，并与 [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.0) 公布的 SHA-256 进行比对。如果不一致，请勿运行。
+> 运行前，请在下载目录中打开 PowerShell，执行 `Get-FileHash .\Vmrun331.exe -Algorithm SHA256`，并与 [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.1) 公布的 SHA-256 进行比对。如果不一致，请勿运行。
 
 请先安装 VMware Workstation，下载后直接运行 EXE，无需解压或安装管理工具。
+
+## 3.3.1 自动检测与旧版列表导入
+
+启动后，左侧会保留现有列表，并在后台自动加入找到的虚拟机。新增或移动虚拟机后，点击 **重新检测** 即可，无需重启管理工具。
+
+- **运行中的虚拟机**　通过 `vmrun -T ws list` 读取，不会启动、关闭或修改虚拟机。
+- **已关机的虚拟机**　读取当前 Windows 用户的 VMware `inventory.vmls` 和 `preferences.ini` 最近使用记录，同时检查「文档」下的 `Virtual Machines` 和 `My Virtual Machines` 及其下一级目录。
+- **旧版升级**　合并 `%LOCALAPPDATA%\*-VMwareManager\machines.txt` 中仍然存在的本地 VMX 路径。原列表和密码文件保持不变。修改现有列表前会备份为 `machines.txt.bak`。
+
+自动检测按完整路径去重，不扫描整个硬盘或网络共享。暂时离线的项目会保留。手动移除的项目不会自动加回。自定义路径或重新添加时，按 **Ctrl+O** 选择 VMX。下方功能截图来自 3.3。
 
 ## 已经有了 Workstation 和 vmrun，为什么还要做这个工具？
 
@@ -94,10 +104,10 @@
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
 .\Build.ps1
-.\Vmrun33.exe
+.\Vmrun331.exe
 ```
 
-构建脚本会运行测试并生成单个 EXE。第一次打开按 **Ctrl+O** 导入既有的 `.vmx`，先用测试机验证兼容性。程序设置保存在 `%LOCALAPPDATA%\VmrunManager`。
+构建脚本会运行测试并生成单个 EXE。若未自动找到，按 **Ctrl+O** 导入既有的 `.vmx`，先用测试机验证兼容性。程序设置保存在 `%LOCALAPPDATA%\VmrunManager`。
 
 ## 使用范围与问题反馈
 
