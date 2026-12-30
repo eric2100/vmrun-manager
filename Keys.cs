@@ -42,9 +42,9 @@ partial class Manager {
    tabs.SelectedIndex=8;commandSearch.Text=" ";
    window.Dispatcher.BeginInvoke(new Action(()=>{commandSearch.Focus();commandSearch.SelectAll();}));
   };
-  string[] symbols={"▣","⚙","◉","◎","▤","≡","⇄","⌨","◇","◆"};
+  string[] symbols={"▣","⚙","◉","◎","▤","≡","⇄","⌨","◇","◆","◫","✦"};
   for(int i=0;i<tabs.Items.Count;i++){
-   var t=(TabItem)tabs.Items[i];var chord="Alt+"+((i+1)%10);
+   var t=(TabItem)tabs.Items[i];var chord=i==10?"Ctrl+Alt+D":i==11?"Ctrl+Alt+U":"Alt+"+((i+1)%10);
    keys.Add(chord,"page"+i);
    t.ToolTip=t.Header+"   "+chord;
    t.Header=symbols[i]+" "+t.Header;
@@ -111,8 +111,8 @@ partial class Manager {
 partial class Manager {
  void TestKeys(){
   var tabs=Find<System.Windows.Controls.TabControl>("Pages");
-  if(keys.Count!=20||catalog.Count!=47||keys.ContainsValue("Stop")||keys.ContainsValue("Restart"))throw new System.Exception("unsafe keys");
-  for(int i=0;i<10;i++)if(keys["Alt+"+((i+1)%10)]!="page"+i||tabs.Items.Count!=10)throw new System.Exception("navigation");
+  if(keys["Ctrl+Alt+D"]!="page10"||keys["Ctrl+Alt+U"]!="page11"||keys.Count!=22||catalog.Count!=47||keys.ContainsValue("Stop")||keys.ContainsValue("Restart"))throw new System.Exception("unsafe keys");
+  for(int i=0;i<10;i++)if(keys["Alt+"+((i+1)%10)]!="page"+i||tabs.Items.Count!=12)throw new System.Exception("navigation");
   if(Icon("刪除")!="×"||Icon("Refresh")!="↻"||Icon("新增")!="+"||Icon("Delete")!="×")throw new System.Exception("icons");
  }
 }

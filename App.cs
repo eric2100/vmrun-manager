@@ -55,7 +55,7 @@ partial class Manager {
         using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml"))
             window=ReadWindow(stream);
         list=Find<ListBox>("Machines");
-        InitPlus();InitAppearance();InitKeys();
+        InitPlus();InitAppearance();InitMaintenance();InitKeys();
         window.Width=Math.Min(window.Width,SystemParameters.WorkArea.Width);window.Height=Math.Min(window.Height,SystemParameters.WorkArea.Height);
         Directory.CreateDirectory(Folder);
         if(File.Exists(Catalog)) paths.AddRange(File.ReadAllLines(Catalog).Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase));
@@ -113,7 +113,7 @@ partial class Manager {
         Text("Hint").Text=hint;
     }
     void SelectVm() {
-        current=null;FillHardware();
+        current=null;ResetMaintenance();FillHardware();
         foreach(var reset in clearForms)reset();
         Find<DockPanel>("Actions").IsEnabled=false;
         Btn("Settings").IsEnabled=Btn("Refresh").IsEnabled=false;
@@ -122,7 +122,7 @@ partial class Manager {
         ClearPreview(Lang.T("按左側 ＋ 匯入現有的 .vmx 檔案"));
         if(list.SelectedIndex<0) return;
         try {
-            current=Machine.Load(paths[list.SelectedIndex]);FillHardware();LoadConfig();
+            current=Machine.Load(paths[list.SelectedIndex]);FillHardware();LoadConfig();ResetMaintenance();
             Text("VmName").Text=current.Name;
             Text("Location").Text=current.FilePath;
             Text("Specs").Text=String.Join("     │     ",current.Os,current.Cpu+Lang.T(" 核心"),current.Memory,current.Encrypted?Lang.T("已加密"):Lang.T("未加密"));

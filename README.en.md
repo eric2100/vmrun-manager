@@ -4,12 +4,14 @@
 
 **A Windows desktop tool for managing VMware Workstation VMs, diagnosing connectivity and configuring port forwarding.**
 
-**[Download 3.2 portable · Windows x64 · Vmrun32.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)**
+**[Download 3.3 portable · Windows x64 · Vmrun33.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe)**
+
+[3.3 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.0) · [Previous release 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
 
 > [!WARNING]
-> **Windows SmartScreen may show a warning.** This project does not currently use a free code-signing service. Version 3.2 of `Vmrun32.exe` is unsigned, so Windows may flag it as an unrecognized app when you download or first run it.
+> **Windows SmartScreen may show a warning.** This project does not currently use a free code-signing service. Version 3.3 of `Vmrun33.exe` is unsigned, so Windows may flag it as an unrecognized app when you download or first run it.
 >
-> Before running the app, open PowerShell in the download folder, run `Get-FileHash .\Vmrun32.exe -Algorithm SHA256`, and compare the result with the SHA-256 published on [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.2.0). If the values differ, do not run the file.
+> Before running the app, open PowerShell in the download folder, run `Get-FileHash .\Vmrun33.exe -Algorithm SHA256`, and compare the result with the SHA-256 published on [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.0). If the values differ, do not run the file.
 
 Install VMware Workstation first, then run the downloaded EXE directly. No setup or extraction required.
 
@@ -19,7 +21,7 @@ On a Windows Server 2016 host, the Workstation 26H2 window failed to open becaus
 
 **VMware still runs the VMs.** vmrun Manager calls the existing `vmrun` and `vmcli` tools and uses Windows `netsh` to manage PortProxy. Its contribution is bringing the steps of a maintenance task into one window so you can inspect the current state before deciding what to change.
 
-### What does 3.2 save an operator from doing manually?
+### What does 3.3 save an operator from doing manually?
 
 - **Manage VMs when the Workstation window will not open.** As long as the underlying VMware services and relevant commands still work, you can list VMs, start them in the background and shut them down gracefully.
 - **Find a command by task.** Press **Ctrl+K** to search forms for 47 commands. Copy the underlying command from the bottom bar as a starting point for troubleshooting or scripting.
@@ -27,6 +29,34 @@ On a Windows Server 2016 host, the Workstation 26H2 window failed to open becaus
 - **Verify a live adapter change.** On supported systems, the tool backs up the VMX and reads the adapter state again after switching. If the switch fails, it attempts to restore the previous state and reports the result.
 
 For example, TCP port 18080 is listening on the host, but clients cannot connect. Compare the current guest IPv4 address with the destination in the forwarding rule. If DHCP assigned a new address, you can spot the stale destination before adding a duplicate rule.
+
+## New in 3.3: disk management and utilities
+
+### Disks · Ctrl+Alt+D
+
+Select a disk and choose **Analyze space** to compare virtual capacity with VMDK file size. The demo disk below has 64 MiB of capacity but its sparse file takes just 0.06 MiB. **Compact** reclaims eligible space. **Expand** increases capacity and leaves partition resizing to the guest OS.
+
+![Space analysis and disk conversion controls on a 64 MiB test disk](docs/images/disks-1.png)
+
+Check the disk chain, defragment or attempt a repair on a copy. Convert to a single or split disk with sparse or preallocated storage. Conversion writes `converted.vmdk` and leaves the VMX attachment unchanged.
+
+### Utilities · Ctrl+Alt+U
+
+| Goal | Tool |
+| --- | --- |
+| Inspect a VM | **Health check** reports disks, snapshots, adapters and VMware Tools status. |
+| Trace a connection | **Network diagnosis** lists adapters, IP, gateway, VMnet8 forwarding and Windows PortProxy. The separate guest HTTPS test requires a guest login. |
+| Reclaim disk space | **Optimize all** defragments and compacts sparse disks on a copy, then checks their chains. Savings depend on disk contents. |
+| Back up or move a VM | **Back up** and **Portable archive** create and test a 7z archive. Portable uses higher compression. Handle external ISOs and host networking separately. |
+
+![Health check on a powered-off lab VM with zero snapshots and a disconnected NAT adapter](docs/images/quick-1.png)
+
+> [!IMPORTANT]
+> Shut down the VM normally before disk maintenance or archiving. Choose a local destination outside the source folder. The tool copies the entire folder, verifies each file with SHA-256 and keeps both the original and the working copy. Allow space for the copy and output. Check for private files before sharing.
+>
+> Use a self-contained VM in a single directory without subfolders. Detected snapshots block disk changes. Encrypted or vTPM VMs support folder backup only. The encrypted disk chain cannot be verified. Test restores in isolation even after archive verification.
+
+Disk operations require VMware's `vmware-vdiskmanager.exe`. Archiving also requires `%ProgramFiles%\7-Zip\7z.exe`.
 
 ## Find a snapshot operation
 
@@ -48,15 +78,13 @@ Choose one forwarding method per listener. A listening socket alone cannot confi
 
 ![Separate controls for the adapter, VMware NAT and Windows PortProxy](docs/images/network-1.png)
 
-*Both screenshots show the running 3.2 application with an empty inventory to keep host and guest details private.*
-
 ## Daily operations
 
 - **Power and hardware** — Start in the background, pause, resume or shut down gracefully. The tool checks that the VM is offline and backs up the VMX before applying CPU, core or RAM changes.
 - **Live network switching** — Switch between NAT, bridged and host-only on supported systems. Expect a brief disconnect and keep a separate management path available.
 - **Guest operations** — Transfer files, manage shares, list processes and launch programs. Some actions require VMware Tools and guest credentials.
 - **VNC and credentials** — Launch UltraVNC Viewer against a loopback listener. Optionally remember the VM encryption password using Windows DPAPI under the current user. Guest credentials are separate.
-- **Keyboard and appearance** — Traditional Chinese is the default. English, Simplified Chinese and light and dark themes are available. Press **F1** to search 20 shortcuts or **Alt+1 through Alt+0** to switch between ten tabs.
+- **Keyboard and appearance** — Traditional Chinese is the default. English, Simplified Chinese and light and dark themes are available. Press **F1** to search 22 shortcuts or **Alt+1 through Alt+0** to switch between the first ten tabs.
 
 ## Build and run
 
@@ -66,7 +94,7 @@ Use 64-bit Windows, Windows PowerShell 5.1 and .NET Framework 4.x with WPF and t
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
 .\Build.ps1
-.\Vmrun32.exe
+.\Vmrun33.exe
 ```
 
 The build runs tests and produces a single executable. Press **Ctrl+O** to import an existing `.vmx`. Check compatibility on a test VM first. Settings live in `%LOCALAPPDATA%\VmrunManager`.

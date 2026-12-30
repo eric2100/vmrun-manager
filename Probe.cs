@@ -4,7 +4,8 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 partial class Manager{
- void TestInternet(){
+ void TestInternet(){ProbeWithReport(null);}
+ void ProbeWithReport(Action<string> report){
   if(current==null||busy)return;
   bool remember=false;
   try{
@@ -31,7 +32,7 @@ partial class Manager{
      if(Forward.Address(data[0]))guestIp=data[0];
      if(Forward.Address(data[1]))testedGateway=data[1];
      probeIp=guestIp;probeResult=(data[2]=="1"?PortText("可上網","Online","可以上网"):PortText("HTTPS 未通過","HTTPS test failed","HTTPS 未通过"))+"  ·  "+DateTime.Now.ToString("HH:mm:ss");
-     ShowAdapter();Status(probeResult);
+     ShowAdapter();Status(probeResult);if(report!=null)report("IPv4   "+guestIp+"   "+gatewayLabel.Text+"   "+gatewayText.Text+"   "+probeResult);
     }catch(Exception ex){failure=ex;}finally{
      if(File.Exists(local))File.Delete(local);
     }

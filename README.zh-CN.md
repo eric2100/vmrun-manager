@@ -4,12 +4,14 @@
 
 **Windows 桌面工具，集成 VMware Workstation 的虚拟机操作、网络诊断与端口转发。**
 
-**[直接下载 3.2 免安装版 · Windows x64 · Vmrun32.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)**
+**[直接下载 3.3 免安装版 · Windows x64 · Vmrun33.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe)**
+
+[3.3 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.0) · [保留旧版 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
 
 > [!WARNING]
-> **Windows SmartScreen 可能会显示警告。** 本项目目前未采用免费的代码签名方案，3.2 版的 `Vmrun32.exe` 未经数字签名。下载或首次运行时，Windows 可能会提示无法识别此应用。
+> **Windows SmartScreen 可能会显示警告。** 本项目目前未采用免费的代码签名方案，3.3 版的 `Vmrun33.exe` 未经数字签名。下载或首次运行时，Windows 可能会提示无法识别此应用。
 >
-> 运行前，请在下载目录中打开 PowerShell，执行 `Get-FileHash .\Vmrun32.exe -Algorithm SHA256`，并与 [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.2.0) 公布的 SHA-256 进行比对。如果不一致，请勿运行。
+> 运行前，请在下载目录中打开 PowerShell，执行 `Get-FileHash .\Vmrun33.exe -Algorithm SHA256`，并与 [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.0) 公布的 SHA-256 进行比对。如果不一致，请勿运行。
 
 请先安装 VMware Workstation，下载后直接运行 EXE，无需解压或安装管理工具。
 
@@ -19,7 +21,7 @@
 
 **这个项目没有重复造轮子。** 虚拟机仍由 VMware 运行。vmrun Manager 调用现有的 `vmrun` 和 `vmcli`，还通过 Windows 的 `netsh` 管理 PortProxy。它把分散在多个工具里的运维步骤集中到一个窗口，方便你先查明现状，再决定改哪项设置。
 
-### 3.2 能帮管理员省去哪些步骤？
+### 3.3 能帮管理员省去哪些步骤？
 
 - **原厂主窗口打不开时，仍有管理入口。** 只要 VMware 的底层服务和相应命令仍然可用，就能列出虚拟机、在后台启动或正常关机。
 - **从操作找到命令。** 按 **Ctrl+K** 搜索 47 个命令对应的表单。完成操作后，可以从窗口底部复制命令，用于排查问题或编写脚本。
@@ -27,6 +29,34 @@
 - **切换网卡时，自动核对结果。** 在支持的环境中，工具会先备份 VMX，切换后重新读取网卡状态。如果切换失败，会尝试回滚并报告结果。
 
 例如，主机的 TCP 18080 已显示「正在监听」，客户端却连不上。此时可以直接对比虚拟机当前的 IPv4 和转发规则的目标地址。如果 DHCP 重新分配了 IP，就能先找出指向旧地址的规则，避免再添加一条重复的转发规则。
+
+## 3.3 新增磁盘管理和一键工具
+
+### 磁盘管理 · Ctrl+Alt+D
+
+选中磁盘后，点击「空间分析」对比虚拟容量与 VMDK 文件大小。下图的示例磁盘容量为 64 MiB，动态分配的文件目前仅占 0.06 MiB。**压缩磁盘**可以回收符合条件的空间。**扩容**会增加虚拟容量，之后还需要在客户机内扩展分区。
+
+![示例磁盘的空间分析、扩容和格式转换选项](docs/images/disks-2.png)
+
+可以检查磁盘链、整理碎片或尝试修复副本。转换格式时可以选择单文件或拆分文件，以及动态分配或预分配。转换后生成 `converted.vmdk`，不会自动修改 VMX 的挂载设置。
+
+### 一键工具 · Ctrl+Alt+U
+
+| 目标 | 选择的工具 |
+| --- | --- |
+| 查看虚拟机状态 | **一键检查**汇总磁盘、快照、网卡和 VMware Tools 状态。 |
+| 排查连接问题 | **网络诊断**列出网卡、IP、网关、VMnet8 转发和 Windows PortProxy。客户机 HTTPS 测试需要单独登录。 |
+| 减少磁盘占用 | **一键瘦身**对副本中的动态磁盘整理碎片并压缩，再检查磁盘链。实际回收量取决于磁盘内容。 |
+| 备份或迁移虚拟机 | **一键备份**和**一键迁移**都会创建并测试 7z 压缩包。迁移采用更高的压缩等级，外部 ISO 和主机网络设置需要单独处理。 |
+
+![一键检查显示示例虚拟机已关机、没有快照、NAT 网卡未连接](docs/images/quick-2.png)
+
+> [!IMPORTANT]
+> 磁盘维护和备份前请正常关机，并在源目录之外选择本地目标目录。工具会复制整个目录，逐个文件核对 SHA-256，保留原件和工作副本。请为副本和输出文件预留空间，并检查目录中是否包含私人文件。
+>
+> 仅支持文件集中在同一层目录的独立虚拟机。检测到快照时会禁止修改磁盘。加密或带 vTPM 的虚拟机仅支持原样备份目录，无法验证加密磁盘链。压缩包通过测试后，仍建议在隔离环境试还原。
+
+磁盘操作需要 VMware 的 `vmware-vdiskmanager.exe`，备份和迁移还需要 `%ProgramFiles%\7-Zip\7z.exe`。
 
 ## 从快照开始
 
@@ -48,15 +78,13 @@
 
 ![网卡、VMware NAT 转发与 Windows PortProxy 各自独立](docs/images/network-2.png)
 
-*两张图都是 3.2 实际操作画面。截图时使用空白清单，因此没有主机识别数据或客体 IP。*
-
 ## 日常运维
 
 - **电源与硬件**　支持后台启动、暂停、继续和正常关机。修改 CPU、内核数与内存前会检查关机状态，应用前备份 VMX。
 - **网卡热切换**　在支持的环境中，可切换 NAT、桥接和仅主机模式。切换会短暂断线，请先保留其他管理通道。
 - **客体操作**　发送文件、管理共享文件夹、列出进程与运行程序。部分操作需要 VMware Tools 和客体账号和密码。
 - **VNC 与密码**　可启动 UltraVNC Viewer 连至本机环回地址。可选择用目前 Windows 用户的 DPAPI 记住虚拟机解密密码。客体登录密码另行输入。
-- **操作习惯**　默认繁体中文，另有英文、简体中文与深浅色。按 **F1** 搜索 20 组快捷键，**Alt+1 至 Alt+0** 切换十个选项卡。
+- **操作习惯**　默认繁体中文，另有英文、简体中文与深浅色。按 **F1** 搜索 22 组快捷键，**Alt+1 至 Alt+0** 切换前十个选项卡。
 
 ## 从源代码运行
 
@@ -66,7 +94,7 @@
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
 .\Build.ps1
-.\Vmrun32.exe
+.\Vmrun33.exe
 ```
 
 构建脚本会运行测试并生成单个 EXE。第一次打开按 **Ctrl+O** 导入既有的 `.vmx`，先用测试机验证兼容性。程序设置保存在 `%LOCALAPPDATA%\VmrunManager`。

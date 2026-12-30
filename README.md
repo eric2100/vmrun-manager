@@ -4,12 +4,14 @@
 
 **Windows 桌面工具，整合 VMware Workstation 的虛擬機操作、網路診斷與連接埠轉送。**
 
-**[直接下載 3.2 免安裝版 · Windows x64 · Vmrun32.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)**
+**[直接下載 3.3 免安裝版 · Windows x64 · Vmrun33.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe)**
+
+[3.3 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.0) · [保留舊版 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
 
 > [!WARNING]
-> **Windows SmartScreen 可能顯示警告。** 本專案目前未採用免費的程式碼簽章方案，3.2 版的 `Vmrun32.exe` 未經數位簽章。下載或首次執行時，Windows 可能提示無法辨識此應用程式。
+> **Windows SmartScreen 可能顯示警告。** 本專案目前未採用免費的程式碼簽章方案，3.3 版的 `Vmrun33.exe` 未經數位簽章。下載或首次執行時，Windows 可能提示無法辨識此應用程式。
 >
-> 執行前，請在下載資料夾開啟 PowerShell，執行 `Get-FileHash .\Vmrun32.exe -Algorithm SHA256`，並與 [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.2.0) 公布的 SHA-256 比對。若不一致，請勿執行。
+> 執行前，請在下載資料夾開啟 PowerShell，執行 `Get-FileHash .\Vmrun33.exe -Algorithm SHA256`，並與 [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.0) 公布的 SHA-256 比對。若不一致，請勿執行。
 
 請先安裝 VMware Workstation。下載後直接執行 EXE，免解壓縮、免安裝管理工具。
 
@@ -19,7 +21,7 @@
 
 **這個專案沒有重造輪子。** 虛擬機仍由 VMware 執行。vmrun Manager 呼叫既有的 `vmrun` 和 `vmcli`，也透過 Windows 的 `netsh` 管理 PortProxy。它把原本分散在幾個工具裡的維運步驟放在同一個視窗，讓你能先看清楚現況，再決定要改哪裡。
 
-### 3.2 替管理者省下哪些步驟？
+### 3.3 替管理者省下哪些步驟？
 
 - **原廠主視窗打不開時，仍有管理入口。** 只要 VMware 的底層服務和對應指令還能運作，就能列出虛擬機、在背景啟動，或正常關機。
 - **從操作找到指令。** 按 **Ctrl+K** 搜尋 47 個指令的表單。用介面完成操作後，可從底部複製指令，作為排錯或撰寫腳本的起點。
@@ -27,6 +29,34 @@
 - **切換網卡時，自動核對結果。** 在支援的環境中，工具會先備份 VMX，切換後重新讀取網卡狀態。若切換失敗，會嘗試復原並回報結果。
 
 例如，主機的 TCP 18080 已顯示「監聽中」，客戶端卻連不上。這時可以直接比對客體目前的 IPv4 與轉送規則的目的位址。若 DHCP 已換發 IP，就能先找出指向舊位址的規則，避免再加一條重複的轉送。
+
+## 3.3 新增磁碟管理與一鍵工具
+
+### 磁碟管理 · Ctrl+Alt+D
+
+先選磁碟，按「空間分析」比較虛擬容量和 VMDK 檔案大小。下圖的示範磁碟容量是 64 MiB，動態配置的檔案目前只占 0.06 MiB。**壓縮**可回收符合條件的空間，**擴充**則增加虛擬容量，之後仍須在客體內延伸分割區。
+
+![示範磁碟的空間分析、擴充和轉檔選項](docs/images/disks-0.png)
+
+可檢查磁碟鏈、重組或嘗試修復副本，也可轉成單檔或分割檔，搭配動態或預先配置。轉檔產生 `converted.vmdk`，不會自動改寫 VMX 的掛載設定。
+
+### 一鍵工具 · Ctrl+Alt+U
+
+| 你想做什麼 | 選擇的工具 |
+| --- | --- |
+| 查明虛擬機狀態 | **一鍵健檢**整理磁碟、快照、網卡和 VMware Tools 狀態。 |
+| 找出連線問題 | **網路診斷**列出網卡、IP、閘道、VMnet8 轉送及 Windows PortProxy。客體 HTTPS 測試需另行登入。 |
+| 減少磁碟檔案大小 | **一鍵瘦身**重組並壓縮副本內的動態磁碟，再檢查磁碟鏈。實際回收量依資料而定。 |
+| 留存或搬移虛擬機 | **一鍵備份**和**一鍵搬家**都會建立並測試 7z 封存檔。搬家使用更高壓縮等級，外部 ISO 和主機網路設定需另行處理。 |
+
+![一鍵健檢顯示示範機已關機、沒有快照、NAT 網卡未連線](docs/images/quick-0.png)
+
+> [!IMPORTANT]
+> 磁碟維護與封存前請正常關機，並在來源資料夾外選擇本機目的地。工具會複製整個資料夾並逐檔比對 SHA-256，保留來源及工作副本。請預留副本和輸出檔的空間，並檢查資料夾是否含私人檔案。
+>
+> 僅支援檔案集中在同一層的獨立虛擬機。偵測到快照時會禁止變更磁碟。加密或 vTPM 虛擬機僅能原樣備份資料夾，無法驗證加密磁碟鏈。封存測試通過後仍應在隔離環境試還原。
+
+磁碟操作需有 VMware 的 `vmware-vdiskmanager.exe`，封存另需 `%ProgramFiles%\7-Zip\7z.exe`。
 
 ## 從快照開始
 
@@ -48,15 +78,13 @@
 
 ![網卡、VMware NAT 轉送與 Windows PortProxy 各自獨立](docs/images/network-0.png)
 
-*兩張圖都是 3.2 實際操作畫面。截圖時使用空白清單，因此沒有主機識別資料或客體 IP。*
-
 ## 日常維運
 
 - **電源與硬體**　支援背景啟動、暫停、繼續和正常關機。修改 CPU、核心數與記憶體前會檢查關機狀態，套用前備份 VMX。
 - **網卡熱切換**　在支援的環境中，可切換 NAT、橋接和僅主機模式。切換會短暫斷線，請先保留其他管理管道。
 - **客體操作**　傳送檔案、管理共用資料夾、列出程序與執行程式。部分操作需要 VMware Tools 和客體帳密。
 - **VNC 與密碼**　可啟動 UltraVNC Viewer 連至本機回送位址。可選擇用目前 Windows 使用者的 DPAPI 記住虛擬機解密密碼。客體登入密碼另行輸入。
-- **操作習慣**　預設繁體中文，另有英文、簡體中文與深淺色。按 **F1** 搜尋 20 組熱鍵，**Alt+1 至 Alt+0** 切換十個分頁。
+- **操作習慣**　預設繁體中文，另有英文、簡體中文與深淺色。按 **F1** 搜尋 22 組熱鍵，**Alt+1 至 Alt+0** 切換前十個分頁。
 
 ## 從原始碼執行
 
@@ -66,7 +94,7 @@
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
 .\Build.ps1
-.\Vmrun32.exe
+.\Vmrun33.exe
 ```
 
 建置腳本會執行測試並產生單一 EXE。第一次開啟按 **Ctrl+O** 匯入既有的 `.vmx`，先用測試機驗證相容性。程式設定儲存在 `%LOCALAPPDATA%\VmrunManager`。

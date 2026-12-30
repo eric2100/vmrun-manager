@@ -136,10 +136,13 @@ partial class Manager {
   for(int i=0;i<3;i++)foreach(bool dark in new[]{false,true}){
    Lang.Index=i;Lang.Dark=dark;
    var manager=new Manager();manager.SelectVm();
-   if(manager.checkForms()!=47||manager.Find<TabControl>("Pages").Items.Count!=10)throw new Exception("forms");
+   if(manager.checkForms()!=47||manager.Find<TabControl>("Pages").Items.Count!=12)throw new Exception("forms");
    if(manager.Btn("Suspend").Content.ToString()!=Lang.T("掛起"))throw new Exception("locale");
    foreach(int width in new[]{800,1120}){
     var v=(FrameworkElement)manager.window.Content;
+    manager.TestKeys();
+    manager.InvokeKey("page10");if(manager.Find<TabControl>("Pages").SelectedIndex!=10)throw new Exception("disk navigation");
+    manager.InvokeKey("page11");if(manager.Find<TabControl>("Pages").SelectedIndex!=11)throw new Exception("quick navigation");
     foreach(TabItem tab in manager.Find<TabControl>("Pages").Items){
      tab.IsSelected=true;v.Measure(new Size(width,600));v.Arrange(new Rect(0,0,width,600));v.UpdateLayout();
     }
