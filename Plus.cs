@@ -25,7 +25,7 @@ partial class Manager {
   });};
   Btn("Forget").Click+=delegate{
    if(current==null||!Confirm(Lang.T("清除 ")+current.Name+Lang.T(" 在此 Windows 帳戶儲存的密碼？")))return;
-   try{Kit.Clear(current.FilePath);SavedState();Status(Lang.T("已清除。"));}catch(Exception e){Status(e.Message);}
+   try{Kit.Clear(current.FilePath);sessionPassword=null;SavedState();Status(PortText("已清除新版密碼，舊版檔案保留且不再自動匯入。","Forgot this password. Older files are retained and will not be imported again.","已清除新版密码，旧版文件保留且不再自动导入。"));}catch(Exception e){Status(e.Message);}
   };
  }
  void SavedState(){

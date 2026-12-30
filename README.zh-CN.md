@@ -4,16 +4,26 @@
 
 **Windows 桌面工具，集成 VMware Workstation 的虚拟机操作、网络诊断与端口转发。**
 
-**[直接下载 3.3.1 免安装版 · Windows x64 · Vmrun331.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe)**
+**[直接下载 3.3.2 免安装版 · Windows x64 · Vmrun332.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe)**
 
-[3.3.1 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.1) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [保留旧版 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
+[3.3.2 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.2) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [保留旧版 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
 
 > [!WARNING]
-> **Windows SmartScreen 可能会显示警告。** 本项目目前未采用免费的代码签名方案，3.3.1 版的 `Vmrun331.exe` 未经数字签名。下载或首次运行时，Windows 可能会提示无法识别此应用。
+> **Windows SmartScreen 可能会显示警告。** 本项目目前未采用免费的代码签名方案，3.3.2 版的 `Vmrun332.exe` 未经数字签名。下载或首次运行时，Windows 可能会提示无法识别此应用。
 >
-> 运行前，请在下载目录中打开 PowerShell，执行 `Get-FileHash .\Vmrun331.exe -Algorithm SHA256`，并与 [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.1) 公布的 SHA-256 进行比对。如果不一致，请勿运行。
+> 运行前，请在下载目录中打开 PowerShell，执行 `Get-FileHash .\Vmrun332.exe -Algorithm SHA256`，并与 [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.2) 公布的 SHA-256 进行比对。如果不一致，请勿运行。
 
 请先安装 VMware Workstation，下载后直接运行 EXE，无需解压或安装管理工具。
+
+## 3.3.2 自动迁移开机密码
+
+请使用原来的 Windows 账户打开新版，并保持 VMX 路径不变。启动程序、选择加密虚拟机或点击「重新检测」时，程序会查找旧版记录。通过 Windows DPAPI 验证后，只复制加密文件。旧文件保留，不覆盖新版记录。可在「开机密码」查看保存状态。
+
+- 仅迁移 VMware 虚拟机的解密密码，不涉及客户机 Windows 或 VNC 登录密码。
+- 更换账户、移动 VMX、修改密码、旧文件损坏或存在多个匹配文件时，需要手动验证。
+- 清除已保存的密码后，新版不会再自动导入该记录。旧版仍保留原记录。请勿分享密码文件。
+
+**共享文件夹（Shared Folders）**　按 **Alt+7** 可以添加、修改、移除、启用或停用共享文件夹，设置只读或可写权限。客户机内需要可用的 VMware Tools。
 
 ## 3.3.1 自动检测与旧版列表导入
 
@@ -21,7 +31,7 @@
 
 - **运行中的虚拟机**　通过 `vmrun -T ws list` 读取，不会启动、关闭或修改虚拟机。
 - **已关机的虚拟机**　读取当前 Windows 用户的 VMware `inventory.vmls` 和 `preferences.ini` 最近使用记录，同时检查「文档」下的 `Virtual Machines` 和 `My Virtual Machines` 及其下一级目录。
-- **旧版升级**　合并 `%LOCALAPPDATA%\*-VMwareManager\machines.txt` 中仍然存在的本地 VMX 路径。原列表和密码文件保持不变。修改现有列表前会备份为 `machines.txt.bak`。
+- **旧版升级**　合并 `%LOCALAPPDATA%\*-VMwareManager\machines.txt` 中仍然存在的本地 VMX 路径。原列表保持不变。修改现有列表前会备份为 `machines.txt.bak`。
 
 自动检测按完整路径去重，不扫描整个硬盘或网络共享。暂时离线的项目会保留。手动移除的项目不会自动加回。自定义路径或重新添加时，按 **Ctrl+O** 选择 VMX。下方功能截图来自 3.3。
 
@@ -104,7 +114,7 @@
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
 .\Build.ps1
-.\Vmrun331.exe
+.\Vmrun332.exe
 ```
 
 构建脚本会运行测试并生成单个 EXE。若未自动找到，按 **Ctrl+O** 导入既有的 `.vmx`，先用测试机验证兼容性。程序设置保存在 `%LOCALAPPDATA%\VmrunManager`。

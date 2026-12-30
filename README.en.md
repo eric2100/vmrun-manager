@@ -4,16 +4,26 @@
 
 **A Windows desktop tool for managing VMware Workstation VMs, diagnosing connectivity and configuring port forwarding.**
 
-**[Download 3.3.1 portable · Windows x64 · Vmrun331.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe)**
+**[Download 3.3.2 portable · Windows x64 · Vmrun332.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe)**
 
-[3.3.1 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.1) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [Previous release 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
+[3.3.2 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.2) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [Previous release 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
 
 > [!WARNING]
-> **Windows SmartScreen may show a warning.** This project does not currently use a free code-signing service. Version 3.3.1 of `Vmrun331.exe` is unsigned, so Windows may flag it as an unrecognized app when you download or first run it.
+> **Windows SmartScreen may show a warning.** This project does not currently use a free code-signing service. Version 3.3.2 of `Vmrun332.exe` is unsigned, so Windows may flag it as an unrecognized app when you download or first run it.
 >
-> Before running the app, open PowerShell in the download folder, run `Get-FileHash .\Vmrun331.exe -Algorithm SHA256`, and compare the result with the SHA-256 published on [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.1). If the values differ, do not run the file.
+> Before running the app, open PowerShell in the download folder, run `Get-FileHash .\Vmrun332.exe -Algorithm SHA256`, and compare the result with the SHA-256 published on [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.2). If the values differ, do not run the file.
 
 Install VMware Workstation first, then run the downloaded EXE directly. No setup or extraction required.
+
+## 3.3.2 · Automatic VM password migration
+
+Launch the app with the original Windows account and unchanged VMX path. Startup, selecting an encrypted VM and **Rescan VMs** check for a matching legacy record. Windows DPAPI validates the record in memory. Only the encrypted file is copied. Existing records and older files are preserved. Check the **Password** tab for saved status.
+
+- This applies to VM encryption passwords only. Guest Windows and VNC credentials are separate.
+- Revalidate manually after an account, path or password change, or if the legacy record is damaged or ambiguous.
+- Forgetting a password clears the current record and prevents automatic reimport. Older versions retain their own copy. Keep credential files private.
+
+**Shared Folders** — Press **Alt+7** to add, edit, remove, enable or disable shares and choose read-only or writable access. Guest access requires working VMware Tools.
 
 ## 3.3.1 · Automatic discovery and list migration
 
@@ -21,7 +31,7 @@ At startup, the sidebar keeps your current list and adds discovered VMs in the b
 
 - **Running VMs** come from `vmrun -T ws list`. Discovery never starts, stops or edits a VM.
 - **Powered-off VMs** can be found through the current Windows user's VMware `inventory.vmls`, recent entries in `preferences.ini`, and the `Virtual Machines` and `My Virtual Machines` folders under Documents, including one level of subfolders.
-- **Upgrades** merge existing local VMX paths from `%LOCALAPPDATA%\*-VMwareManager\machines.txt`. Legacy lists and password files are left untouched. Changes to an existing catalog create a `machines.txt.bak` backup.
+- **Upgrades** merge existing local VMX paths from `%LOCALAPPDATA%\*-VMwareManager\machines.txt`. Legacy lists are left untouched. Changes to an existing catalog create a `machines.txt.bak` backup.
 
 Discovery deduplicates full paths and skips whole-drive and network-share scans. Temporarily unavailable entries stay in the catalog. Removed entries stay hidden until you reimport them with **Ctrl+O**. Use the same shortcut for custom locations. The feature screenshots below show 3.3.
 
@@ -104,7 +114,7 @@ Use 64-bit Windows, Windows PowerShell 5.1 and .NET Framework 4.x with WPF and t
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
 .\Build.ps1
-.\Vmrun331.exe
+.\Vmrun332.exe
 ```
 
 The build runs tests and produces a single executable. If needed, press **Ctrl+O** to import an existing `.vmx`. Check compatibility on a test VM first. Settings live in `%LOCALAPPDATA%\VmrunManager`.

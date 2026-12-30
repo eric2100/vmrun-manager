@@ -19,6 +19,6 @@ class PlusTests {
    File.WriteAllText(Kit.Key(p),"damaged");Check(Kit.Read(p)==null);
    Kit.Clear(p);Check(Kit.Read(p)==null);
    Console.WriteLine("catalog, quoting, offline guard, CPU, RAM, DPAPI roundtrip/isolation/corruption/forget OK");
-  }finally{if(File.Exists(p))File.Delete(p);Kit.Clear(p);}
+  }finally{if(File.Exists(p))File.Delete(p);Kit.Clear(p);File.Delete(Kit.Key(p)+".skip");}
  }
 }

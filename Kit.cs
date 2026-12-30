@@ -79,5 +79,51 @@ VMware Tools|checkToolsState|檢查 Tools 狀態
    try{return Encoding.UTF8.GetString(b);}finally{Array.Clear(b,0,b.Length);}}
   catch(CryptographicException){return null;}
  }
- public static void Clear(string p){File.Delete(Key(p));}
+ static bool Regular(string p){
+  return (File.GetAttributes(p)&FileAttributes.ReparsePoint)==0;
+ }
+ static FileStream Guard(string key){
+  return new FileStream(key+".lock",FileMode.CreateNew,FileAccess.Write,FileShare.None,1,FileOptions.DeleteOnClose);
+ }
+ public static bool ImportKey(string p,string local=null){
+  try{
+   if(local==null)local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+   string name=Path.GetFileName(Key(p)),dir=Path.Combine(local,"VmrunManager"),target=Path.Combine(dir,name);
+   if(File.Exists(target)||File.Exists(target+".skip")||!File.Exists(p))return false;
+   var matches=Directory.EnumerateDirectories(local,"*-VMwareManager")
+    .Where(Regular).Select(d=>Path.Combine(d,name)).Where(File.Exists).Take(2).ToArray();
+   if(matches.Length!=1||!Regular(matches[0]))return false;
+   Directory.CreateDirectory(dir);
+   if(!Regular(dir))return false;
+   using(Guard(target)){
+    if(File.Exists(target)||File.Exists(target+".skip"))return false;
+    byte[] data;
+    using(var s=File.OpenRead(matches[0])){
+     if(s.Length==0||s.Length>65536)return false;
+     using(var reader=new BinaryReader(s))data=reader.ReadBytes((int)s.Length);
+    }
+    // Validate the Windows account and VM path in memory. Copy only the original ciphertext.
+    byte[] plain=ProtectedData.Unprotect(data,Id(p),DataProtectionScope.CurrentUser);
+    try{
+     if(plain.Length==0||plain.Any(x=>x==0||x==10||x==13))return false;
+     new UTF8Encoding(false,true).GetCharCount(plain);
+    }finally{Array.Clear(plain,0,plain.Length);}
+    string tmp=target+"."+Guid.NewGuid().ToString("N");
+    try{
+     using(var f=new FileStream(tmp,FileMode.CreateNew,FileAccess.Write,FileShare.None))f.Write(data,0,data.Length);
+     File.Move(tmp,target);
+    }finally{if(File.Exists(tmp))File.Delete(tmp);}
+    return true;
+   }
+  }catch(CryptographicException){}catch(IOException){}catch(UnauthorizedAccessException){}catch(ArgumentException){}
+  return false;
+ }
+ internal static void ForgetKey(string key){
+  Directory.CreateDirectory(Path.GetDirectoryName(key));
+  using(Guard(key)){
+   if(!File.Exists(key+".skip"))using(File.Open(key+".skip",FileMode.CreateNew,FileAccess.Write)){}
+   File.Delete(key);
+  }
+ }
+ public static void Clear(string p){ForgetKey(Key(p));}
 }

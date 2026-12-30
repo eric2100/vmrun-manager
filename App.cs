@@ -108,6 +108,10 @@ partial class Manager {
             var found=await Task.Run(()=>library.Discover(Inventory));
             if(!window.IsLoaded)return;
             var merged=library.Merge(found);
+            bool imported=await Task.Run(()=>{bool changed=false;foreach(var path in merged)changed|=Kit.ImportKey(path);return changed;});
+            if(!window.IsLoaded)return;
+            if(imported)SavedState();
+            merged=library.Visible();
             var added=merged.Except(paths,StringComparer.OrdinalIgnoreCase).ToList();
             foreach(var path in added){paths.Add(path);AddRow(path);}
             if(list.SelectedIndex<0&&paths.Count>0&&!busy)list.SelectedIndex=0;
@@ -138,7 +142,9 @@ partial class Manager {
         ClearPreview(Lang.T("按左側 ＋ 匯入現有的 .vmx 檔案"));
         if(list.SelectedIndex<0) return;
         try {
-            current=Machine.Load(paths[list.SelectedIndex]);FillHardware();LoadConfig();ResetMaintenance();
+            current=Machine.Load(paths[list.SelectedIndex]);
+            if(current.Encrypted&&window.IsLoaded&&window.Opacity>0)Kit.ImportKey(current.FilePath);
+            FillHardware();LoadConfig();ResetMaintenance();
             Text("VmName").Text=current.Name;
             Text("Location").Text=current.FilePath;
             Text("Specs").Text=String.Join("     │     ",current.Os,current.Cpu+Lang.T(" 核心"),current.Memory,current.Encrypted?Lang.T("已加密"):Lang.T("未加密"));
