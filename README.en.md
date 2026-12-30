@@ -4,9 +4,20 @@
 
 **A Windows desktop tool for managing VMware Workstation VMs, diagnosing connectivity and configuring port forwarding.**
 
+## With Workstation and vmrun already available, is this reinventing the wheel?
+
 On a Windows Server 2016 host, the Workstation 26H2 window failed to open because `SetDialogDpiChangeBehavior` was unavailable. On the same machine, `vmrun` could still list and start VMs. That gap is why I built vmrun Manager.
 
-Version 3.2 uses your existing VMware installation and provides searchable forms for **47 vmrun commands**. The command bar lets you inspect and copy the underlying command when you need to troubleshoot or start writing a script.
+**VMware still runs the VMs.** vmrun Manager calls the existing `vmrun` and `vmcli` tools and uses Windows `netsh` to manage PortProxy. Its contribution is bringing the steps of a maintenance task into one window so you can inspect the current state before deciding what to change.
+
+### What does 3.2 save an operator from doing manually?
+
+- **Manage VMs when the Workstation window will not open.** As long as the underlying VMware services and relevant commands still work, you can list VMs, start them in the background and shut them down gracefully.
+- **Find a command by task.** Press **Ctrl+K** to search forms for 47 commands. Copy the underlying command from the bottom bar as a starting point for troubleshooting or scripting.
+- **Trace traffic before opening a port.** Check the live adapter mode and guest IP, then inspect VMware NAT and Windows PortProxy rules in separate tabs on the same Network page.
+- **Verify a live adapter change.** On supported systems, the tool backs up the VMX and reads the adapter state again after switching. If the switch fails, it attempts to restore the previous state and reports the result.
+
+For example, TCP port 18080 is listening on the host, but clients cannot connect. Compare the current guest IPv4 address with the destination in the forwarding rule. If DHCP assigned a new address, you can spot the stale destination before adding a duplicate rule.
 
 ## Find a snapshot operation
 
