@@ -6,6 +6,11 @@
 
 **[直接下载 3.2 免安装版 · Windows x64 · Vmrun32.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)**
 
+> [!WARNING]
+> **Windows SmartScreen 可能会显示警告。** 本项目目前未采用免费的代码签名方案，3.2 版的 `Vmrun32.exe` 未经数字签名。下载或首次运行时，Windows 可能会提示无法识别此应用。
+>
+> 运行前，请在下载目录中打开 PowerShell，执行 `Get-FileHash .\Vmrun32.exe -Algorithm SHA256`，并与 [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.2.0) 公布的 SHA-256 进行比对。如果不一致，请勿运行。
+
 请先安装 VMware Workstation，下载后直接运行 EXE，无需解压或安装管理工具。
 
 ## 已经有了 Workstation 和 vmrun，为什么还要做这个工具？

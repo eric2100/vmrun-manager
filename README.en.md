@@ -6,6 +6,11 @@
 
 **[Download 3.2 portable · Windows x64 · Vmrun32.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)**
 
+> [!WARNING]
+> **Windows SmartScreen may show a warning.** This project does not currently use a free code-signing service. Version 3.2 of `Vmrun32.exe` is unsigned, so Windows may flag it as an unrecognized app when you download or first run it.
+>
+> Before running the app, open PowerShell in the download folder, run `Get-FileHash .\Vmrun32.exe -Algorithm SHA256`, and compare the result with the SHA-256 published on [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.2.0). If the values differ, do not run the file.
+
 Install VMware Workstation first, then run the downloaded EXE directly. No setup or extraction required.
 
 ## With Workstation and vmrun already available, is this reinventing the wheel?
