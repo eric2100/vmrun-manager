@@ -4,16 +4,23 @@
 
 **A Windows desktop tool for managing VMware Workstation VMs, diagnosing connectivity and configuring port forwarding.**
 
-**[Download 3.3.2 portable · Windows x64 · Vmrun332.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe)**
+**[Download 3.3.3 portable · Windows x64 · Vmrun333.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.3/Vmrun333.exe)**
 
-[3.3.2 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.2) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [Previous release 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
+[3.3.3 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.3) · [3.3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [Previous release 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
 
 > [!WARNING]
-> **Windows SmartScreen may show a warning.** This project does not currently use a free code-signing service. Version 3.3.2 of `Vmrun332.exe` is unsigned, so Windows may flag it as an unrecognized app when you download or first run it.
+> **Windows SmartScreen may show a warning.** This project does not currently use a free code-signing service. Version 3.3.3 of `Vmrun333.exe` is unsigned, so Windows may flag it as an unrecognized app when you download or first run it.
 >
-> Before running the app, open PowerShell in the download folder, run `Get-FileHash .\Vmrun332.exe -Algorithm SHA256`, and compare the result with the SHA-256 published on [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.2). If the values differ, do not run the file.
+> Before running the app, open PowerShell in the download folder, run `Get-FileHash .\Vmrun333.exe -Algorithm SHA256`, and compare the result with the SHA-256 published on [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.3). If the values differ, do not run the file.
 
 Install VMware Workstation first, then run the downloaded EXE directly. No setup or extraction required.
+
+## 3.3.3 · Connections and file transfers
+
+- **Boot console** — The main VNC button opens the VMware console. It does not support UltraVNC file transfer.
+- **Remote transfers** — On your PC, open **UltraVNC Direct**, check the detected Viewer path and version or choose a local Viewer. Enter the guest IPv4 address or a preconfigured Tailscale endpoint and port, then select **Save and connect**. Install UltraVNC Server in the guest with authentication and file transfer enabled. Restrict access to trusted peers. The manager does not open ports automatically or save VNC passwords.
+- **Files** — On the VMware host, browse both panes, drag one file across and confirm the paths. Requires VMware Tools and guest credentials.
+- **Shared folders** — Check paths defined in the VMX. Select a missing local directory and click **Create selected folder**. Path existence does not guarantee guest access.
 
 ## 3.3.2 · Automatic VM password migration
 
@@ -114,7 +121,7 @@ Use 64-bit Windows, Windows PowerShell 5.1 and .NET Framework 4.x with WPF and t
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
 .\Build.ps1
-.\Vmrun332.exe
+.\Vmrun333.exe
 ```
 
 The build runs tests and produces a single executable. If needed, press **Ctrl+O** to import an existing `.vmx`. Check compatibility on a test VM first. Settings live in `%LOCALAPPDATA%\VmrunManager`.

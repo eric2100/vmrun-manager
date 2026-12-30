@@ -9,7 +9,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
 using Microsoft.Win32;
-[assembly:System.Reflection.AssemblyVersion("3.3.2.0")]
+[assembly:System.Reflection.AssemblyVersion("3.3.3.0")]
 [assembly:System.Reflection.AssemblyTitle("vmrun Manager 3.0")]
 partial class Manager {
  readonly Dictionary<string,string[]> catalog=Kit.Commands.Select(x=>x.Split('|')).ToDictionary(a=>a[1]);
@@ -129,7 +129,7 @@ partial class Manager {
   }
   var moreButton=ActionButton(pages["Files"].bar,Lang.T("更多 ▾"),()=>more.IsOpen=true);more.PlacementTarget=moreButton;
   more.Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom;
-  BuildFiles();BuildNetwork();BuildAdmin();BuildExtra();
+  BuildTransfer();BuildFiles();BuildNetwork();BuildAdmin();BuildExtra();
   clearForms.Add(ResetPages);ResetPages();
  }
  string PageId(string group){
@@ -178,7 +178,7 @@ partial class Manager {
  void LoadConfig(){
   if(current==null)return;
   config=Data.Config(current.FilePath);
-  pages["Shared"].Table(Lang.T("共用名稱:170|主機資料夾:320|寫入:90|啟用:90"),Keys(@"^sharedFolder\d+$").Select(k=>new[]{Cfg(k+".guestName"),Cfg(k+".hostPath"),Cfg(k+".writeAccess","—"),Cfg(k+".enabled","—")}));
+  pages["Shared"].Table(Lang.T("共用名稱:170|主機資料夾:320|寫入:90|啟用:90")+PortText("|路徑:120","|Path:120","|路径:120"),Keys(@"^sharedFolder\d+$").Select(k=>new[]{Cfg(k+".guestName"),Cfg(k+".hostPath"),Cfg(k+".writeAccess","—"),Cfg(k+".enabled","—"),ShareStatus(Cfg(k+".hostPath"))}));
   pages["Shared"].Report(Lang.T("顯示 VMX 設定。選取共用後可修改名稱對應的路徑和權限。"));
   pages["Devices"].Table(Lang.T("裝置:130|類型:165|開機連線:100|檔案或網路:325"),Keys(@"^(ethernet|nvme|ide|sata|scsi|sound|usb|floppy|serial)").Where(k=>Cfg(k+".present").Equals("true",StringComparison.OrdinalIgnoreCase)).Select(k=>new[]{k,Cfg(k+".deviceType",Cfg(k+".virtualDev","—")),Cfg(k+".startConnected",Lang.T("預設")),Cfg(k+".fileName",Cfg(k+".connectionType","—"))}));
   pages["Devices"].Report(Lang.T("選取裝置可帶入名稱。儲存控制器與磁碟設定請至「硬體」。"));

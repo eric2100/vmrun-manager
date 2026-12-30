@@ -136,6 +136,8 @@ partial class Manager {
   for(int i=0;i<3;i++)foreach(bool dark in new[]{false,true}){
    Lang.Index=i;Lang.Dark=dark;
    var manager=new Manager();manager.SelectVm();
+   if(!manager.localList.AllowDrop||!manager.remoteList.AllowDrop||manager.Btn("DirectVnc").Content==null)throw new Exception("transfer controls");
+   manager.DirectViewer(true);
    if(manager.checkForms()!=47||manager.Find<TabControl>("Pages").Items.Count!=12)throw new Exception("forms");
    if(manager.Btn("Suspend").Content.ToString()!=Lang.T("掛起"))throw new Exception("locale");
    foreach(int width in new[]{800,1120}){

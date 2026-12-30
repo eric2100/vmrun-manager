@@ -4,16 +4,23 @@
 
 **Windows 桌面工具，集成 VMware Workstation 的虚拟机操作、网络诊断与端口转发。**
 
-**[直接下载 3.3.2 免安装版 · Windows x64 · Vmrun332.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe)**
+**[直接下载 3.3.3 免安装版 · Windows x64 · Vmrun333.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.3/Vmrun333.exe)**
 
-[3.3.2 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.2) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [保留旧版 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
+[3.3.3 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.3) · [3.3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [保留旧版 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
 
 > [!WARNING]
-> **Windows SmartScreen 可能会显示警告。** 本项目目前未采用免费的代码签名方案，3.3.2 版的 `Vmrun332.exe` 未经数字签名。下载或首次运行时，Windows 可能会提示无法识别此应用。
+> **Windows SmartScreen 可能会显示警告。** 本项目目前未采用免费的代码签名方案，3.3.3 版的 `Vmrun333.exe` 未经数字签名。下载或首次运行时，Windows 可能会提示无法识别此应用。
 >
-> 运行前，请在下载目录中打开 PowerShell，执行 `Get-FileHash .\Vmrun332.exe -Algorithm SHA256`，并与 [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.2) 公布的 SHA-256 进行比对。如果不一致，请勿运行。
+> 运行前，请在下载目录中打开 PowerShell，执行 `Get-FileHash .\Vmrun333.exe -Algorithm SHA256`，并与 [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.3) 公布的 SHA-256 进行比对。如果不一致，请勿运行。
 
 请先安装 VMware Workstation，下载后直接运行 EXE，无需解压或安装管理工具。
+
+## 3.3.3 · 连接与文件传输
+
+- **开机画面**　主界面的 VNC 按钮打开 VMware 控制台，不支持 UltraVNC 文件传输。
+- **远程传输**　在自己的电脑上选择「UltraVNC 直连」，查看 Viewer 路径和版本，也可选择本地 Viewer。输入客户机或已配置转发的 Tailscale IPv4 和端口，点击「保存并直连」。客户机须安装 UltraVNC Server、设置密码并启用文件传输。请限制来源，避免公开 VNC。工具不会自动开放端口或保存 VNC 密码。
+- **文件**　在 VMware 主机上打开两侧目录，拖动单个文件到另一侧，核对路径后确认。需要 VMware Tools 和客户机登录凭据。
+- **共享文件夹**　检查 VMX 指向的主机目录，选中缺失的本地路径，点击「创建所选文件夹」。路径存在不代表客户机已有访问权限。
 
 ## 3.3.2 自动迁移开机密码
 
@@ -114,7 +121,7 @@
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
 .\Build.ps1
-.\Vmrun332.exe
+.\Vmrun333.exe
 ```
 
 构建脚本会运行测试并生成单个 EXE。若未自动找到，按 **Ctrl+O** 导入既有的 `.vmx`，先用测试机验证兼容性。程序设置保存在 `%LOCALAPPDATA%\VmrunManager`。

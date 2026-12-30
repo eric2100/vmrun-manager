@@ -26,7 +26,7 @@ partial class Manager{
    var open=new Button{Content=Lang.T("前往"),Padding=back.Padding};
    DockPanel.SetDock(open,Dock.Right);strip.Children.Add(open);strip.Children.Add(back);strip.Children.Add(path);
    var list=TableView(local?Lang.T("主機:255|大小:100"):Lang.T("客體檔案與目錄:390"),new string[0][]);
-   side.Children.Add(list);
+   side.Children.Add(list);WireDrag(list,local);
    if(local)localList=list;else remoteList=list;
    Action visit=()=>{if(local)RefreshLocal();else StartCommand("listDirectoryInGuest");};
    open.Click+=delegate{visit();};

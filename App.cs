@@ -91,6 +91,9 @@ partial class Manager {
         Btn("Restart").Click+=delegate { Power("reset"); };
         Btn("Pause").Click+=delegate { if(current!=null) Power(paused.Contains(current.FilePath)?"unpause":"pause"); };
         Btn("Refresh").Click+=delegate { Execute(Preview); };
+        Btn("DirectVnc").Content=PortText("UltraVNC 直連","UltraVNC Direct","UltraVNC 直连");
+        Btn("DirectVnc").Click+=delegate{DirectViewer();};
+        Btn("Vnc").ToolTip=PortText("VMware 主控台 · 不支援檔案傳輸","VMware console · no file transfer","VMware 控制台 · 不支持文件传输");
         Btn("Vnc").Click+=delegate { Execute(Connect); };
         Btn("Settings").Click+=delegate { Execute(Settings); };
         timer.Tick+=delegate { Poll(); };
@@ -244,7 +247,7 @@ partial class Manager {
                 }
             }
         });
-        Process.Start(Machine.Viewer,"127.0.0.1::"+vm.Port);
+        Process.Start(ViewerPath(),"127.0.0.1::"+vm.Port);
         Status(Lang.T("已開啟 UltraVNC Viewer  ·  127.0.0.1::")+vm.Port);
     }
     async Task Settings(Machine vm) {

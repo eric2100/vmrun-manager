@@ -7,7 +7,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 partial class Manager{
  void Audit(){
-  string root=Path.Combine(Path.GetTempPath(),"Vmrun-Audit332-"+Lang.Index+"-"+(Lang.Dark?1:0));
+  string root=Path.Combine(Path.GetTempPath(),"Vmrun-Audit333-"+Lang.Index+"-"+(Lang.Dark?1:0));
   Directory.CreateDirectory(root);
   var pages=Find<TabControl>("Pages");
   if(paths.Count>0)list.SelectedIndex=0;else SelectVm();
