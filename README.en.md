@@ -4,6 +4,10 @@
 
 **A Windows desktop tool for managing VMware Workstation VMs, diagnosing connectivity and configuring port forwarding.**
 
+**[Download 3.2 portable · Windows x64 · Vmrun32.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)**
+
+Install VMware Workstation first, then run the downloaded EXE directly. No setup or extraction required.
+
 ## With Workstation and vmrun already available, is this reinventing the wheel?
 
 On a Windows Server 2016 host, the Workstation 26H2 window failed to open because `SetDialogDpiChangeBehavior` was unavailable. On the same machine, `vmrun` could still list and start VMs. That gap is why I built vmrun Manager.

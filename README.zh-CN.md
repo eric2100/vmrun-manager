@@ -4,6 +4,10 @@
 
 **Windows 桌面工具，集成 VMware Workstation 的虚拟机操作、网络诊断与端口转发。**
 
+**[直接下载 3.2 免安装版 · Windows x64 · Vmrun32.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)**
+
+请先安装 VMware Workstation，下载后直接运行 EXE，无需解压或安装管理工具。
+
 ## 已经有了 Workstation 和 vmrun，为什么还要做这个工具？
 
 在 Windows Server 2016 上，我曾遇到 Workstation 26H2 因找不到 `SetDialogDpiChangeBehavior` 而无法打开主窗口。同一台主机上的 `vmrun` 却仍能列出、启动和管理虚拟机。这个落差催生了 vmrun Manager。
