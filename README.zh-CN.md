@@ -4,7 +4,7 @@
 
 **Windows 桌面工具，集成 VMware Workstation 的虚拟机操作、网络诊断与端口转发。**
 
-**[直接下载 3.3.7 免安装版 · Windows x64 · Vmrun337.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.7/Vmrun337.exe)**
+**正式版 · [直接下载 3.3.7 免安装版 · Windows x64 · Vmrun337.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.7/Vmrun337.exe)**
 
 [3.3.7 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.7) · [3.3.6 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.6/Vmrun336.exe?build=6072bc9) · [3.3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.3/Vmrun333.exe) · [3.3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [保留旧版 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
 
@@ -19,7 +19,17 @@
 
 请先安装 VMware Workstation，下载后直接运行 EXE，无需解压或安装管理工具。
 
-## 3.3.7 · 自动检查与一键更新
+## 3.3.8 Beta 1 · 测试版
+
+[Vmrun338-beta.1.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.1/Vmrun338-beta.1.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.1/Vmrun338-beta.1.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.1)
+
+3.3.7 只接收正式版。首次试用 Beta 请手动下载，核对 SHA-256 后使用原 Windows 账户运行。两个版本的 EXE 均未签名。
+
+**接收 Beta 版更新** 默认不勾选。打开右下角的「检查更新」，勾选后，手动检查和后台自动检查都会包含 Beta。程序会记住选择，仍需点击「一键更新」才会安装。
+
+相同版本号优先选择正式版。取消勾选不会降级，也不会移除已安装的 Beta。本版还修复了 UltraVNC 和 VMware 连接按钮重复显示箭头的问题。
+
+## 3.3.7 · 正式版 · 自动检查与一键更新
 
 首次从旧版升级，请下载上方 EXE。从 3.3.7 开始，程序会在启动时和每隔 24 小时向 GitHub 查询最新正式版。点击右下角「检查更新」可手动查询或关闭自动检查。
 
@@ -149,7 +159,7 @@
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
 .\Build.ps1
-.\Vmrun337.exe
+.\Vmrun338-beta.1.exe
 ```
 
 构建脚本会运行测试并生成单个 EXE。若未自动找到，按 **Ctrl+O** 导入既有的 `.vmx`，先用测试机验证兼容性。程序设置保存在 `%LOCALAPPDATA%\VmrunManager`。

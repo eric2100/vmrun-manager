@@ -4,7 +4,7 @@
 
 **A Windows desktop tool for managing VMware Workstation VMs, diagnosing connectivity and configuring port forwarding.**
 
-**[Download 3.3.7 portable · Windows x64 · Vmrun337.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.7/Vmrun337.exe)**
+**Stable · [Download 3.3.7 portable · Windows x64 · Vmrun337.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.7/Vmrun337.exe)**
 
 [3.3.7 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.7) · [3.3.6 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.6/Vmrun336.exe?build=6072bc9) · [3.3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.3/Vmrun333.exe) · [3.3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [Previous release 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
 
@@ -19,7 +19,17 @@
 
 Install VMware Workstation first, then run the downloaded EXE directly. No setup or extraction required.
 
-## 3.3.7 · Check for updates and install in one click
+## 3.3.8 Beta 1 · Pre-release
+
+[Vmrun338-beta.1.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.1/Vmrun338-beta.1.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.1/Vmrun338-beta.1.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.1)
+
+3.3.7 checks for stable releases only. For your first Beta, download it manually, verify the SHA-256 digest and run it under the same Windows account. Both executables are unsigned.
+
+**Include Beta updates** is off by default. Open **Check for updates** at the bottom right to opt in. Both manual and automatic checks then include Beta releases. The manager remembers your choice and waits for you to select **Update now** before installing.
+
+A stable release takes priority over a Beta with the same version number. Opting out does not downgrade or uninstall the current build. This release also removes the duplicate arrow on the UltraVNC and VMware connection buttons.
+
+## 3.3.7 · Stable · Check for updates and install in one click
 
 Download the EXE above once if you are upgrading from an earlier version. Starting with 3.3.7, the manager checks GitHub for stable releases on startup and every 24 hours. Use **Check for updates** at the bottom right to check manually or turn off automatic checks.
 
@@ -149,7 +159,7 @@ Use 64-bit Windows, Windows PowerShell 5.1 and .NET Framework 4.x with WPF and t
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
 .\Build.ps1
-.\Vmrun337.exe
+.\Vmrun338-beta.1.exe
 ```
 
 The build runs tests and produces a single executable. If needed, press **Ctrl+O** to import an existing `.vmx`. Check compatibility on a test VM first. Settings live in `%LOCALAPPDATA%\VmrunManager`.

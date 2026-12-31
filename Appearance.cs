@@ -40,6 +40,7 @@ partial class Manager {
   using(var r=new StreamReader(typeof(Manager).Assembly.GetManifestResourceStream("Controls.xaml")))controls=r.ReadToEnd();
   if(Lang.Index==1)x=x.Replace("Padding=\"7,9\"","Padding=\"4,9\"").Replace("Name=\"Pages\"","Name=\"Pages\" FontSize=\"13\"");
   x=Regex.Replace(x,"(Text|Header|Content|ToolTip|Title)=\"([^\"]*)\"",m=>m.Groups[1].Value+"=\""+System.Security.SecurityElement.Escape(Lang.T(m.Groups[2].Value))+"\"");
+  x=x.Replace("@VERSION@",ReleaseInfo.Display).Replace("@BASE@",ReleaseInfo.Current.ToString(3));
   if(Lang.Dark){
    string[] swaps={"FEFEFF 131E30","FAFDFF 213450","18333B E7EFFB","E9F0FC 253B59","163861 E4EEFF","ECF3FF 1C3452","154EA6 9CC8FF","50666C ADC4DF","EDF3FC 19283F","F0F5FC 0E1829","375760 B6CBE7","9FB4B7 426084","DCE8FA 182A46","101F38 0C1524","417BC4 87B6FF","266ADB 79AFFF","405D7C B4C9E7"};
    foreach(var pair in swaps){

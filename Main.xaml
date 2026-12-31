@@ -15,7 +15,7 @@
 <TextBlock DockPanel.Dock="Left" Foreground="#95CBFF" Text="原始指令" VerticalAlignment="Center" Margin="4,0,14,0"/>
 <TextBox Name="Raw" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="White" FontFamily="Consolas, Microsoft JhengHei UI" VerticalContentAlignment="Center" HorizontalScrollBarVisibility="Auto" Text="vmrun.exe -T ws list"/>
 </DockPanel></Border>
-<Border DockPanel.Dock="Bottom" Background="#EDF3FC" Padding="15,8"><DockPanel><Button Name="Updates" DockPanel.Dock="Right" Padding="7,2" FontSize="13" Margin="6,0,0,0"/><TextBlock DockPanel.Dock="Right" Text="Workstation 26H2   /   3.3.7" VerticalAlignment="Center" FontSize="13"/><TextBlock Name="Info" FontSize="13" TextTrimming="CharacterEllipsis"/></DockPanel></Border>
+<Border DockPanel.Dock="Bottom" Background="#EDF3FC" Padding="15,8"><DockPanel><Button Name="Updates" DockPanel.Dock="Right" Padding="7,2" FontSize="13" Margin="6,0,0,0"/><TextBlock DockPanel.Dock="Right" Text="Workstation 26H2   /   @VERSION@" VerticalAlignment="Center" FontSize="13"/><TextBlock Name="Info" FontSize="13" TextTrimming="CharacterEllipsis"/></DockPanel></Border>
 <DockPanel Name="WaitBar" DockPanel.Dock="Bottom" Margin="12,4" Visibility="Collapsed">
 <Button Name="CancelWait" DockPanel.Dock="Right" Background="#AC3929" Foreground="White"/>
 <ProgressBar Name="WaitProgress" DockPanel.Dock="Left" Width="85" Height="7" Margin="4,0,10,0"/>
@@ -23,7 +23,7 @@
 </DockPanel>
 <Border DockPanel.Dock="Left" Background="#101F38" Width="180" Padding="10,16,10,12">
 <DockPanel>
-<StackPanel DockPanel.Dock="Top"><TextBlock Text="vmrun  3.3.7" FontFamily="Segoe UI" FontWeight="Bold" FontSize="21" Foreground="#95CBFF" Margin="8,0,0,19"/>
+<StackPanel DockPanel.Dock="Top"><TextBlock Text="vmrun  @BASE@" FontFamily="Segoe UI" FontWeight="Bold" FontSize="21" Foreground="#95CBFF" Margin="8,0,0,19"/>
 <StackPanel Margin="4,0,4,8"><Button Name="Add" FontWeight="SemiBold" Margin="0,0,0,4" HorizontalContentAlignment="Center" Content="＋ 匯入" Background="#233F65" Foreground="White" Padding="8,6" ToolTip="選取 .vmx 檔案"/><Button Name="Discover" FontSize="13" Background="#233F65" Foreground="White" Padding="4,6"/><Button Name="SearchAll" FontSize="13" Background="#233F65" Foreground="White" Padding="4,6"/><Button Name="DirectVnc" FontSize="13" Background="#225ECC" Foreground="White" Padding="4,6"/><Button Name="Guide" FontSize="13" Background="#233F65" Foreground="White" Padding="4,6" Margin="0,2,5,16"/><TextBlock Text="虛擬機" FontWeight="SemiBold" Foreground="#C0D9D6" VerticalAlignment="Center"/></StackPanel></StackPanel>
 <Button Name="Remove" DockPanel.Dock="Bottom" Content="從清單移除" Foreground="#CAE2E0" Background="Transparent" FontSize="13"/>
 <ListBox Name="Machines" Foreground="#18333B" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
