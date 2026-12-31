@@ -32,7 +32,7 @@ static class VmConsole {
   }finally{Array.Clear(data,0,data.Length);}
  }
 
- public static int Run(ProcessStartInfo info,string password,string guest,out string output){
+ public static int Run(ProcessStartInfo info,string password,string guest,WaitGuard guard,out string output){
   if(!AllocConsole())throw new IOException(Lang.T("無法建立專用 VMware 輸入視窗。請從桌面開啟管理工具。"));
   try{
    ShowWindow(GetConsoleWindow(),0);
@@ -46,6 +46,7 @@ static class VmConsole {
      if(value.IndexOfAny(new[]{'\r','\n','\0'})>=0)throw new ArgumentException(Lang.T("密碼格式不支援"));
      var clock=Stopwatch.StartNew();
      while(!p.WaitForExit(20)){
+     guard.Check(p);
       uint mode;
       if(GetConsoleMode(GetStdHandle(-10),out mode)&&(mode&4)==0){
        Send(value);supplied=true;
@@ -56,11 +57,13 @@ static class VmConsole {
      }
     }
     while(!p.WaitForExit(250)){
+     guard.Check(p);
      uint mode;
      if(GetConsoleMode(GetStdHandle(-10),out mode)&&(mode&4)==0&&p.WaitForExit(750)==false){
       if(GetConsoleMode(GetStdHandle(-10),out mode)&&(mode&4)==0)Send("");
      }
     }
+    guard.Drain(p,stdout,stderr);
     output=(stdout.Result+"\n"+stderr.Result).Trim();
     if(!supplied&&p.ExitCode==0&&password!=null)throw new IOException(Lang.T("VMware 未要求解密，未驗證密碼。"));
     return p.ExitCode;

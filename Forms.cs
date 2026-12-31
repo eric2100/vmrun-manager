@@ -155,6 +155,7 @@ partial class Manager{
     string gp=guest?Ask(Lang.T("客體登入"),account+Lang.T(" 的客體密碼（不儲存）"),true,ref temp,false):null;
     if(guest&&String.IsNullOrEmpty(gp))throw new ArgumentException(Lang.T("客體密碼不可空白。"));
     if(verb=="deleteVM"||verb=="upgradevm")await Off(vm.FilePath);
+    if(verb=="stop"||verb=="reset")await VerifyTools(vm,pass);
     string result=await InvokeTool(Run,cmd,pass,gp);
     if(verb=="pause")paused.Add(vm.FilePath);if(verb=="unpause")paused.Remove(vm.FilePath);
     Present(verb,args,result,page);

@@ -4,21 +4,35 @@
 
 **A Windows desktop tool for managing VMware Workstation VMs, diagnosing connectivity and configuring port forwarding.**
 
-**[Download 3.3.3 portable · Windows x64 · Vmrun333.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.3/Vmrun333.exe)**
+**[Download 3.3.6 portable · Windows x64 · Vmrun336.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.6/Vmrun336.exe)**
 
-[3.3.3 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.3) · [3.3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [Previous release 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
+[3.3.6 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.6) · [3.3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.3/Vmrun333.exe) · [3.3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [Previous release 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
 
 > [!WARNING]
-> **Windows SmartScreen may show a warning.** This project does not currently use a free code-signing service. Version 3.3.3 of `Vmrun333.exe` is unsigned, so Windows may flag it as an unrecognized app when you download or first run it.
+> **Windows SmartScreen may show a warning.** This project does not currently use a free code-signing service. Version 3.3.6 of `Vmrun336.exe` is unsigned, so Windows may flag it as an unrecognized app when you download or first run it.
 >
-> Before running the app, open PowerShell in the download folder, run `Get-FileHash .\Vmrun333.exe -Algorithm SHA256`, and compare the result with the SHA-256 published on [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.3). If the values differ, do not run the file.
+> Before running the app, open PowerShell in the download folder, run `Get-FileHash .\Vmrun336.exe -Algorithm SHA256`, and compare the result with the SHA-256 published on [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.6). If the values differ, do not run the file.
 
 Install VMware Workstation first, then run the downloaded EXE directly. No setup or extraction required.
 
-## 3.3.3 · Connections and file transfers
+## 3.3.6 · Desktop access and the boot console
 
-- **Boot console** — The main VNC button opens the VMware console. It does not support UltraVNC file transfer.
-- **Remote transfers** — On your PC, open **UltraVNC Direct**, check the detected Viewer path and version or choose a local Viewer. Enter the guest IPv4 address or a preconfigured Tailscale endpoint and port, then select **Save and connect**. Install UltraVNC Server in the guest with authentication and file transfer enabled. Restrict access to trusted peers. The manager does not open ports automatically or save VNC passwords.
+Select a VM and open **VNC connections**. Each VM keeps its own address, port and preferred connection. The manager does not store VNC passwords.
+
+![Direct address, Viewer version and transfer confirmation](docs/images/vnc-1.png)
+
+1. **Connect with UltraVNC.** Install UltraVNC Server in the Windows guest, set a password and enable file transfer. Enter the guest’s LAN or Tailscale IPv4 address and listening port. Click **Test**, then **Save and connect**. You can also create a desktop shortcut. Allow only trusted peers and keep VNC off the public internet.
+2. **Send and receive files.** After signing in, click the yellow folder in Viewer. Select a local file on the left and click **Send >>** to upload. Select a guest file on the right and click **<< Receive** to download. The connection test checks the VNC greeting only. Mark transfers as verified after testing both directions.
+3. **Watch startup with VMware.** Choose **Boot console** at the bottom right for startup or recovery. Configure VMware’s built-in VNC first. It works before the guest service starts and does not support UltraVNC file transfer.
+
+**Live preview.** Switching to a running VM requests one frame. Auto-refresh defaults to 5 seconds. Enter 1–300 seconds and press Enter. Uncheck the option to keep only the refresh on switch. The manager remembers your settings and pauses periodic captures while minimized or on another tab.
+
+![UltraVNC at top right and Boot console at bottom right](docs/images/console-1.png)
+
+The screenshots use a demo VM and a documentation address. Supply your own values. In a direct Tailscale test, we uploaded a 1 MiB random file to the guest desktop and downloaded it to an empty local folder. Both SHA-256 hashes matched.
+
+### Other ways to move files
+
 - **Files** — On the VMware host, browse both panes, drag one file across and confirm the paths. Requires VMware Tools and guest credentials.
 - **Shared folders** — Check paths defined in the VMX. Select a missing local directory and click **Create selected folder**. Path existence does not guarantee guest access.
 
@@ -121,14 +135,14 @@ Use 64-bit Windows, Windows PowerShell 5.1 and .NET Framework 4.x with WPF and t
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
 .\Build.ps1
-.\Vmrun333.exe
+.\Vmrun336.exe
 ```
 
 The build runs tests and produces a single executable. If needed, press **Ctrl+O** to import an existing `.vmx`. Check compatibility on a test VM first. Settings live in `%LOCALAPPDATA%\VmrunManager`.
 
 ## Scope and issue reports
 
-Run the application on the VMware host. VNC defaults to loopback. Arrange a secure tunnel separately for remote access. PortProxy supports IPv4 TCP only and changes may require elevation. The optional internet test contacts `https://example.com` from the guest. Form tests cover all 47 commands. Runtime support varies by Workstation version and host and guest configuration.
+Run the application on the VMware host. The VMware boot console defaults to loopback. Arrange a secure tunnel separately for remote access. PortProxy supports IPv4 TCP only and changes may require elevation. The optional internet test contacts `https://example.com` from the guest. Form tests cover all 47 commands. Runtime support varies by Workstation version and host and guest configuration.
 
 When [reporting an issue](https://github.com/eric2100/vmrun-manager/issues), include Windows, Workstation and app versions, steps to reproduce, expected behavior and actual results. Remove credentials, hostnames, IP and MAC addresses and private paths from commands, logs and screenshots.
 

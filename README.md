@@ -4,21 +4,35 @@
 
 **Windows 桌面工具，整合 VMware Workstation 的虛擬機操作、網路診斷與連接埠轉送。**
 
-**[直接下載 3.3.3 免安裝版 · Windows x64 · Vmrun333.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.3/Vmrun333.exe)**
+**[直接下載 3.3.6 免安裝版 · Windows x64 · Vmrun336.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.6/Vmrun336.exe)**
 
-[3.3.3 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.3) · [3.3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [保留舊版 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
+[3.3.6 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.6) · [3.3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.3/Vmrun333.exe) · [3.3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [保留舊版 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
 
 > [!WARNING]
-> **Windows SmartScreen 可能顯示警告。** 本專案目前未採用免費的程式碼簽章方案，3.3.3 版的 `Vmrun333.exe` 未經數位簽章。下載或首次執行時，Windows 可能提示無法辨識此應用程式。
+> **Windows SmartScreen 可能顯示警告。** 本專案目前未採用免費的程式碼簽章方案，3.3.6 版的 `Vmrun336.exe` 未經數位簽章。下載或首次執行時，Windows 可能提示無法辨識此應用程式。
 >
-> 執行前，請在下載資料夾開啟 PowerShell，執行 `Get-FileHash .\Vmrun333.exe -Algorithm SHA256`，並與 [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.3) 公布的 SHA-256 比對。若不一致，請勿執行。
+> 執行前，請在下載資料夾開啟 PowerShell，執行 `Get-FileHash .\Vmrun336.exe -Algorithm SHA256`，並與 [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.6) 公布的 SHA-256 比對。若不一致，請勿執行。
 
 請先安裝 VMware Workstation。下載後直接執行 EXE，免解壓縮、免安裝管理工具。
 
-## 3.3.3 · 連線與傳檔
+## 3.3.6 · 直接連進桌面，也能看開機畫面
 
-- **開機畫面**　選取虛擬機後按「連線 VNC」，使用 VMware 內建主控台。這條連線不支援 UltraVNC 傳檔。
-- **遠端傳檔**　在自己的電腦按「UltraVNC 直連」，確認 Viewer 路徑與版本，輸入客體或已設定好轉送的 Tailscale IPv4 和連接埠，再按「儲存並直連」。可自選本機 Viewer。客體須先安裝 UltraVNC Server、設定密碼並啟用檔案傳輸。請限制來源，避免公開 VNC。工具不會自動開埠或保存 VNC 密碼。
+選取虛擬機，按 **VNC 連線中心**。每台虛擬機可以分別記住直連位址、連接埠與預設連線方式。管理工具不儲存 VNC 密碼。
+
+![VNC 連線中心的直連位址、Viewer 版本和傳檔確認](docs/images/vnc-0.png)
+
+1. **UltraVNC 直連**　先在客體 Windows 安裝 UltraVNC Server、設定密碼並啟用傳檔。在連線中心輸入客體的區網或 Tailscale IPv4 和實際監聽埠，按「測試連線」，再按「儲存並連線」。也可以建立桌面捷徑。只允許信任的來源連入，避免對公網開放 VNC。
+2. **雙向傳檔**　登入後按 Viewer 工具列的黃色資料夾。左邊是本機，右邊是客體。選取左側檔案按「傳送 >>」上傳，選取右側檔案按「<< 接收」下載。連線測試只檢查 VNC 回應，請在兩個方向都成功後再勾選傳檔確認。
+3. **VMware 開機主控台**　要看開機或復原畫面時，按主控台右下角的「開機主控台」。需先設定 VMware 內建 VNC，這條連線可在客體服務啟動前使用，不支援 UltraVNC 傳檔。
+
+**畫面更新**　切換到執行中的虛擬機時，主控台會先擷取一次。預設每 5 秒更新，可輸入 1–300 秒後按 Enter。取消勾選可停止定時擷取，切換時仍會更新。最小化或切換分頁時暫停，自動記住設定。
+
+![主控台右上方的 UltraVNC 和右下方的開機主控台](docs/images/console-0.png)
+
+截圖使用示範虛擬機及文件範例位址，請換成自己的設定。實測透過 Tailscale 直連，將 1 MiB 隨機檔案傳至客體桌面，再下載到空資料夾，兩份檔案的 SHA-256 相同。
+
+### 其他傳檔方式
+
 - **檔案**　在 VMware 主機上開啟兩側資料夾，將單一檔案拖到另一側，核對路徑後確認。需要 VMware Tools 與客體登入帳密。
 - **共用**　查看 VMX 指向的主機資料夾。選取找不到的本機路徑後按「建立所選資料夾」。路徑存在不代表客體已有存取權。
 
@@ -121,14 +135,14 @@
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
 .\Build.ps1
-.\Vmrun333.exe
+.\Vmrun336.exe
 ```
 
 建置腳本會執行測試並產生單一 EXE。若未自動找到，按 **Ctrl+O** 匯入既有的 `.vmx`，先用測試機驗證相容性。程式設定儲存在 `%LOCALAPPDATA%\VmrunManager`。
 
 ## 使用範圍與回報
 
-工具在 VMware 主機上執行。VNC 預設限本機，遠端存取需自行安排安全通道。PortProxy 僅支援 IPv4 TCP，修改可能需要系統管理員權限。「測試上網」會從客體連至 `https://example.com`。表單測試涵蓋 47 個指令，實際支援程度仍取決於 VMware 版本、主機與客體設定。
+工具在 VMware 主機上執行。VMware 開機主控台預設限本機，遠端存取需自行安排安全通道。PortProxy 僅支援 IPv4 TCP，修改可能需要系統管理員權限。「測試上網」會從客體連至 `https://example.com`。表單測試涵蓋 47 個指令，實際支援程度仍取決於 VMware 版本、主機與客體設定。
 
 請在 [Issues](https://github.com/eric2100/vmrun-manager/issues) 提供 Windows、Workstation 和工具版本、重現步驟及預期與實際結果。分享指令、截圖或紀錄前，請移除帳密、主機名稱、IP、MAC 位址與私人路徑。
 

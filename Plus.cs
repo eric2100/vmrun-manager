@@ -52,13 +52,13 @@ partial class Manager {
   store=save.IsChecked==true;
   return secret?pass.Password:text.Text;
  }
- async Task<string> InvokeTool(string file,string args,string password,string guest=null){
+ async Task<string> RunCommand(string file,string args,string password,string guest,WaitGuard guard){
   ShowRaw(file,args,true);
   var info=new ProcessStartInfo(file,args){UseShellExecute=false,WorkingDirectory=Machine.Root,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardError=true,RedirectStandardOutput=true};
   if(password!=null||guest!=null){
    return await Task.Run(()=>{
     string text;
-    int exit=VmConsole.Run(info,password,guest,out text);
+    int exit=VmConsole.Run(info,password,guest,guard,out text);
     foreach(var v in new[]{password,guest})if(!String.IsNullOrEmpty(v))text=text.Replace(v,"••••");
     if(exit!=0)throw new IOException(Lang.T("VMware 操作失敗 (")+exit+")\n"+text.Substring(0,Math.Min(480,text.Length)));
     return text;
@@ -67,7 +67,7 @@ partial class Manager {
   using(var p=Process.Start(info)){
    var stdout=p.StandardOutput.ReadToEndAsync();var stderr=p.StandardError.ReadToEndAsync();
    p.StandardInput.Close();
-   await Task.Run(()=>p.WaitForExit());
+   await Task.Run(()=>{guard.Wait(p);guard.Drain(p,stdout,stderr);});
    string result=((await stdout)+"\n"+(await stderr)).Trim();
    if(p.ExitCode!=0)throw new IOException(Lang.T("VMware 操作失敗 (")+p.ExitCode+")\n"+result.Substring(0,Math.Min(480,result.Length)));
    return result;

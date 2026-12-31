@@ -15,16 +15,21 @@
 <TextBlock DockPanel.Dock="Left" Foreground="#95CBFF" Text="原始指令" VerticalAlignment="Center" Margin="4,0,14,0"/>
 <TextBox Name="Raw" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="White" FontFamily="Consolas, Microsoft JhengHei UI" VerticalContentAlignment="Center" HorizontalScrollBarVisibility="Auto" Text="vmrun.exe -T ws list"/>
 </DockPanel></Border>
-<Border DockPanel.Dock="Bottom" Background="#EDF3FC" Padding="15,8"><DockPanel><TextBlock DockPanel.Dock="Right" Text="Workstation 26H2   /   3.3.3" FontSize="13"/><TextBlock Name="Info" FontSize="13" TextTrimming="CharacterEllipsis"/></DockPanel></Border>
+<Border DockPanel.Dock="Bottom" Background="#EDF3FC" Padding="15,8"><DockPanel><TextBlock DockPanel.Dock="Right" Text="Workstation 26H2   /   3.3.6" FontSize="13"/><TextBlock Name="Info" FontSize="13" TextTrimming="CharacterEllipsis"/></DockPanel></Border>
+<DockPanel Name="WaitBar" DockPanel.Dock="Bottom" Margin="12,4" Visibility="Collapsed">
+<Button Name="CancelWait" DockPanel.Dock="Right" Background="#AC3929" Foreground="White"/>
+<ProgressBar Name="WaitProgress" DockPanel.Dock="Left" Width="85" Height="7" Margin="4,0,10,0"/>
+<TextBlock Name="WaitText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+</DockPanel>
 <Border DockPanel.Dock="Left" Background="#101F38" Width="180" Padding="10,16,10,12">
 <DockPanel>
-<StackPanel DockPanel.Dock="Top"><TextBlock Text="vmrun  3.3.3" FontFamily="Segoe UI" FontWeight="Bold" FontSize="21" Foreground="#95CBFF" Margin="8,0,0,19"/>
+<StackPanel DockPanel.Dock="Top"><TextBlock Text="vmrun  3.3.6" FontFamily="Segoe UI" FontWeight="Bold" FontSize="21" Foreground="#95CBFF" Margin="8,0,0,19"/>
 <StackPanel Margin="4,0,4,8"><Button Name="Add" FontWeight="SemiBold" Margin="0,0,0,4" HorizontalContentAlignment="Center" Content="＋ 匯入" Background="#233F65" Foreground="White" Padding="8,6" ToolTip="選取 .vmx 檔案"/><Button Name="Discover" FontSize="13" Background="#233F65" Foreground="White" Padding="4,6"/><Button Name="SearchAll" FontSize="13" Background="#233F65" Foreground="White" Padding="4,6"/><Button Name="DirectVnc" FontSize="13" Background="#225ECC" Foreground="White" Padding="4,6"/><Button Name="Guide" FontSize="13" Background="#233F65" Foreground="White" Padding="4,6" Margin="0,2,5,16"/><TextBlock Text="虛擬機" FontWeight="SemiBold" Foreground="#C0D9D6" VerticalAlignment="Center"/></StackPanel></StackPanel>
 <Button Name="Remove" DockPanel.Dock="Bottom" Content="從清單移除" Foreground="#CAE2E0" Background="Transparent" FontSize="13"/>
 <ListBox Name="Machines" Foreground="#18333B" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border Name="Row" Background="#DCE8FA" CornerRadius="4" Padding="12" Margin="0,3" BorderThickness="4,0,0,0" BorderBrush="Transparent"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="#458DFF"/><Setter TargetName="Row" Property="Background" Value="#FAFDFF"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle></ListBox>
 </DockPanel></Border>
-<DockPanel Margin="16,12,16,9">
+<DockPanel Name="VmPanel" Margin="16,12,16,9">
 <StackPanel DockPanel.Dock="Top">
 <DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
 <Button Name="Mode" ToolTip="切換外觀" Margin="0,0,8,0" Padding="10,5"/>
@@ -32,12 +37,17 @@
 </StackPanel><TextBlock Name="State" Margin="0,0,14,0" DockPanel.Dock="Right" VerticalAlignment="Center" FontWeight="Bold"/><TextBlock Name="VmName" TextTrimming="CharacterEllipsis" FontWeight="Bold" FontSize="24"/></DockPanel>
 <TextBlock Name="Location" Foreground="#50666C" FontSize="13" TextTrimming="CharacterEllipsis" Margin="0,3,0,6"/>
 <TextBlock Name="Specs" Margin="0,0,0,10" TextWrapping="Wrap"/>
-<DockPanel Name="Actions"><Button Name="Vnc" DockPanel.Dock="Right" Background="#225ECC" Foreground="White" Content="連線 VNC" FontWeight="Bold"/><WrapPanel><Button Name="Start" FontWeight="SemiBold" Content="▷ 啟動"/><Button Name="Pause" Content="Ⅱ 暫停"/><Button Name="Restart" Content="重新啟動"/><Button Name="Stop" Content="正常關機"/><Button Name="Suspend" Content="掛起"/></WrapPanel></DockPanel>
+<DockPanel Name="Actions"><Button Name="Vnc" VerticalAlignment="Center" DockPanel.Dock="Right" Background="#225ECC" Foreground="White" Content="連線 VNC" FontWeight="Bold"/><WrapPanel><Button Name="Start" FontWeight="SemiBold" Content="▷ 啟動"/><Button Name="Pause" Content="Ⅱ 暫停"/><Button Name="Restart" Content="重新啟動"/><Button Name="Stop" Content="正常關機"/><Button Name="Suspend" Content="掛起"/></WrapPanel></DockPanel>
 </StackPanel>
 <TabControl Name="Pages" Background="#FEFEFF" BorderThickness="0" Padding="0,10,0,0" Margin="0,8,0,0">
 <TabItem Header="主控台"><DockPanel>
-<DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0"><Button DockPanel.Dock="Right" Name="Refresh" Content="更新畫面"/><Button DockPanel.Dock="Right" Name="Settings" Content="VNC 設定"/><TextBlock Text="靜態預覽" VerticalAlignment="Center" Foreground="#50666C"/></DockPanel>
-<Border Background="#F0F5FC" CornerRadius="5"><Grid><Image Name="Screen" Stretch="Uniform"/><StackPanel Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center"><Path Stroke="#417BC4" StrokeThickness="2.5" HorizontalAlignment="Center" Data="M1,1 H53 V34 H1 Z M27,34 V43 M15,43 H39"/><TextBlock Name="Hint" TextAlignment="Center" TextWrapping="Wrap" Margin="16" LineHeight="25" Foreground="#375760"/></StackPanel></Grid></Border>
+<DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0"><Button DockPanel.Dock="Right" Name="BootVnc"/><Button DockPanel.Dock="Right" Name="Refresh" Content="更新畫面"/><Button DockPanel.Dock="Right" Name="Settings" Content="VNC 設定"/><StackPanel VerticalAlignment="Center"><TextBlock Name="VncStatus" TextTrimming="CharacterEllipsis" FontSize="13" FontWeight="SemiBold"/><TextBlock Name="PreviewTime" Text="靜態預覽" FontSize="12" Foreground="#50666C"/></StackPanel></DockPanel>
+<StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="3,4,0,0">
+<CheckBox Name="AutoFrame" VerticalAlignment="Center" VerticalContentAlignment="Center"/>
+<TextBox Name="FrameSeconds" Width="52" MaxLength="3" Margin="8,0,5,0" Padding="4,2" TextAlignment="Center" ToolTip="1–300"/>
+<TextBlock Name="FrameUnit" VerticalAlignment="Center"/><TextBlock Name="FrameHint" FontSize="12" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+</StackPanel>
+<Border Background="#F0F5FC" CornerRadius="5"><Grid><Image Name="Screen" Stretch="Uniform"/><Viewbox StretchDirection="DownOnly"><StackPanel Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center"><Path Stroke="#417BC4" StrokeThickness="2.5" HorizontalAlignment="Center" Data="M1,1 H53 V34 H1 Z M27,34 V43 M15,43 H39"/><TextBlock Name="Hint" TextAlignment="Center" TextWrapping="Wrap" Margin="16" LineHeight="25" Foreground="#375760"/></StackPanel></Viewbox></Grid></Border>
 </DockPanel></TabItem>
 <TabItem Header="硬體"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="5,12">
 <TextBlock Text="處理器與記憶體" FontWeight="Bold" FontSize="19"/><TextBlock Name="LockHint" Margin="0,8,0,16" TextWrapping="Wrap"/>

@@ -9,7 +9,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
 using Microsoft.Win32;
-[assembly:System.Reflection.AssemblyVersion("3.3.3.0")]
+[assembly:System.Reflection.AssemblyVersion("3.3.6.0")]
 [assembly:System.Reflection.AssemblyTitle("vmrun Manager 3.0")]
 partial class Manager {
  readonly Dictionary<string,string[]> catalog=Kit.Commands.Select(x=>x.Split('|')).ToDictionary(a=>a[1]);

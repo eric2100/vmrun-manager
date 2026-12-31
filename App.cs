@@ -43,9 +43,15 @@ partial class Manager {
             Lang.Load(Pref);
             if(args.Length==1&&args[0]=="--switch-test"){CheckSwitch(app);return;}
             if(args.Length==3&&args[0]=="--audit"){Lang.Index=int.Parse(args[1]);Lang.Dark=args[2]=="1";}
+            if(args.Length==1&&args[0]=="--wait-test"){new Manager().TestWaiting();return;}
             if(args.Length==1&&args[0]=="--check"){CheckProfiles();return;}
             var manager=new Manager();
             if(args.Length>=1&&args[0]=="--audit"){manager.TestKeys();manager.Audit();return;}
+            if(args.Length==2&&args[0]=="--frame-test"){manager.TestFrames(app,args[1]);return;}
+            if(args.Length==2&&args[0]=="--vm"){
+                if(!manager.paths.Contains(args[1],StringComparer.OrdinalIgnoreCase))throw new IOException("VM unavailable");
+                manager.initialPath=args[1];
+            }
             app.Run(manager.window);
         } catch(Exception e) {
             Environment.ExitCode=1;
@@ -64,7 +70,7 @@ partial class Manager {
         Btn("Discover").ToolTip=PortText("搜尋 VMware、舊版清單與預設資料夾","Find VMware VMs, older lists and default folders","搜索 VMware、旧版列表和默认目录");
         Btn("Discover").Click+=delegate{Detect(true);};
         foreach(var path in paths) AddRow(path);
-        list.SelectionChanged+=delegate { SelectVm(); };
+        InitWait();list.SelectionChanged+=delegate { PickMachine(); };
         Btn("Add").Click+=delegate {
             var dialog=new OpenFileDialog { Filter=Lang.T("VMware 虛擬機 (*.vmx)|*.vmx"), CheckFileExists=true };
             if(dialog.ShowDialog(window)!=true) return;
@@ -91,11 +97,7 @@ partial class Manager {
         Btn("Restart").Click+=delegate { Power("reset"); };
         Btn("Pause").Click+=delegate { if(current!=null) Power(paused.Contains(current.FilePath)?"unpause":"pause"); };
         Btn("Refresh").Click+=delegate { Execute(Preview); };
-        Btn("DirectVnc").Content=PortText("UltraVNC 直連","UltraVNC Direct","UltraVNC 直连");
-        Btn("DirectVnc").Click+=delegate{DirectViewer();};
-        Btn("Vnc").ToolTip=PortText("VMware 主控台 · 不支援檔案傳輸","VMware console · no file transfer","VMware 控制台 · 不支持文件传输");
-        Btn("Vnc").Click+=delegate { Execute(Connect); };
-        Btn("Settings").Click+=delegate { Execute(Settings); };
+        InitVncPanel();
         timer.Tick+=delegate { Poll(); };
         window.Loaded+=delegate {
             if(paths.Count>0) list.SelectedIndex=Math.Max(0,paths.FindIndex(p=>p==initialPath)); else SelectVm();
@@ -131,11 +133,14 @@ partial class Manager {
         list.Items.Add(panel);
     }
     void ClearPreview(string hint) {
+        Text("PreviewTime").Text=Lang.T("靜態預覽");
         Find<Image>("Screen").Source=null;
         Find<StackPanel>("Empty").Visibility=Visibility.Visible;
         Text("Hint").Text=hint;
     }
     void SelectVm() {
+        frameGeneration++;frameActive=false;frames.Select();
+        VncLabel("");Btn("BootVnc").IsEnabled=false;
         current=null;ResetMaintenance();FillHardware();
         foreach(var reset in clearForms)reset();
         Find<DockPanel>("Actions").IsEnabled=false;
@@ -148,6 +153,7 @@ partial class Manager {
             current=Machine.Load(paths[list.SelectedIndex]);
             if(current.Encrypted&&window.IsLoaded&&window.Opacity>0)Kit.ImportKey(current.FilePath);
             FillHardware();LoadConfig();ResetMaintenance();
+            CheckEndpoint();
             Text("VmName").Text=current.Name;
             Text("Location").Text=current.FilePath;
             Text("Specs").Text=String.Join("     │     ",current.Os,current.Cpu+Lang.T(" 核心"),current.Memory,current.Encrypted?Lang.T("已加密"):Lang.T("未加密"));
@@ -160,7 +166,9 @@ partial class Manager {
         var info=new ProcessStartInfo(Run,"-T ws list") { UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true };
         using(var proc=Process.Start(info)) {
             var output=proc.StandardOutput.ReadToEndAsync();
-            if(!proc.WaitForExit(9000) || proc.ExitCode!=0) throw new IOException(Lang.T("無法讀取 VMware 執行清單。"));
+            var guard=new WaitGuard(CancellationToken.None,9000);
+            guard.Wait(proc);guard.Drain(proc,output);
+            if(proc.ExitCode!=0) throw new IOException(Lang.T("無法讀取 VMware 執行清單。"));
             return output.Result;
         }
     }
@@ -184,32 +192,40 @@ partial class Manager {
                 Btn("Start").IsEnabled=!active;
                 Btn("Stop").IsEnabled=Btn("Restart").IsEnabled=Btn("Refresh").IsEnabled=active && !frozen;
                 Btn("Pause").IsEnabled=Btn("Vnc").IsEnabled=active;
+                Btn("BootVnc").IsEnabled=active&&current.Port>0;
                 Btn("Suspend").IsEnabled=active&&!frozen;
                 Btn("Pause").Content=frozen?Lang.T("▷  繼續"):Lang.T("Ⅱ  暫停");
                 Btn("Settings").IsEnabled=true;
                 HardwareState(Kit.Offline(current.FilePath,output,false));
+                frameActive=active&&!frozen;
+                if(frameActive)RefreshFrame();
                 if(!active) ClearPreview(Lang.T("虛擬機未執行"));
                 if(Text("Info").Text.Contains(Lang.T("正在讀取狀態"))) Status(Lang.T("主機  ·  ")+Environment.MachineName);
             }
         } catch(Exception e) {
             Find<DockPanel>("Actions").IsEnabled=false;
             Btn("Settings").IsEnabled=Btn("Refresh").IsEnabled=false;
-            HardwareState(false);Text("State").Text=Lang.T("狀態未知"); Status(e.Message);
+            frameActive=false;HardwareState(false);Text("State").Text=Lang.T("狀態未知"); Status(e.Message);
         } finally {polling=false;}
     }
     async void Execute(Func<Machine,Task> action,bool global=false) {
         if((current==null && !global) || busy) return;
-        busy=true;
-        window.IsEnabled=false;
+        FileStream lease=null;
+        if(!global){
+            try{lease=WaitGuard.Lease(Folder,current.FilePath);}
+            catch(Exception e){Status(PortText("無法取得操作權，請確認其他視窗是否正在操作此機。","Cannot lock VM. Check other windows.","无法锁定，请检查其他窗口。")+" "+e.Message);return;}
+        }
+        SetWorking(true);
         try {
             if(!global)current=Machine.Load(current.FilePath);
             Status(Lang.T("正在執行操作…"));
             await action(current);
-        } catch(OperationCanceledException){Status(Lang.T("操作已取消"));
+        } catch(OperationCanceledException){Status(Lang.T("操作已取消")+" "+warning);
+        } catch(TimeoutException){Status(PortText("等待逾時。","Wait timed out. ","等待超时。")+warning);
         } catch(Exception e) {
             Status(e.Message);
             Prompt(e.Message,false);
-        } finally {sessionPassword=null;busy=false;window.IsEnabled=true;Poll();}
+        } finally {sessionPassword=null;if(lease!=null)lease.Dispose();SetWorking(false);Poll();}
     }
     void Power(string verb) {
         if(current==null) return;
@@ -217,14 +233,17 @@ partial class Manager {
         Execute(async vm=>{
             bool running=Machine.Running(vm.FilePath,await Task.Run<string>(()=>Inventory()));
             if((verb=="start")==running) throw new IOException(Lang.T("虛擬機狀態已改變，請重新確認。"));
+            if(verb=="stop"||verb=="reset")await VerifyTools(vm,await Unlock(vm,false));
             await Call(Run,Machine.Command(verb,vm.FilePath),vm.Encrypted);
             if(verb=="pause") paused.Add(vm.FilePath); else paused.Remove(vm.FilePath);
             Status(Lang.T("VMware 已接受操作，請核對執行狀態。"));
         });
     }
     async Task Preview(Machine vm) {
+        manualFrame=true;
         string output=Path.Combine(Folder,Guid.NewGuid().ToString("N")+".png");
         try {
+            while(frames.Running)await Task.Delay(75);
             await Call(Cli,Machine.Quote(vm.FilePath)+" MKS captureScreenshot "+Machine.Quote(output),vm.Encrypted);
             using(var file=File.OpenRead(output)) {
                 var bitmap=new BitmapImage();
@@ -233,8 +252,9 @@ partial class Manager {
                 Find<Image>("Screen").Source=bitmap;
             }
             Find<StackPanel>("Empty").Visibility=Visibility.Collapsed;
+            Text("PreviewTime").Text=DateTime.Now.ToString("HH:mm:ss");
             Status(Lang.T("畫面擷取時間  ")+DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss"));
-        } finally {if(File.Exists(output)) File.Delete(output);}
+        } finally {manualFrame=false;if(File.Exists(output)) File.Delete(output);}
     }
     async Task Connect(Machine vm) {
         if(vm.Port==0) {await Settings(vm);return;}
@@ -247,7 +267,7 @@ partial class Manager {
                 }
             }
         });
-        Process.Start(ViewerPath(),"127.0.0.1::"+vm.Port);
+        Process.Start(new ProcessStartInfo(ViewerPath(),"127.0.0.1::"+vm.Port){UseShellExecute=false});
         Status(Lang.T("已開啟 UltraVNC Viewer  ·  127.0.0.1::")+vm.Port);
     }
     async Task Settings(Machine vm) {
