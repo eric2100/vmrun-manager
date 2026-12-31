@@ -4,11 +4,11 @@
 
 **A Windows desktop tool for managing VMware Workstation VMs, diagnosing connectivity and configuring port forwarding.**
 
-**[Download 3.3.6 portable · Windows x64 · Vmrun336.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.6/Vmrun336.exe)**
+**[Download 3.3.6 portable · Windows x64 · Vmrun336.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.6/Vmrun336.exe?build=6072bc9)**
 
 [3.3.6 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.6) · [3.3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.3/Vmrun333.exe) · [3.3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [Previous release 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
 
-[Patched build SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.6/Vmrun336.exe.sha256)
+[Patched build SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.6/Vmrun336.exe.sha256?build=6072bc9)
 
 `d99a156aa63871e6c7fc47058e06e2c68b5e77cba36c26c3ca64d751475680b9`
 
