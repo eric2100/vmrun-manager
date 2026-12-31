@@ -141,7 +141,7 @@ partial class Manager {
  async void RefreshFrame(){
   Machine vm=current;
   int id=frameGeneration;
-  if(vm!=null&&vm.Encrypted&&busy)return;
+  if(installing||vm!=null&&vm.Encrypted&&busy)return;
   if(!frames.Begin(frameClock.ElapsedMilliseconds,frameActive&&!manualFrame&&vm!=null&&window.IsVisible&&window.WindowState!=WindowState.Minimized&&Find<System.Windows.Controls.TabControl>("Pages").SelectedIndex==0&&step!="vmcli.exe",autoFrame,frameInterval))return;
   try{
    var image=await Task.Run(()=>ReadFrame(vm));

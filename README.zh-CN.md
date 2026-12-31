@@ -4,20 +4,28 @@
 
 **Windows 桌面工具，集成 VMware Workstation 的虚拟机操作、网络诊断与端口转发。**
 
-**[直接下载 3.3.6 免安装版 · Windows x64 · Vmrun336.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.6/Vmrun336.exe?build=6072bc9)**
+**[直接下载 3.3.7 免安装版 · Windows x64 · Vmrun337.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.7/Vmrun337.exe)**
 
-[3.3.6 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.6) · [3.3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.3/Vmrun333.exe) · [3.3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [保留旧版 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
+[3.3.7 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.7) · [3.3.6 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.6/Vmrun336.exe?build=6072bc9) · [3.3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.3/Vmrun333.exe) · [3.3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [保留旧版 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
 
-[修正版 SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.6/Vmrun336.exe.sha256?build=6072bc9)
+[SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.7/Vmrun337.exe.sha256)
 
-`d99a156aa63871e6c7fc47058e06e2c68b5e77cba36c26c3ca64d751475680b9`
+`56c11af7ca90453fc056df7e9e30ababc94a225a51bc4f9a9d366a0737154787`
 
 > [!WARNING]
-> **Windows SmartScreen 可能会显示警告。** 本项目目前未采用免费的代码签名方案，3.3.6 版的 `Vmrun336.exe` 未经数字签名。下载或首次运行时，Windows 可能会提示无法识别此应用。
+> **Windows SmartScreen 可能会显示警告。** 本项目目前未采用免费的代码签名方案，3.3.7 版的 `Vmrun337.exe` 未经数字签名。下载或首次运行时，Windows 可能会提示无法识别此应用。
 >
-> 运行前，请在下载目录中打开 PowerShell，执行 `Get-FileHash .\Vmrun336.exe -Algorithm SHA256`，并与 [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.6) 公布的 SHA-256 进行比对。如果不一致，请勿运行。
+> 运行前，请在下载目录中打开 PowerShell，执行 `Get-FileHash .\Vmrun337.exe -Algorithm SHA256`，并与 [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.7) 公布的 SHA-256 进行比对。如果不一致，请勿运行。
 
 请先安装 VMware Workstation，下载后直接运行 EXE，无需解压或安装管理工具。
+
+## 3.3.7 · 自动检查与一键更新
+
+首次从旧版升级，请下载上方 EXE。从 3.3.7 开始，程序会在启动时和每隔 24 小时向 GitHub 查询最新正式版。点击右下角「检查更新」可手动查询或关闭自动检查。
+
+有新版时，请先保存编辑中的内容并关闭其他管理窗口，再点击「一键更新」。程序从本项目下载 EXE，核对 GitHub 提供的 SHA-256、程序集名称和版本，并执行自检。更新只重启管理工具，虚拟机继续运行。
+
+请使用同一 Windows 账户并保持 VMX 路径不变。更新保留列表、DPAPI 加密密码、预览间隔、VNC 和外观设置。请将 EXE 放在可写入的文件夹中。原文件保留为 `.previous`。若新版在就绪前退出，更新程序会尝试恢复旧版。
 
 ## 3.3.6 · 直连桌面与开机控制台
 
@@ -141,7 +149,7 @@
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
 .\Build.ps1
-.\Vmrun336.exe
+.\Vmrun337.exe
 ```
 
 构建脚本会运行测试并生成单个 EXE。若未自动找到，按 **Ctrl+O** 导入既有的 `.vmx`，先用测试机验证兼容性。程序设置保存在 `%LOCALAPPDATA%\VmrunManager`。

@@ -39,6 +39,7 @@ partial class Manager {
     [STAThread]
     public static void Main(string[] args) {
         try {
+            if(args.Length==4&&args[0]=="--replace"){Environment.ExitCode=ReleaseInfo.Replace(args);return;}
             var app=new Application();
             Lang.Load(Pref);
             if(args.Length==1&&args[0]=="--switch-test"){CheckSwitch(app);return;}
@@ -52,7 +53,7 @@ partial class Manager {
                 if(!manager.paths.Contains(args[1],StringComparer.OrdinalIgnoreCase))throw new IOException("VM unavailable");
                 manager.initialPath=args[1];
             }
-            app.Run(manager.window);
+            manager.UpdateStartup(args);app.Run(manager.window);
         } catch(Exception e) {
             Environment.ExitCode=1;
             if(args.Length!=0)Console.Error.WriteLine(e.ToString());else MessageBox.Show(e.Message,Lang.T("啟動失敗"));
@@ -97,7 +98,7 @@ partial class Manager {
         Btn("Restart").Click+=delegate { Power("reset"); };
         Btn("Pause").Click+=delegate { if(current!=null) Power(paused.Contains(current.FilePath)?"unpause":"pause"); };
         Btn("Refresh").Click+=delegate { Execute(Preview); };
-        InitVncPanel();
+        InitVncPanel();InitUpdates();
         timer.Tick+=delegate { Poll(); };
         window.Loaded+=delegate {
             if(paths.Count>0) list.SelectedIndex=Math.Max(0,paths.FindIndex(p=>p==initialPath)); else SelectVm();
@@ -173,7 +174,7 @@ partial class Manager {
         }
     }
     async void Poll() {
-        if(!window.IsLoaded || polling || busy || current==null) return;
+        if(!window.IsLoaded || polling || busy || installing || current==null) return;
         polling=true;
         try {
             string output=await Task.Run<string>(()=>Inventory());
