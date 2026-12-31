@@ -22,8 +22,11 @@ sealed class VmLibrary {
    return Path.GetFullPath(path);
   }catch(ArgumentException){return null;}catch(NotSupportedException){return null;}catch(IOException){return null;}
  }
+ public static bool InProgress(string path){
+  return path!=null&&Regex.IsMatch(path,@"(?i)(?:^|[\\/])VM-[^\\/]+\.partial[\\/]");
+ }
  static bool Local(string path){
-  if(path==null)return false;
+  if(path==null||InProgress(path))return false;
   try{
    var type=new DriveInfo(Path.GetPathRoot(path)).DriveType;
    return (type==DriveType.Fixed||type==DriveType.Removable)&&File.Exists(path)&&
@@ -50,10 +53,13 @@ sealed class VmLibrary {
   try{return Directory.Exists(dir)&&(File.GetAttributes(dir)&FileAttributes.ReparsePoint)==0;}
   catch(IOException){return false;}catch(UnauthorizedAccessException){return false;}
  }
- public List<string> Discover(Func<string> running){
+ public List<string> Discover(Func<string> running,Action unavailable=null){
   var found=new List<string>();
   try{found.AddRange(running().Split('\n'));}
-  catch(IOException){}catch(System.ComponentModel.Win32Exception){}
+  catch(Exception ex){
+   if(!(ex is IOException||ex is TimeoutException||ex is System.ComponentModel.Win32Exception))throw;
+   if(unavailable!=null)unavailable();
+  }
   foreach(string dir in Dirs(Path.GetDirectoryName(folder),"*-VMwareManager"))
    found.AddRange(ReadOptional(Path.Combine(dir,"machines.txt")));
   if(vmware!="")foreach(string file in new[]{"inventory.vmls","preferences.ini"}){
@@ -81,10 +87,13 @@ sealed class VmLibrary {
   if(File.Exists(file))File.Replace(tmp,file,file+".bak");else File.Move(tmp,file);
  }
  public List<string> Visible(){
-  return Read(Catalog).Where(File.Exists).Distinct(Eq).ToList();
+  return Read(Catalog).Where(x=>!InProgress(x)&&File.Exists(x)).Distinct(Eq).ToList();
  }
  public List<string> Merge(IEnumerable<string> found){return Update(found,null,false);}
- public void Change(string path,bool add){Update(new string[0],path,add);}
+ public void Change(string path,bool add){
+  if(add&&InProgress(path))throw new IOException("Unfinished disk operation.");
+  Update(new string[0],path,add);
+ }
  List<string> Update(IEnumerable<string> found,string change,bool add){
   Directory.CreateDirectory(folder);
   using(var lease=new FileStream(Catalog+".lock",FileMode.OpenOrCreate,FileAccess.Write,FileShare.None,1,FileOptions.DeleteOnClose)){
@@ -102,7 +111,7 @@ sealed class VmLibrary {
     if(Local(p)&&!skipped.Contains(p)&&known.Add(p))records.Add(p);
    }
    if(!records.SequenceEqual(original))Save(Catalog,records);
-   return records.Where(File.Exists).Distinct(Eq).ToList();
+   return records.Where(x=>!InProgress(x)&&File.Exists(x)).Distinct(Eq).ToList();
   }
  }
 }

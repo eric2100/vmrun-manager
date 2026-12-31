@@ -10,7 +10,6 @@ partial class Manager{
  readonly DispatcherTimer updates=new DispatcherTimer{Interval=TimeSpan.FromHours(24)};
  static string updatePref{get{return Path.Combine(Folder,"update-check.off");}}
  bool checking,installing;
- ReleaseInfo offered;
  string CheckLabel{get{return PortText("檢查更新","Check for updates","检查更新");}}
  string UpdateLabel{get{return PortText("一鍵更新","Update now","一键更新");}}
  string FailureLabel{get{return PortText("更新失敗，請檢查網路、檔案權限或其他管理視窗。","Update failed. Check connectivity, permissions and other manager windows.","更新失败，请检查网络、文件权限或其他管理窗口。");}}
@@ -26,7 +25,7 @@ partial class Manager{
   window.Closed+=delegate{updates.Stop();};
  }
  void ShowRelease(ReleaseInfo item){
-  offered=item;
+  Btn("Updates").ToolTip=null;
   Btn("Updates").Content=item==null?CheckLabel:UpdateLabel+" "+item.Label;
  }
  async void BackgroundCheck(){
@@ -66,8 +65,12 @@ partial class Manager{
   var check=new Button{Content=CheckLabel};var install=new Button{Content=UpdateLabel,IsEnabled=false};
   row.Children.Add(check);row.Children.Add(install);
   int revision=0;
+  // The background timer only updates the main button. This dialog owns its exact offer.
+  ReleaseInfo offered=null;
   Func<Task> scan=async ()=>{
    int id=++revision;
+   offered=null;
+   state.ToolTip=null;
    ShowRelease(null);
    check.IsEnabled=install.IsEnabled=false;
    state.Text=PortText("正在檢查…","Checking…","正在检查…");
@@ -79,7 +82,9 @@ partial class Manager{
     var r=await Task.Run(()=>ReleaseInfo.Latest(optIn));
     if(!dlg.IsVisible||id!=revision)return;
     if(optIn!=ReleaseInfo.AcceptsBeta(Folder)){beta.IsChecked=!optIn;state.Text=CheckLabel;return;}
+    offered=r;
     ShowRelease(r);
+    state.ToolTip=r==null?null:"SHA-256  "+r.Hash;
     state.Text=r==null?PortText("已是最新版本","Up to date","已是最新版本"):PortText("可更新至 ","Available: ","可更新至 ")+r.Label;
     install.IsEnabled=r!=null;
    }catch(Exception){if(id==revision)state.Text=FailureLabel;}

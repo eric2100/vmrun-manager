@@ -38,7 +38,8 @@ static class VmConsole {
    ShowWindow(GetConsoleWindow(),0);
    info.CreateNoWindow=false;
    info.RedirectStandardInput=false;
-   using(var p=Process.Start(info)){
+    guard.BeforeStart();
+    using(var p=Process.Start(info)){
     var stdout=p.StandardOutput.ReadToEndAsync();var stderr=p.StandardError.ReadToEndAsync();
     bool supplied=false;
     foreach(string value in new[]{password,guest}){
@@ -64,7 +65,7 @@ static class VmConsole {
      }
     }
     guard.Drain(p,stdout,stderr);
-    output=(stdout.Result+"\n"+stderr.Result).Trim();
+    output=p.ExitCode==0&&WaitGuard.Verb(info.Arguments)=="listDirectoryInGuest"?stdout.Result:(stdout.Result+"\n"+stderr.Result).Trim();
     if(!supplied&&p.ExitCode==0&&password!=null)throw new IOException(Lang.T("VMware 未要求解密，未驗證密碼。"));
     return p.ExitCode;
    }

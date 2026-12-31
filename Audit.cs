@@ -6,12 +6,20 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 partial class Manager{
+ static void PrepareTestData(){
+  var root=Path.Combine(Path.GetTempPath(),"vmrun-ui-"+Guid.NewGuid().ToString("N"));
+  Directory.CreateDirectory(root);Folder=root;TestMode=true;
+  Pref=Path.Combine(root,"appearance-v3.txt");Kit.LocalRoot=root;
+  string[] paths=new[]{"Lab1","Lab2"}.Select(name=>Path.Combine(root,name+".vmx")).ToArray();
+  foreach(string p in paths)File.WriteAllLines(p,new[]{"displayName = \""+Path.GetFileNameWithoutExtension(p)+"\"","numvcpus = \"2\"","memsize = \"4096\""});
+  File.WriteAllLines(Path.Combine(root,"machines.txt"),paths);
+ }
  void Audit(){
-  string root=Path.Combine(Path.GetTempPath(),"Vmrun-Audit"+ReleaseInfo.Current.ToString(3).Replace(".","")+"-"+Lang.Index+"-"+(Lang.Dark?1:0));
+  string root=Path.Combine(Folder,"render");
   Directory.CreateDirectory(root);DirectViewer(true,root);
   var pages=Find<TabControl>("Pages");
   if(paths.Count>0)list.SelectedIndex=0;else SelectVm();
-  if(File.Exists(Run)){
+  if(TestMode){
    var found=Inventory();
    if(current!=null){
     bool active=Machine.Running(current.FilePath,found);
@@ -21,14 +29,11 @@ partial class Manager{
     Btn("Start").IsEnabled=!active;
     foreach(string id in new[]{"Stop","Pause","Refresh","Vnc","Restart","Suspend"})Btn(id).IsEnabled=active;
     Btn("Settings").IsEnabled=true;
-    Status(Environment.MachineName+"  ·  "+Lang.T("已完成"));
+    Status("Demo  ·  "+Lang.T("已完成"));Text("Location").Text=@"D:\Demo\Lab1.vmx";
     HardwareState(Kit.Offline(current.FilePath,found,false));
    }
-   string output;
+   string output="0 vmnet8 nat true 192.0.2.0 255.255.255.0";
    ShowRaw(Run,"-T ws listHostNetworks",true);
-   using(var proc=System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Run,"-T ws listHostNetworks"){UseShellExecute=false,RedirectStandardOutput=true,CreateNoWindow=true})){
-    output=proc.StandardOutput.ReadToEnd();proc.WaitForExit();
-   }
    Present("listHostNetworks",new System.Collections.Generic.List<string>(),output,this.pages["Networks"]);
   }
   networkTabs.SelectedIndex=1;var visual=(FrameworkElement)window.Content;

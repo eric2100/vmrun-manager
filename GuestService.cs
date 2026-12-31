@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Net.NetworkInformation;
+using System.Management;
 using Microsoft.Win32;
 partial class Manager{
  [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
@@ -56,23 +57,55 @@ partial class Manager{
     if(MessageBox.Show(d,Environment.MachineName+"   TCP "+number+" ← "+ip+"\n"+PortText("會中斷此機的 UltraVNC 連線，繼續嗎？","This disconnects local UltraVNC sessions. Continue?","会断开此机的 UltraVNC 连接，继续吗？"),"UltraVNC",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
     active=true;root.IsEnabled=false;bool enable=files.IsChecked==true;
     try{
-     var backup=await Task.Run(()=>RepairGuest(file,exe,ip,number,enable));
-     msg.Text=PortText("服務已啟動，備份位置 ","Service started. Backup: ","服务已启动，备份位置 ")+backup;
+     msg.Text=await Task.Run(()=>RepairGuest(file,exe,ip,number,enable));
     }catch(Exception ex){msg.Text=ex.Message;}
     finally{active=false;root.IsEnabled=true;}
    };
    d.ShowDialog();svc.Dispose();
   }catch(Exception e){MessageBox.Show(owner,e.Message);}
  }
+ static bool CheckVncRules(dynamic firewall,string name,string exe,string ip,string number,out bool broader){
+  broader=false;bool found=false;
+  foreach(dynamic rule in firewall.Rules){
+   bool named=String.Equals((string)rule.Name,name,StringComparison.OrdinalIgnoreCase);
+   int proto=rule.Protocol;
+   bool inbound=rule.Enabled&&rule.Direction==1&&rule.Action==1;
+   string file=rule.ApplicationName;
+   bool program=String.Equals(Environment.ExpandEnvironmentVariables(file??""),exe,StringComparison.OrdinalIgnoreCase);
+   string ports=proto==6?rule.LocalPorts:"*";
+   bool peer=Transfer.OnlySource((string)rule.RemoteAddresses,ip);
+   if(named){
+    if(found||!inbound||!program||!peer||proto!=6||ports!=number||(rule.Profiles&7)!=7)
+     throw new IOException(PortText("同名防火牆規則不符，請先檢查。","Conflicting firewall rule. Check it first.","同名防火墙规则不符，请先检查。"));
+    found=true;
+   }else if(inbound&&(proto==6||proto==256)&&!peer&&(program||String.IsNullOrEmpty(file)||file=="*")
+     &&Transfer.IncludesPort(ports,int.Parse(number)))broader=true;
+  }
+  return found;
+ }
+ static bool VncOwnsPort(string exe,string number){
+  using(var q=new ManagementObjectSearcher(@"root\StandardCimv2","SELECT OwningProcess FROM MSFT_NetTCPConnection WHERE State=2 AND LocalPort="+number))
+  using(var results=q.Get()){
+   bool found=false;
+   foreach(ManagementObject row in results)using(row)
+   using(var p=Process.GetProcessById(Convert.ToInt32(row["OwningProcess"]))){
+    if(!String.Equals(p.MainModule.FileName,exe,StringComparison.OrdinalIgnoreCase))return false;
+    found=true;
+   }
+   return found;
+  }
+ }
  static string RepairGuest(string file,string exe,string ip,string number,bool enable){
   if(!System.Text.RegularExpressions.Regex.IsMatch(Ini(file,"UltraVNC","passwd"),@"^[A-Fa-f0-9]{16,}$"))throw new IOException(PortText("請先設定 VNC 密碼","Set a VNC password first","请先设置 VNC 密码"));
   if(Ini(file,"admin","LoopbackOnly")=="1")throw new IOException("LoopbackOnly = 1");
-  if(IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(x=>x.Port==int.Parse(number))&&Ini(file,"admin","PortNumber")!=number)throw new IOException("TCP "+number+" in use");
+  if(IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(x=>x.Port==int.Parse(number))&&
+     (Ini(file,"admin","PortNumber")!=number||!VncOwnsPort(exe,number)))throw new IOException("TCP "+number+" in use");
   string copy=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"UltraVNC-"+Guid.NewGuid().ToString("N")+".bak");
   File.Copy(file,copy);
   string name="vmrun UltraVNC "+ip+" TCP "+number;
   dynamic firewall=Activator.CreateInstance(Type.GetTypeFromProgID("HNetCfg.FwPolicy2"));
-  bool added=false;
+  bool added=false,broader;
+  bool exists=CheckVncRules((object)firewall,name,exe,ip,number,out broader);
   using(var service=new ServiceController("uvnc_service")){
    bool running=service.Status==ServiceControllerStatus.Running;
    TimeSpan wait=TimeSpan.FromSeconds(20);
@@ -82,25 +115,36 @@ partial class Manager{
     SetIni(file,"AuthRequired","1");SetIni(file,"FileTransferEnabled",enable?"1":"0");SetIni(file,"FTUserImpersonation","1");
     SetIni(file,"AutoPortSelect","0");SetIni(file,"SocketConnect","1");SetIni(file,"PortNumber",number);
     SetIni(file,"HTTPConnect","0");
-    bool exists=false;
-    foreach(dynamic item in firewall.Rules)if(item.Name==name){exists=true;break;}
     if(!exists){
      dynamic rule=Activator.CreateInstance(Type.GetTypeFromProgID("HNetCfg.FWRule"));
      rule.Name=name;rule.Protocol=6;rule.LocalPorts=number;rule.RemoteAddresses=ip;rule.ApplicationName=exe;rule.Direction=1;rule.Action=1;rule.Enabled=true;
      firewall.Rules.Add(rule);added=true;
     }
+    if(!CheckVncRules((object)firewall,name,exe,ip,number,out broader))throw new IOException("Firewall rule missing");
     service.Start();service.WaitForStatus(ServiceControllerStatus.Running,wait);
     for(int i=0;i<15;i++){
-     if(IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(x=>x.Port==int.Parse(number)))return copy;
+     if(IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(x=>x.Port==int.Parse(number))&&VncOwnsPort(exe,number)){
+      bool banner=ProbeVnc("127.0.0.1::"+number).GetAwaiter().GetResult();
+      return (broader?PortText("其他防火牆規則可能允許更多來源，已保留原規則。","Other firewall rules may allow additional peers and were left unchanged.","其他防火墙规则可能允许更多来源，已保留原规则。")+"\n":"")+
+       (banner?PortText("本機 VNC 回應正常。","Local VNC responded.","本机 VNC 响应正常。"):PortText("已確認監聽程序，未驗證本機 VNC 回應。請從允許的來源測試。","Listener confirmed. Local VNC response unverified. Test from the allowed peer.","已确认监听程序，未验证本机 VNC 响应。请从允许的来源测试。"))+"\n"+
+       PortText("備份位置 ","Backup: ","备份位置 ")+copy;
+     }
      System.Threading.Thread.Sleep(400);
     }
     throw new IOException("TCP "+number);
    }catch(Exception ex){
-    if(added)firewall.Rules.Remove(name);
-    service.Refresh();
-    if(service.Status==ServiceControllerStatus.Running){service.Stop();service.WaitForStatus(ServiceControllerStatus.Stopped,wait);}
-    File.Copy(copy,file,true);if(running)service.Start();
-    throw new IOException(ex.Message+"  "+copy);
+    var failed=new StringBuilder();
+    try{if(added)firewall.Rules.Remove(name);}catch(Exception e){failed.AppendLine(e.Message);}
+    try{
+     service.Refresh();
+     if(service.Status==ServiceControllerStatus.StartPending)service.WaitForStatus(ServiceControllerStatus.Running,wait);
+     if(service.Status==ServiceControllerStatus.Running)service.Stop();
+     service.WaitForStatus(ServiceControllerStatus.Stopped,wait);
+     File.Copy(copy,file,true);
+     if(running){service.Start();service.WaitForStatus(ServiceControllerStatus.Running,wait);}
+    }catch(Exception e){failed.AppendLine(e.Message);}
+    string warning=failed.Length==0?"":PortText("部分設定未能回復。","Rollback incomplete.","部分设置未能恢复。")+"\n"+failed;
+    throw new IOException(ex.Message+"\n"+warning+"\n"+copy,ex);
    }
   }
  }

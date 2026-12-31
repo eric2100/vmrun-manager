@@ -54,19 +54,19 @@ VMware Tools|checkToolsState|檢查 Tools 狀態
 虛擬機|downloadPhotonVM|下載 Photon 虛擬機|新虛擬機路徑".Replace("\r","").Split('\n');
  public static bool Valid(int c,int m,int cores){return c>=1&&c<=128&&cores>0&&c%cores==0&&m>=256&&m<=1048576&&m%4==0;}
  public static bool Offline(string p,string output,bool locked){
-  var lines=output.Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries);
-  int n;
-  return !locked&&lines.Length>0&&int.TryParse(lines[0].Split(':').Last(),out n)&&n==lines.Length-1&&!Machine.Running(p,output)&&!Directory.Exists(p+".lck")&&!File.Exists(p+".lck")&&!File.Exists(Path.ChangeExtension(p,".vmss"));
+  var state=VmState.Parse(output);
+  return !locked&&state!=null&&state.Offline(p);
  }
  public static string Args(string s){
   if(s.Contains("\0"))throw new ArgumentException("參數無效");
   return "\""+Regex.Replace(s,@"(\\*)(""|$)",m=>new string('\\',m.Groups[1].Length*2)+(m.Groups[2].Length>0?"\\\"":""))+"\"";
  }
  static byte[] Id(string p){using(var sha=SHA256.Create())return sha.ComputeHash(Encoding.UTF8.GetBytes(Path.GetFullPath(p).ToUpperInvariant()));}
- public static string Key(string p){return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"VmrunManager",BitConverter.ToString(Id(p))+".dpapi");}
+ internal static string LocalRoot=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+ public static string Key(string p){return Path.Combine(LocalRoot,"VmrunManager",BitConverter.ToString(Id(p))+".dpapi");}
  public static void Save(string p,string s){
   if(String.IsNullOrEmpty(s)||s.IndexOfAny(new[]{'\r','\n','\0'})>=0)throw new ArgumentException(Lang.T("密碼無效"));
-  string path=Key(p),tmp=path+Guid.NewGuid().ToString("N");
+  string path=Key(p),tmp=Path.Combine(Path.GetDirectoryName(path),Path.GetRandomFileName());
   Directory.CreateDirectory(Path.GetDirectoryName(path));
   byte[] b=Encoding.UTF8.GetBytes(s);
   try{File.WriteAllBytes(tmp,ProtectedData.Protect(b,Id(p),DataProtectionScope.CurrentUser));
@@ -85,9 +85,9 @@ VMware Tools|checkToolsState|檢查 Tools 狀態
  static FileStream Guard(string key){
   return new FileStream(key+".lock",FileMode.CreateNew,FileAccess.Write,FileShare.None,1,FileOptions.DeleteOnClose);
  }
- public static bool ImportKey(string p,string local=null){
+ public static bool ImportKey(string p,string local=null,Action<string> warning=null){
   try{
-   if(local==null)local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+   if(local==null)local=LocalRoot;
    string name=Path.GetFileName(Key(p)),dir=Path.Combine(local,"VmrunManager"),target=Path.Combine(dir,name);
    if(File.Exists(target)||File.Exists(target+".skip")||!File.Exists(p))return false;
    var matches=Directory.EnumerateDirectories(local,"*-VMwareManager")
@@ -108,14 +108,15 @@ VMware Tools|checkToolsState|檢查 Tools 狀態
      if(plain.Length==0||plain.Any(x=>x==0||x==10||x==13))return false;
      new UTF8Encoding(false,true).GetCharCount(plain);
     }finally{Array.Clear(plain,0,plain.Length);}
-    string tmp=target+"."+Guid.NewGuid().ToString("N");
+    string tmp=Path.Combine(dir,Path.GetRandomFileName());
     try{
      using(var f=new FileStream(tmp,FileMode.CreateNew,FileAccess.Write,FileShare.None))f.Write(data,0,data.Length);
      File.Move(tmp,target);
     }finally{if(File.Exists(tmp))File.Delete(tmp);}
     return true;
    }
-  }catch(CryptographicException){}catch(IOException){}catch(UnauthorizedAccessException){}catch(ArgumentException){}
+  }catch(CryptographicException){}catch(IOException e){if(warning!=null)warning(e.GetType().Name);}
+  catch(UnauthorizedAccessException){if(warning!=null)warning("Access denied");}catch(ArgumentException){}
   return false;
  }
  internal static void ForgetKey(string key){

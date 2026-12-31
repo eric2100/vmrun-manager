@@ -29,7 +29,8 @@
 <ListBox Name="Machines" Foreground="#18333B" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border Name="Row" Background="#DCE8FA" CornerRadius="4" Padding="12" Margin="0,3" BorderThickness="4,0,0,0" BorderBrush="Transparent"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="#458DFF"/><Setter TargetName="Row" Property="Background" Value="#FAFDFF"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle></ListBox>
 </DockPanel></Border>
-<DockPanel Name="VmPanel" Margin="16,12,16,9">
+<ScrollViewer Name="WorkspaceScroll" Margin="16,12,16,9" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+<DockPanel Name="VmPanel" Height="{Binding ViewportHeight,ElementName=WorkspaceScroll}" MinHeight="600">
 <StackPanel DockPanel.Dock="Top">
 <DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
 <Button Name="Mode" ToolTip="切換外觀" Margin="0,0,8,0" Padding="10,5"/>
@@ -67,7 +68,7 @@
 <TabItem Header="裝置"><Grid Name="Devices"/></TabItem>
 <TabItem Header="管理"><Grid Name="Tools"/></TabItem>
 <TabItem Header="開機密碼"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="5,12"><TextBlock Name="Saved" FontSize="19" FontWeight="Bold"/><TextBlock Margin="0,12" TextWrapping="Wrap" LineHeight="24" Text="加密密碼只供這台虛擬機使用。選擇記住後，目前的 Windows 帳戶可自動解密。客體 Windows 登入密碼不會保存。"/><WrapPanel><Button Name="Remember" Content="驗證並記住密碼"/><Button Name="Forget" Content="清除已存密碼"/></WrapPanel></StackPanel></ScrollViewer></TabItem>
-</TabControl></DockPanel></DockPanel></Window>
+</TabControl></DockPanel></ScrollViewer></DockPanel></Window>
 
 
 

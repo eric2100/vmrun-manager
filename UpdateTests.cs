@@ -1,10 +1,15 @@
 using System;
 using System.IO;
 using System.Reflection;
+using System.Threading;
 class UpdateTests{
  static void Check(bool x){if(!x)throw new Exception("update regression");}
  static void Reject(Action f){try{f();}catch(InvalidDataException){return;}throw new Exception("accepted unsafe update");}
- static void Main(){
+ static void Main(string[] args){
+  if(args.Length==1&&args[0]=="--test-stall"){Thread.Sleep(10000);return;}
+  try{TestUpdates();}catch(Exception ex){Console.Error.WriteLine(ex);Environment.ExitCode=1;}
+ }
+ static void TestUpdates(){
   var here=new Version(3,3,7,0);
   string digest=new string('a',64);
   string json="{\"tag_name\":\"v3.3.10\",\"draft\":false,\"prerelease\":false,\"assets\":[{\"name\":\"Vmrun3310.exe\",\"id\":10,\"size\":12345,\"digest\":\"sha256:"+digest+"\"}]}";
@@ -32,6 +37,7 @@ class UpdateTests{
   Reject(()=>ReleaseInfo.Parse(json.Replace(digest,"bad"),here));
   Reject(()=>ReleaseInfo.Parse(json.Replace("12345","999999999"),here));
   var dir=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"))).FullName;
+  try{
   Check(!ReleaseInfo.AcceptsBeta(dir));
   ReleaseInfo.SetBeta(dir,true);Check(ReleaseInfo.AcceptsBeta(dir));
   ReleaseInfo.SetBeta(dir,false);Check(!ReleaseInfo.AcceptsBeta(dir));
@@ -44,7 +50,56 @@ class UpdateTests{
   File.WriteAllText(candidate,"new");
   Check(ReleaseInfo.Swap(target,candidate,()=>true)&&File.ReadAllText(target)=="new"&&File.ReadAllText(target+".previous")=="old");
   Check(File.ReadAllText(data)=="unchanged");
-  foreach(string file in new[]{target,candidate,target+".previous",data})if(File.Exists(file))File.Delete(file);
-  Directory.Delete(dir);Console.WriteLine("Update: versions, invalid releases, hash, identity, rollback, replacement, data preservation OK");
+  // The backup must match the original bytes, even when both binaries share AssemblyVersion.
+  File.WriteAllText(candidate,"beta3");
+  bool rejected=false;
+  try{
+   ReleaseInfo.Swap(target,candidate,()=>{File.WriteAllText(target+".previous","other beta");return false;});
+  }catch(InvalidDataException){rejected=true;}
+  if(!rejected||File.ReadAllText(target)!="beta3"||File.ReadAllText(target+".previous")!="other beta")
+   throw new Exception("Unverified backup accepted for rollback");
+  foreach(var field in typeof(ReleaseInfo).GetFields(BindingFlags.Public|BindingFlags.Instance))
+   if(!field.IsInitOnly)throw new Exception("Mutable update offer: "+field.Name);
+  // Keep the same assembly identity while changing the file hash, like two Beta builds.
+  File.Copy(self,target,true);
+  File.AppendAllText(target,"previous build");
+  string original=ReleaseInfo.Sha(target);
+  File.Copy(self,candidate);
+  Check(AssemblyName.GetAssemblyName(candidate).Version==AssemblyName.GetAssemblyName(target).Version);
+  Check(ReleaseInfo.Sha(candidate)!=original);
+  using(var signal=new EventWaitHandle(false,EventResetMode.ManualReset)){
+   bool timedOut=false;
+   Check(!ReleaseInfo.Swap(target,candidate,()=>{
+    using(var child=ReleaseInfo.LaunchVerified(target,"--test-stall",ReleaseInfo.Sha(self))){
+     bool ready=ReleaseInfo.AwaitStartup(child,signal,250);
+     timedOut=child.HasExited&&!ready;
+     return ready;
+    }
+   },original));
+   Check(timedOut&&ReleaseInfo.Sha(target)==original);
+  }
+  File.Copy(self,candidate);
+  Check(!ReleaseInfo.Swap(target,candidate,()=>{throw new IOException("Failed to launch");},original));
+  Check(ReleaseInfo.Sha(target)==original);
+  File.Copy(self,candidate);
+  FileStream locked=null;
+  bool failed=false;
+  try{
+   ReleaseInfo.Swap(target,candidate,()=>{
+    locked=new FileStream(target,FileMode.Open,FileAccess.Read,FileShare.Read);
+    return false;
+   },original);
+  }catch(IOException){failed=true;}catch(UnauthorizedAccessException){failed=true;}
+  finally{if(locked!=null)locked.Dispose();}
+  Check(failed&&ReleaseInfo.Sha(target)!=original&&ReleaseInfo.Sha(target+".previous")==original);
+  Reject(()=>ReleaseInfo.LaunchVerified(target,"--test-stall",original));
+  File.Copy(self,candidate);
+  Reject(()=>ReleaseInfo.Swap(target,candidate,()=>true,original));
+  Check(File.ReadAllText(data)=="unchanged");
+  }finally{
+   foreach(string file in Directory.GetFiles(dir))File.Delete(file);
+   Directory.Delete(dir);
+  }
+  Console.WriteLine("Update: versions, invalid releases, hash, identity, rollback, replacement, data preservation OK");
  }
 }

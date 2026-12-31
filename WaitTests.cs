@@ -36,6 +36,13 @@ class WaitTests{
   Check(!WaitGuard.Ready("installed","")&&!WaitGuard.Ready("unknown","192.0.2.5"));
   Check(WaitGuard.Ready("installed","192.0.2.5")&&!WaitGuard.Ready("installed","0.0.0.0")&&!WaitGuard.Ready("installed","Error"));
   Check(WaitGuard.Limit("-T ws stop \"x.vmx\" soft")==90&&WaitGuard.Limit("-T ws listSnapshots \"x.vmx\"")==30);
+  Check(WaitGuard.Limit("\"-T\" \"ws\" \"-gu\" \"Demo User\" \"listDirectoryInGuest\" \"x.vmx\"")==30);
+  Check(WaitGuard.Limit("-T ws -gu demo listProcessesInGuest \"x.vmx\"")==30);
+  Check(WaitGuard.Limit("-T ws -gu demo runProgramInGuest \"x.vmx\" list")==3600);
+  using(var stop=new CancellationTokenSource()){
+   var guard=new WaitGuard(stop.Token,5000);stop.Cancel();
+   try{guard.BeforeStart();throw new Exception("Started after cancel");}catch(OperationCanceledException){}
+  }
   using(var peer=Child("hang"))try{
    using(var p=Child("ok"))new WaitGuard(CancellationToken.None,5000).Wait(p);
    foreach(bool cancel in new[]{true,false}){

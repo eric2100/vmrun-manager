@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Collections.Generic;
+using System.Threading;
 
 sealed class DiskLab {
  public static readonly string Tool=Path.Combine(Machine.Root,"vmware-vdiskmanager.exe");
@@ -87,52 +88,94 @@ sealed class DiskLab {
   Require(m.Disks.Length>0||m.Encrypted&&m.Files.Any(x=>x.EndsWith(".vmdk",StringComparison.OrdinalIgnoreCase)),UnsafePath);
   return m;
  }
- public static string Run(string tool,string dir,string args){
+ public static string Run(string tool,string dir,string args,CancellationToken cancel=default(CancellationToken),int timeoutMs=24*60*60*1000){
+  cancel.ThrowIfCancellationRequested();
   Require(File.Exists(tool),tool);
   var info=new ProcessStartInfo(tool,args){WorkingDirectory=dir,UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true,RedirectStandardInput=true};
+  var guard=new WaitGuard(cancel,timeoutMs);
+  guard.BeforeStart();
   using(var p=Process.Start(info)){
    p.StandardInput.Close();var a=p.StandardOutput.ReadToEndAsync();var b=p.StandardError.ReadToEndAsync();
-   p.WaitForExit();string output=(a.Result+" "+b.Result).Trim();
+   guard.Wait(p);guard.Drain(p,a,b);cancel.ThrowIfCancellationRequested();
+   string output=(a.Result+" "+b.Result).Trim();
    Require(p.ExitCode==0,Path.GetFileName(tool)+" ("+p.ExitCode+") "+output.Substring(0,Math.Min(output.Length,750)));
    return output;
   }
  }
- static string Hash(Stream s){using(var h=SHA256.Create())return Convert.ToBase64String(h.ComputeHash(s));}
+ static byte[] Hash(Stream input,Stream copy,byte[] buffer,CancellationToken cancel,Action<int> advance){
+  using(var h=SHA256.Create()){
+   while(true){
+    cancel.ThrowIfCancellationRequested();
+    int n=input.Read(buffer,0,buffer.Length);
+    if(n==0)break;
+    if(copy!=null)copy.Write(buffer,0,n);
+    h.TransformBlock(buffer,0,n,null,0);
+    advance(n);
+   }
+   h.TransformFinalBlock(buffer,0,0);
+   return h.Hash;
+  }
+ }
  public static string Size(long bytes){return (bytes/1048576.0).ToString("N2")+" MiB";}
- public static string Work(string vm,string disk,string root,string op,int mb,int type,Func<bool> offline,Action<string> log){
+ public static string Work(string vm,string disk,string root,string op,int mb,int type,Func<bool> offline,Action<string> log,
+  CancellationToken cancel=default(CancellationToken),Action<long,long> progress=null,Action<string,string,string> invoke=null){
+  cancel.ThrowIfCancellationRequested();
   Require(new[]{"check","defrag","compact","repair","expand","convert","slim","backup","portable"}.Contains(op),op);
+  Require(offline(),L("無法確認已關機。","Offline status required.","无法确认已关机。"));
+  cancel.ThrowIfCancellationRequested();
   var m=Scan(vm);Local(root);
   string src=Path.GetDirectoryName(vm);
   Require(!(Path.GetFullPath(root).TrimEnd('\\')+"\\").StartsWith(Path.GetFullPath(src).TrimEnd('\\')+"\\",StringComparison.OrdinalIgnoreCase),UnsafePath);
   bool archive=op=="backup"||op=="portable";
-  Require(!archive||File.Exists(Zip),Zip);
-  Require(offline(),L("無法確認已關機。","Offline status required.","无法确认已关机。"));
   Require(!m.Encrypted||op=="backup",L("加密或 vTPM 僅支援原樣封存資料夾。","Encrypted or vTPM VM: folder backup only.","加密或 vTPM 仅支持原样备份目录。"));
+  if(m.Encrypted)log(L("加密或 vTPM 備份僅驗證封存，無法驗證磁碟鏈。","Encrypted or vTPM backup: archive verification only. Disk chain cannot be verified.","加密或 vTPM 备份仅验证压缩包，无法验证磁盘链。"));
   Require(archive||op=="check"||!m.Snap,L("有快照，停止變更。","Snapshots detected. Changes blocked.","存在快照，停止修改。"));
   Require(archive||op=="slim"||m.Disks.Contains(disk),UnsafePath);
   Require(type>=0&&type<=3,"0–3");
   if(op=="expand")Require(mb>0&&mb<=8388608&&mb*1048576L>m.Capacity(disk),L("請輸入更大的容量（MiB）。","Enter a larger size in MiB.","请输入更大的容量（MiB）。"));
   if(op=="compact"||op=="slim")foreach(var f in op=="slim"?m.Disks:new[]{disk})
    Require(m.Kind(f).IndexOf("sparse",StringComparison.OrdinalIgnoreCase)>=0,L("預先配置磁碟請先轉為動態配置。","Convert preallocated disks to sparse first.","预分配磁盘请先转换为动态分配。"));
+  if(invoke==null){
+   Require(!archive||File.Exists(Zip),Zip);
+   Require(m.Encrypted||File.Exists(Tool),Tool);
+   invoke=(tool,cwd,args)=>Run(tool,cwd,args,cancel);
+  }
   long extra=archive?m.Bytes:Math.Max(m.Disks.Max(x=>m.Capacity(x)),op=="expand"?mb*1048576L:0);
   Require(new DriveInfo(Path.GetPathRoot(root)).AvailableFreeSpace>checked(m.Bytes+extra+134217728L),L("目的磁碟空間不足。","Insufficient destination space.","目标磁盘空间不足。"));
-  string job=Directory.CreateDirectory(Path.Combine(root,"VM-"+op+"-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+"-"+Guid.NewGuid().ToString("N"))).FullName;
-  var work=archive?Directory.CreateDirectory(Path.Combine(job,"copy")).FullName:job;
-  log(job);
+  cancel.ThrowIfCancellationRequested();
+  string job=Path.Combine(root,"VM-"+op+"-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+"-"+Guid.NewGuid().ToString("N"));
+  // Keep every VMX below the discovery depth until the entire job passes verification.
+  string stage=job+".partial";
+  var work=Directory.CreateDirectory(Path.Combine(stage,"copy")).FullName;
+  log(stage);
   var handles=new List<FileStream>();
+  var buffer=new byte[1024*1024];
+  long done=0,total=checked(m.Bytes*2);
+  Action<int> advance=n=>{done+=n;if(progress!=null)progress(done,total);};
   try{
-   foreach(var f in m.Files)handles.Add(new FileStream(f,FileMode.Open,FileAccess.Read,FileShare.Read));
+   foreach(var f in m.Files){
+    cancel.ThrowIfCancellationRequested();
+    handles.Add(new FileStream(f,FileMode.Open,FileAccess.Read,FileShare.Read));
+   }
    for(int i=0;i<m.Files.Length;i++){
+    cancel.ThrowIfCancellationRequested();
     string dest=Path.Combine(work,Path.GetFileName(m.Files[i]));
     log((i+1)+"/"+m.Files.Length+"  "+Path.GetFileName(dest));
-    using(var w=new FileStream(dest,FileMode.CreateNew,FileAccess.Write))handles[i].CopyTo(w);
-    handles[i].Position=0;
-    using(var r=File.OpenRead(dest))Require(Hash(handles[i])==Hash(r),"SHA-256  "+dest);
+    byte[] source;
+    using(var w=new FileStream(dest,FileMode.CreateNew,FileAccess.Write))source=Hash(handles[i],w,buffer,cancel,advance);
+    using(var r=File.OpenRead(dest))Require(source.SequenceEqual(Hash(r,null,buffer,cancel,advance)),"SHA-256  "+dest);
    }
-   Require(offline()&&m.Files.OrderBy(s=>s).SequenceEqual(Scan(vm).Files.OrderBy(s=>s)),UnsafePath);
+   cancel.ThrowIfCancellationRequested();
+   Require(done==total&&offline()&&m.Files.OrderBy(s=>s).SequenceEqual(Scan(vm).Files.OrderBy(s=>s)),UnsafePath);
   }finally{foreach(var f in handles)f.Dispose();}
   var clone=Scan(Path.Combine(work,Path.GetFileName(vm)));
-  Action<string> run=args=>{log("vmware-vdiskmanager "+args);Run(Tool,work,args);};
+  Require(m.Encrypted==clone.Encrypted&&m.Snap==clone.Snap&&m.Disks.Select(Path.GetFileName).SequenceEqual(clone.Disks.Select(Path.GetFileName)),UnsafePath);
+  Action<string,string,string> execute=(tool,cwd,args)=>{
+   cancel.ThrowIfCancellationRequested();
+   invoke(tool,cwd,args);
+   cancel.ThrowIfCancellationRequested();
+  };
+  Action<string> run=args=>{log("vmware-vdiskmanager "+args);execute(Tool,work,args);};
   foreach(var p in clone.Disks){
    if(m.Encrypted)break;
    if(!archive&&op!="slim"&&Path.GetFileName(p)!=Path.GetFileName(disk))continue;
@@ -147,21 +190,27 @@ sealed class DiskLab {
     Require(!Directory.GetFiles(work).Any(f=>Path.GetFileName(f).StartsWith("converted",StringComparison.OrdinalIgnoreCase)),UnsafePath);
     string next=Path.Combine(work,"converted.vmdk");
     run("-r "+q+" -t "+type+" "+Kit.Args(next));q=Kit.Args(next);
-    Require(clone.Capacity(next)==m.Capacity(disk),UnsafePath);
+    Require(clone.Capacity(next)==clone.Capacity(p),UnsafePath);
    }
    run("-e "+q);
    if(op=="expand")Require(clone.Capacity(p)==mb*1048576L,UnsafePath);
   }
   if(archive){
-   string path=Path.Combine(job,Path.GetFileNameWithoutExtension(vm)+".7z");
+   string path=Path.Combine(stage,Path.GetFileNameWithoutExtension(vm)+".7z");
    string q=Kit.Args(path);
    log("7z a  "+path);
-   Run(Zip,work,"a -t7z -mx="+(op=="portable"?"9 -mmt=2":"3 -mmt=2")+" -sse "+q+" *");
-   log("7z t  "+path);Run(Zip,job,"t "+q);
+   execute(Zip,work,"a -t7z -mx="+(op=="portable"?"9 -mmt=2":"3 -mmt=2")+" -sse "+q+" *");
+   log("7z t  "+path);execute(Zip,stage,"t "+q);
    log("7z  "+Size(new FileInfo(path).Length)+"   Δ "+Size(new FileInfo(path).Length-m.Bytes));
   }
   long after=Directory.GetFiles(work).Sum(x=>new FileInfo(x).Length);
   if(!archive)log(Size(m.Bytes)+" → "+Size(after)+"   Δ "+Size(after-m.Bytes));
+  cancel.ThrowIfCancellationRequested();
+  Directory.Move(archive?stage:work,job);
+  if(!archive){
+   try{Directory.Delete(stage);}
+   catch(IOException){}catch(UnauthorizedAccessException){}
+  }
   return job;
  }
 }

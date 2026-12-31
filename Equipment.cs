@@ -18,6 +18,7 @@ partial class Manager {
   var body=new StackPanel{Margin=new Thickness(20)};
   var d=new Window{Background=window.Background,Foreground=window.Foreground,Owner=window,Title=Lang.T(mode)+"  ·  "+current.Name,Content=body,Width=480,SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterOwner,FontFamily=window.FontFamily,FontSize=15};
   var ops=new List<string>();
+  var original=new Dictionary<string,string>(config,StringComparer.OrdinalIgnoreCase);
   Func<string,string[],ComboBox> pick=(label,items)=>{
    body.Children.Add(new TextBlock{Text=label,Margin=new Thickness(0,8,0,4)});
    var box=new ComboBox{ItemsSource=items,SelectedIndex=0,Padding=new Thickness(6)};body.Children.Add(box);return box;
@@ -77,6 +78,9 @@ partial class Manager {
    if(mode=="解析度"){await Call(Cli,Kit.Args(vm.FilePath)+" "+ops[0],vm.Encrypted);Status(Lang.T("已送出解析度變更。"));return;}
    string f=vm.FilePath;
    await Off(f);await Unlock(vm,false);await Off(f);
+   var live=Data.Config(f);
+   if(live.Count!=original.Count||original.Any(pair=>!live.ContainsKey(pair.Key)||live[pair.Key]!=pair.Value))
+    throw new IOException(PortText("硬體設定已變更，請重新選取虛擬機再檢查。","Hardware changed. Reselect the VM and check again.","硬件设置已更改，请重新选择虚拟机再检查。"));
    string copy=f+".before-v2-"+DateTime.Now.ToString("yyyyMMddHHmmssfff");
    File.Copy(f,copy);
    Exception failure=null;

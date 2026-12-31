@@ -19,6 +19,9 @@ class DiscoveryTests {
    File.WriteAllLines(Path.Combine(app,"inventory.vmls"),new[]{"vmlist3.config = \""+inv+"\"","vmlist4.config = \""+old+"\""});
    File.WriteAllLines(Path.Combine(app,"preferences.ini"),new[]{"pref.mruVM0.filename = \""+recent+"\""});
    var detected=db.Discover(()=>"Total running VMs: 1\n"+live);
+   Check(db.Discover(()=>{throw new TimeoutException();}).Contains(standard),"timeout: lost defaults");
+   var incomplete=vm(@"Docs\Virtual Machines\VM-compact-demo.partial\unfinished");
+   Check(!db.Discover(()=>incomplete).Contains(incomplete),"unfinished disk imported");
    var paths=db.Merge(detected);
    Check(paths.Count==5&&new[]{live,old,inv,recent,standard}.All(p=>paths.Contains(p,StringComparer.OrdinalIgnoreCase)),"fresh discovery");
    Check(File.ReadAllText(legacy)==backup,"legacy changed");

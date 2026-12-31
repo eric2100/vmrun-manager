@@ -194,8 +194,8 @@ partial class Manager {
   if(pending!=null)throw new InvalidOperationException("VMware command already running");
   using(var source=new CancellationTokenSource()){
    seconds=WaitGuard.Limit(args);
-   string[] words=args.Replace("\"","").Split(' ');
-   step=args.StartsWith("-T ws ")&&words.Length>2&&words[2]!="-gu"?words[2]:Path.GetFileName(file);
+   step=WaitGuard.Verb(args);
+   if(step.Length==0)step=Path.GetFileName(file);
    pending=source;phase.Restart();RefreshWait();
    try{
     return await RunCommand(file,args,password,guest,new WaitGuard(source.Token,seconds*1000));

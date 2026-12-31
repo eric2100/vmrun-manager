@@ -5,10 +5,14 @@ using System.Windows.Controls;
 using System.IO;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 partial class Manager{
  TextBox localPath=new TextBox(), remotePath=new TextBox();
  ListView localList,remoteList;
  string remoteFolder="";
+ string ruleNetwork;
+ int localGeneration;
+ bool localLoaded;
  ComboBox net=new ComboBox{IsEditable=true,MinWidth=130,Padding=new Thickness(6)};
  List<string[]> netRows=new List<string[]>();
  List<string> snapNames=new List<string>();
@@ -48,28 +52,46 @@ partial class Manager{
     }catch(Exception ex){page.Report(ex.Message);}
    };
   }
-  localPath.Text=Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+  localPath.Text=TestMode?Folder:Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+  remotePath.TextChanged+=delegate{
+   if(remoteFolder!=remotePath.Text)remoteList.ItemsSource=null;
+  };
+  localPath.TextChanged+=delegate{localGeneration++;localLoaded=false;localList.ItemsSource=null;};
+  localList.IsVisibleChanged+=delegate{
+   if(localList.IsVisible&&!localLoaded&&window.Opacity>0)RefreshLocal();
+  };
+  window.Closed+=delegate{localGeneration++;};
  }
  string SelectedFile(bool local){
   var row=(local?localList:remoteList).SelectedItem as string[];
   if(row==null)return "";
   return local?row[2]:Data.Join(remoteFolder,row[0]);
  }
- void RefreshLocal(){
+ async void RefreshLocal(){
+  int generation=++localGeneration;
+  string path=localPath.Text;
+  localLoaded=true;
+  localList.ItemsSource=null;
   try{
-   var path=localPath.Text;
-   localList.ItemsSource=null;
-   if(String.IsNullOrWhiteSpace(path))localList.ItemsSource=Directory.GetLogicalDrives().Select(d=>new[]{d,Lang.T("磁碟"),d}).ToArray();
-   else{
-    var dir=new DirectoryInfo(path);
-    var items=dir.EnumerateFileSystemInfos().Take(3001).OrderBy(f=>f is FileInfo).ThenBy(f=>f.Name).Select(f=>new[]{f.Name,f is FileInfo?(((FileInfo)f).Length/1024d).ToString("N1")+" KB":Lang.T("資料夾"),f.FullName}).ToArray();
-    localList.ItemsSource=items.Take(3000).ToArray();localPath.Text=dir.FullName;
-    pages["Files"].Report(items.Length>3000?Lang.T("只顯示前 3000 項。"):Lang.T("雙擊進入資料夾，選取檔案後可傳送。客體端需登入。"));
-   }
-  }catch(Exception e){pages["Files"].Report(e.Message);}
+   var dir=String.IsNullOrWhiteSpace(path)?null:new DirectoryInfo(path);
+   var items=await Task.Run(()=>{
+    if(dir==null)return Directory.GetLogicalDrives().Select(d=>new[]{d,Lang.T("磁碟"),d}).ToArray();
+    return dir.EnumerateFileSystemInfos().Take(3001).OrderBy(f=>f is FileInfo).ThenBy(f=>f.Name).Select(f=>new[]{f.Name,f is FileInfo?(((FileInfo)f).Length/1024d).ToString("N1")+" KB":Lang.T("資料夾"),f.FullName}).ToArray();
+   });
+   if(generation!=localGeneration)return;
+   if(dir!=null)localPath.Text=dir.FullName;
+   localLoaded=true;
+   localList.ItemsSource=items.Take(3000).ToArray();
+   if(dir!=null)pages["Files"].Report(items.Length>3000?Lang.T("只顯示前 3000 項。"):Lang.T("雙擊進入資料夾，選取檔案後可傳送。客體端需登入。"));
+  }catch(Exception e){if(generation==localGeneration){localLoaded=false;pages["Files"].Report(e.Message);}}
  }
  void BuildNetwork(){
   var p=pages["Networks"];var row=new WrapPanel{Margin=new Thickness(0,0,0,6)};
+  net.AddHandler(TextBox.TextChangedEvent,new TextChangedEventHandler((sender,e)=>{
+   if(ruleNetwork==null||String.Equals(ruleNetwork,net.Text,StringComparison.OrdinalIgnoreCase))return;
+   ruleNetwork=null;p.Table(Lang.T("協定|主機埠|客體 IP|客體埠|說明"),new string[0][]);
+   p.Report(PortText("請讀取所選網路的轉送規則。","Load the selected network's rules.","请读取所选网络的转发规则。"));
+  }),true);
   row.Children.Add(new TextBlock{Text=Lang.T("NAT 網路   "),VerticalAlignment=VerticalAlignment.Center});row.Children.Add(net);
   
   ActionButton(row,Lang.T("原始輸出"),()=>Detail(Lang.T("網路輸出"),p.result));
@@ -89,11 +111,14 @@ partial class Manager{
   }
   if(rows.Count==0)p.tree.Items.Add(new TextBlock{Text=Lang.T("沒有可顯示的快照。"),Margin=new Thickness(12)});
  }
- void Present(string v,List<string> args,string output,PanelView p){
+ void Present(string v,List<string> args,string output,PanelView p,string password=null,string guest=null){
+  if(v=="listDirectoryInGuest")remoteList.ItemsSource=null;
   var rows=Data.Parse(v,output);
+  if(v=="listDirectoryInGuest")output=Redact(output,password,guest);
   p.Report(output.Length==0?Lang.T("操作完成。"):output);
   switch(v){
    case "listHostNetworks":
+    ruleNetwork=null;
     netRows=rows.Where(r=>r[1].Equals("nat",StringComparison.OrdinalIgnoreCase)).ToList();
     net.ItemsSource=netRows.Select(r=>r[0]).ToArray();if(netRows.Count>0)net.SelectedIndex=0;
     p.Table(Lang.T("網路:120|類型:125|DHCP:85|子網路:165|遮罩:165"),rows.Select(r=>new[]{r[0],r[1]=="hostOnly"?Lang.T("僅主機"):r[1]=="bridged"?Lang.T("橋接"):r[1].ToUpperInvariant(),r[2]=="true"?Lang.T("啟用"):Lang.T("停用"),r[3]=="empty"?"—":r[3],r[4]}));
@@ -101,7 +126,7 @@ partial class Manager{
     p.list.SelectionChanged+=delegate{if(p.Pick(1).Equals("nat",StringComparison.OrdinalIgnoreCase))net.Text=p.Pick(0);};
     break;
    case "listPortForwardings":
-    net.Text=args[0];p.Table(Lang.T("協定:80|主機埠:90|客體 IP:160|客體埠:90|說明:260"),rows);
+    net.Text=args[0];ruleNetwork=args[0];p.Table(Lang.T("協定:80|主機埠:90|客體 IP:160|客體埠:90|說明:260"),rows);
     p.note.Text=args[0]+Lang.T("  ·  已辨識 ")+rows.Count+Lang.T(" 條轉送規則，可查看原始輸出。");break;
    case "listSnapshots":Snapshots(p,rows);p.note.Text=Lang.T("已辨識 ")+rows.Count+Lang.T(" 個快照。");break;
    case "listProcessesInGuest":
@@ -113,7 +138,7 @@ partial class Manager{
    default:
     if(v.Contains("SharedFolder"))LoadConfig();
     if(v.Contains("Snapshot")||v=="snapshot"){snapNames.Clear();p.body.Children.Clear();p.tree=null;p.Report(Lang.T("操作完成，請重新整理快照。"));}
-    if(v.Contains("PortForwarding")){p.Table(Lang.T("協定|主機埠|客體 IP|客體埠|說明"),new string[0][]);p.Report(Lang.T("設定已送出，請重新讀取轉送規則。"));}
+    if(v.Contains("PortForwarding")){ruleNetwork=null;p.Table(Lang.T("協定|主機埠|客體 IP|客體埠|說明"),new string[0][]);p.Report(Lang.T("設定已送出，請重新讀取轉送規則。"));}
     if(v=="killProcessInGuest"){p.list.ItemsSource=null;p.Report(Lang.T("已送出終止要求，請重新列出程序。"));}
     break;
   }

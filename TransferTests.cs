@@ -18,6 +18,12 @@ class TransferTests {
   Check(Transfer.Endpoint(new[]{"-config","5900"})==null);
   Check(Transfer.Banner("RFB 003.008\n")&&!Transfer.Banner("RFB invalid\n")&&!Transfer.Banner("HTTP 200 OK"));
   Check(Transfer.PrivatePeer("100.64.1.2")&&Transfer.PrivatePeer("192.168.42.7")&&!Transfer.PrivatePeer("8.8.8.8")&&!Transfer.PrivatePeer("*"));
+  Check(Transfer.OnlySource("192.0.2.7/255.255.255.255","192.0.2.7"));
+  Check(Transfer.OnlySource("192.0.2.7","192.0.2.7"));
+  Check(!Transfer.OnlySource("192.0.2.7/24","192.0.2.7"));
+  Check(!Transfer.OnlySource("192.0.2.7,192.0.2.8","192.0.2.7"));
+  Check(Transfer.IncludesPort("5900-6000,7000",5908)&&!Transfer.IncludesPort("5900,7000",5908));
+  Check(Transfer.IncludesPort("*",5910));
   Console.WriteLine("Transfer OK");
  }
 }

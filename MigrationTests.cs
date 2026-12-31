@@ -7,7 +7,8 @@ using System.Security.Cryptography;
 class MigrationTests {
  static void Check(bool ok,string name){if(!ok)throw new Exception(name);}
  static int Main(){
-  string root=Path.Combine(Path.GetTempPath(),"vm-migration-"+Guid.NewGuid().ToString("N"));
+  string root=Path.Combine(Path.GetTempPath(),Path.GetRandomFileName());
+  root=Path.Combine(root,new string('x',Math.Max(1,119-root.Length)));
   try{
    var old=Directory.CreateDirectory(Path.Combine(root,"Legacy-VMwareManager")).FullName;
    var dest=Directory.CreateDirectory(Path.Combine(root,"VmrunManager")).FullName;
@@ -36,6 +37,6 @@ class MigrationTests {
    Console.WriteLine("Migration OK: absent, corrupt, path binding, DPAPI copy, no overwrite, forget, ambiguous");
    return 0;
   }catch(Exception e){Console.WriteLine(e.Message);return 1;}
-  finally{if(Directory.Exists(root))Directory.Delete(root,true);}
+  finally{if(Directory.Exists(root))Directory.Delete(root,true);Directory.Delete(Path.GetDirectoryName(root));}
  }
 }

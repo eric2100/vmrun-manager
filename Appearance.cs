@@ -129,6 +129,24 @@ partial class Manager {
   ActionButton(bar,Lang.T("確認"),()=>d.DialogResult=true,true).MinWidth=85;
   return d.ShowDialog()==true;
  }
+ void CheckSelections(){
+  if(localLoaded)throw new Exception("Local directory was scanned before the Files page opened");
+  var network=pages["Networks"];
+  Present("listPortForwardings",new System.Collections.Generic.List<string>{"vmnet8"},"UDP 18080 192.0.2.11 8080 99",network);
+  network.list.SelectedIndex=0;
+  if(Suggested("deletePortForwarding","主機埠",network)!="18080"||
+     Suggested("setPortForwarding","協定",network)!="udp"||
+     Suggested("setPortForwarding","客體 IP",network)!="192.0.2.11"||
+     Suggested("setPortForwarding","客體埠",network)!="8080"||
+     Suggested("setPortForwarding","說明",network)!="99")throw new Exception("Forwarding rule prefill");
+  net.Text="vmnet2";
+  if(Suggested("deletePortForwarding","主機埠",network)!="")throw new Exception("Stale forwarding rule");
+  var files=pages["Files"];
+  Present("listDirectoryInGuest",new System.Collections.Generic.List<string>{"/tmp"},"Total files: 1\n  sample-name.txt \r\n",files,null,"sample");
+  remoteList.SelectedIndex=0;
+  if(SelectedFile(false)!="/tmp/  sample-name.txt "||files.result.Contains("sample"))throw new Exception("Guest file identity or report redaction");
+  ResetPages();
+ }
  static void CheckProfiles(){
   if(!OnSubnet("192.168.56.50","192.168.56.0","255.255.255.0")||
    OnSubnet("198.51.100.42","192.168.56.0","255.255.255.0")||
@@ -141,13 +159,23 @@ partial class Manager {
    manager.DirectViewer(true);
    if(manager.checkForms()!=47||manager.Find<TabControl>("Pages").Items.Count!=12)throw new Exception("forms");
    if(manager.Btn("Suspend").Content.ToString()!=Lang.T("掛起"))throw new Exception("locale");
-   foreach(int width in new[]{800,1120}){
+   manager.CheckSelections();
+   foreach(int width in new[]{784,800,1120}){
+    int height=width==784?500:600;
     var v=(FrameworkElement)manager.window.Content;
     manager.TestKeys();
     manager.InvokeKey("page10");if(manager.Find<TabControl>("Pages").SelectedIndex!=10)throw new Exception("disk navigation");
     manager.InvokeKey("page11");if(manager.Find<TabControl>("Pages").SelectedIndex!=11)throw new Exception("quick navigation");
     foreach(TabItem tab in manager.Find<TabControl>("Pages").Items){
-     tab.IsSelected=true;v.Measure(new Size(width,600));v.Arrange(new Rect(0,0,width,600));v.UpdateLayout();
+     tab.IsSelected=true;
+     if(tab.Content==manager.Find<Grid>("Networks"))manager.networkTabs.SelectedIndex=1;
+     v.Measure(new Size(width,height));v.Arrange(new Rect(0,0,width,height));v.UpdateLayout();
+     foreach(string id in new[]{"Networks","Files","Shared","Processes","Snapshots","Devices","Tools"}){
+      if(tab.Content!=manager.Find<Grid>(id))continue;
+      var area=manager.pages[id].body;
+      if(area.ActualHeight<95||area.ActualWidth<350)throw new Exception("Workspace too small: "+id);
+     }
+     if(tab.Content==manager.Find<Grid>("Files")&&(manager.localList.ActualHeight<95||manager.remoteList.ActualHeight<95))throw new Exception("File panes too small");
     }
    }
    manager.window.Close();

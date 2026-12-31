@@ -21,7 +21,7 @@ sealed class ReleaseInfo {
   return int.Parse(number);
  }
  static int CurrentBeta{get{return InstalledBeta(Assembly.GetExecutingAssembly().GetName(),Self);}}
- public int BetaNumber;
+ public readonly int BetaNumber;
  public string Label{get{return Version.ToString(3)+(BetaNumber==0?"":" Beta "+BetaNumber);}}
  public static bool AcceptsBeta(string folder){return File.Exists(Path.Combine(folder,"accept-beta.on"));}
  public static void SetBeta(string folder,bool enabled){
@@ -32,9 +32,12 @@ sealed class ReleaseInfo {
   return v>old||(v==old&&previous>0&&(n==0||n>previous));
  }
  public static string Display{get{return FileVersionInfo.GetVersionInfo(Self).ProductVersion.Replace("-beta."," Beta ");}}
- public Version Version;
- public string Hash,Url;
- public int Size;
+ public readonly Version Version;
+ public readonly string Hash,Url;
+ public readonly int Size;
+ ReleaseInfo(Version version,int betaNumber,string hash,string url,int size){
+  Version=version;BetaNumber=betaNumber;Hash=hash;Url=url;Size=size;
+ }
  public sealed class Asset {public string name{get;set;} public string digest{get;set;} public long id{get;set;} public int size{get;set;}}
  public sealed class Release {public string tag_name{get;set;} public bool? draft{get;set;} public bool? prerelease{get;set;} public Asset[] assets{get;set;}}
  static void Require(bool ok){if(!ok)throw new InvalidDataException("Invalid GitHub release or file.");}
@@ -69,8 +72,8 @@ sealed class ReleaseInfo {
   Asset a=null;
   foreach(var item in r.assets??new Asset[0])if(item!=null&&item.name==name){Require(a==null);a=item;}
   Require(a!=null&&a.id>0&&a.size>0&&a.size<=32*1024*1024&&Regex.IsMatch(a.digest??"",@"\Asha256:[0-9a-f]{64}\z"));
-  return new ReleaseInfo{Version=v,BetaNumber=n,Hash=a.digest.Substring(7),Size=a.size,
-   Url="https://github.com/"+Repo+"/releases/download/"+r.tag_name+"/"+name+"?asset="+a.id};
+  return new ReleaseInfo(v,n,a.digest.Substring(7),
+   "https://github.com/"+Repo+"/releases/download/"+r.tag_name+"/"+name+"?asset="+a.id,a.size);
  }
  static byte[] Get(string url,int limit){
   ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
@@ -105,12 +108,50 @@ sealed class ReleaseInfo {
   Require(Sha(path)==hash);
   var a=AssemblyName.GetAssemblyName(path);Identity(a);Require(a.Version==expected&&InstalledBeta(a,path)==expectedBeta);
  }
- public static bool Swap(string target,string staged,Func<bool> start){
+ sealed class StartupPending:IOException {}
+ // The only process we can stop is the unready manager just launched by this helper.
+ internal static bool AwaitStartup(Process child,EventWaitHandle ready,int timeout){
+  try{
+   var timer=Stopwatch.StartNew();
+   while(timer.ElapsedMilliseconds<timeout){
+    if(ready.WaitOne(100))return true;
+    if(child.HasExited)return false;
+   }
+   if(ready.WaitOne(0))return true;
+   if(!child.HasExited&&child.CloseMainWindow()&&child.WaitForExit(2000))return false;
+   if(ready.WaitOne(0))return true;
+   if(!child.HasExited)child.Kill();
+   if(child.WaitForExit(5000))return false;
+  }catch(Exception){
+   if(child.HasExited)return false;
+  }
+  throw new StartupPending();
+ }
+ static void Restore(string target,string backup,string oldHash){
+  for(int attempt=0;;attempt++){
+   try{
+    Require(Sha(backup)==oldHash);
+    File.Replace(backup,target,null);
+    break;
+   }catch(IOException){if(attempt>=10)throw;}
+   catch(UnauthorizedAccessException){if(attempt>=10)throw;}
+   Thread.Sleep(100);
+  }
+  Require(Sha(target)==oldHash);
+ }
+ public static bool Swap(string target,string staged,Func<bool> start,string oldHash=null){
   string backup=target+".previous";
+  if(oldHash==null)oldHash=Sha(target);
+  else Require(Sha(target)==oldHash);
   File.Replace(staged,target,backup);
-  bool ready=false;
-  try{ready=start();return ready;}
-  finally{if(!ready)File.Replace(backup,target,null);}
+  try{
+   Require(Sha(backup)==oldHash);
+   if(start())return true;
+  }
+  catch(StartupPending){throw;}
+  catch(Exception){/* Launch failed before the manager could signal readiness. */}
+  Restore(target,backup,oldHash);
+  return false;
  }
  static string Self{get{return Assembly.GetExecutingAssembly().Location;}}
  static Process Launch(string file,string args){
@@ -141,35 +182,48 @@ sealed class ReleaseInfo {
   }catch{try{File.Delete(helper);}catch{}throw;}
  }
  public static bool Token(string s){return Regex.IsMatch(s??"",@"\A[0-9a-f]{32}\z");}
- public static int Replace(string[] args){
+ public static int Replace(string[] args,Action<string> warn,int language){
   string token=args[2],suffix="."+token+".update.exe";
   Require(Token(token)&&Self.EndsWith(suffix,StringComparison.OrdinalIgnoreCase));
   string target=Self.Substring(0,Self.Length-suffix.Length),staged=Self+".new";
   Verify(Self,Current,args[3],CurrentBeta);
   var old=AssemblyName.GetAssemblyName(target);Identity(old);Require(Newer(Current,CurrentBeta,old.Version,InstalledBeta(old,target)));
+  string oldHash=Sha(target);
   using(var parent=Process.GetProcessById(int.Parse(args[1]))){
    Require(String.Equals(parent.MainModule.FileName,target,StringComparison.OrdinalIgnoreCase));
    File.Copy(Self,staged,false);
    try{
     Verify(staged,Current,args[3],CurrentBeta);
     using(var e=EventWaitHandle.OpenExisting("Local\\VmrunPrepare"+token))e.Set();
-    if(!parent.WaitForExit(30000))return 2;
+    if(!parent.WaitForExit(30000)){
+     warn(language==1?"The previous manager did not close. Close its windows and retry the update.":
+      language==2?"旧版管理工具尚未关闭，请关闭它的窗口后重试更新。":"舊版管理工具尚未關閉，請關閉它的視窗後重試更新。");
+     return 2;
+    }
     try{
      using(var ready=new EventWaitHandle(false,EventResetMode.ManualReset,"Local\\VmrunReady"+token)){
       if(Swap(target,staged,()=>{
-       using(var p=Launch(target,"--updated "+token)){
-        for(int i=0;i<300;i++){
-         if(ready.WaitOne(100))return true;
-         if(p.HasExited)return false;
-        }
-        if(!p.HasExited)throw new IOException("Manager startup pending");
-        return false;
-       }
-      }))return 0;
+       using(var p=LaunchVerified(target,"--updated "+token,args[3]))return AwaitStartup(p,ready,30000);
+      },oldHash))return 0;
      }
-    }catch{if(!File.Exists(target)||AssemblyName.GetAssemblyName(target).Version!=old.Version)throw;}
-    Launch(target,"--rollback");return 3;
+     using(LaunchVerified(target,"--rollback",oldHash)){}
+     return 3;
+    }catch(Exception){
+     string backup=target+".previous";
+     string message=language==1?"Update failed. Close all manager windows to release file locks. If the EXE does not match the old SHA-256, restore it from .previous only if that backup matches. Leave your VMs running.":
+      language==2?"更新失败。请关闭所有管理工具窗口，解除文件锁定。若 EXE 与旧版 SHA-256 不符，仅在 .previous 备份符合时才用它还原。无需关闭虚拟机。":
+      "更新失敗。請關閉所有管理工具視窗，解除檔案鎖定。若 EXE 與舊版 SHA-256 不符，僅在 .previous 備份相符時才用它回復。無需關閉虛擬機。";
+     warn(message+"\n\n"+target+"\n"+backup+"\nSHA-256  "+oldHash);
+     return 4;
+    }
    }finally{if(File.Exists(staged))File.Delete(staged);}
+  }
+ }
+ internal static Process LaunchVerified(string target,string arguments,string expectedHash){
+  // Pin the verified file until Process.Start has opened it. All Betas share AssemblyVersion.
+  using(new FileStream(target,FileMode.Open,FileAccess.Read,FileShare.Read)){
+   Require(Sha(target)==expectedHash);
+   return Launch(target,arguments);
   }
  }
 }

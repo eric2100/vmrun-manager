@@ -18,13 +18,24 @@ sealed class WaitGuard {
   return !System.Net.IPAddress.IsLoopback(ip)&&!ip.Equals(System.Net.IPAddress.Any)&&
          !ip.Equals(System.Net.IPAddress.IPv6Any)&&!ip.Equals(System.Net.IPAddress.Broadcast);
  }
+ public static string Verb(string args){
+  var m=System.Text.RegularExpressions.Regex.Match(args,@"^\s*""?-T""?\s+""?ws""?\s+(?:""?-gu""?\s+(?:""(?:\\.|[^""\\])*""|\S+)\s+)?""?(\w+)""?(?:\s|$)",System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+  return m.Groups[1].Value;
+ }
  public static int Limit(string args){
-  string s=args.Replace("\"","").ToLowerInvariant();
-  if(s.StartsWith("-t ws checktoolsstate "))return 12;
-  if(s.StartsWith("-t ws list")||s.StartsWith("-t ws getguestipaddress "))return 30;
-  if(s.StartsWith("-t ws stop ")||s.StartsWith("-t ws reset "))return 90;
-  if(s.StartsWith("-t ws start ")||s.StartsWith("-t ws pause ")||s.StartsWith("-t ws unpause "))return 120;
+  string s=Verb(args).ToLowerInvariant();
+  if(s=="checktoolsstate")return 12;
+  if(s.StartsWith("list")||s=="getguestipaddress"||s.EndsWith("existsinguest")||s=="readvariable")return 30;
+  if(s=="stop"||s=="reset")return 90;
+  if(s=="start"||s=="pause"||s=="unpause"||s=="suspend")return 120;
   return 3600;
+ }
+ public void BeforeStart(){
+  cancel.ThrowIfCancellationRequested();
+  if(watch.ElapsedMilliseconds>=limit)throw new TimeoutException();
+ }
+ public System.Threading.Tasks.Task Delay(int ms){
+  BeforeStart();return System.Threading.Tasks.Task.Delay(ms,cancel);
  }
  public static FileStream Lease(string folder,string path){
   using(var sha=SHA256.Create()){

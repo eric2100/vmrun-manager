@@ -13,7 +13,7 @@ static class Data {
  }
  public static bool Valid(string k,string s){
   int n;IPAddress ip;
-  if(k.EndsWith("埠"))return int.TryParse(s,out n)&&n>0&&n<65536;
+  if(k.EndsWith("埠"))return int.TryParse(s,out n)&&n>0&&n<65536&&Regex.IsMatch(s,@"\A[0-9]+\z");
   if(k=="程序 ID")return int.TryParse(s,out n)&&n>0;
   if(k=="客體 IP")return Regex.IsMatch(s,@"^\d+\.\d+\.\d+\.\d+$")&&IPAddress.TryParse(s,out ip);
   if(k=="網路名稱")return Regex.IsMatch(s,@"^vmnet\d+$",RegexOptions.IgnoreCase);
@@ -21,6 +21,27 @@ static class Data {
  }
  public static List<string[]> Parse(string verb,string raw){
   var rows=new List<string[]>();
+  if(verb=="listDirectoryInGuest"){
+   // Only the first line can be a count. Everything else is a filename.
+   using(var input=new StringReader(raw)){
+    string line;bool first=true;
+    int count=-1;
+    var names=new HashSet<string>(StringComparer.Ordinal);
+    const string invalid="Ambiguous directory listing";
+    while((line=input.ReadLine())!=null){
+     var header=first?Regex.Match(line,@"^Total files(?: in directory)?:\s*(\d+)\s*$",RegexOptions.IgnoreCase):Match.Empty;
+     first=false;
+     if(header.Success){
+      if(!int.TryParse(header.Groups[1].Value,out count))throw new InvalidDataException(invalid);
+     }else if(line.Length!=0){
+      if(!names.Add(line))throw new InvalidDataException(invalid);
+      rows.Add(new[]{line});
+     }
+    }
+    if(count>=0&&rows.Count!=count)throw new InvalidDataException(invalid);
+   }
+   return rows;
+  }
   foreach(string orig in raw.Replace("\r","").Split('\n')){
    string s=orig.Trim();
    if(s.Length==0||Regex.IsMatch(s,@"^(Total .*?:\s*\d+|INDEX\s+NAME|Protocol\s+Host|Host port\s+|[-=]{4})",RegexOptions.IgnoreCase))continue;
@@ -33,9 +54,30 @@ static class Data {
     var m=Regex.Match(s,@"^(?:\d+\s+)?(tcp|udp)\s+(\d+)\s+([\d.]+)\s+(\d+)\s*(.*)$",RegexOptions.IgnoreCase);
     if(m.Success)rows.Add(m.Groups.Cast<Group>().Skip(1).Select(g=>g.Value).ToArray());
    }else if(verb=="listSnapshots")rows.Add(new[]{orig.TrimEnd()});
-   else if(verb=="listDirectoryInGuest"||verb=="list")rows.Add(new[]{s});
+   else if(verb=="list")rows.Add(new[]{s});
   }
   return rows;
+ }
+ public static bool SameRuleKey(string[] rule,string protocol,string port){
+  return String.Equals(rule[0],protocol,StringComparison.OrdinalIgnoreCase)&&rule[1].TrimStart('0')==port.TrimStart('0');
+ }
+ public static bool RuleUnchanged(string raw,string protocol,string port,string[] expected){
+  var rows=Parse("listPortForwardings",raw);
+  int count=-1,seen=0;
+  foreach(var line in raw.Split('\n').Select(s=>s.Trim())){
+   if(line==""||Regex.IsMatch(line,@"^(INDEX\s+NAME|Protocol\s+Host|Host port\s+|[-=]{4})",RegexOptions.IgnoreCase))continue;
+   var header=Regex.Match(line,@"^Total port forwardings:\s*(\d+)$",RegexOptions.IgnoreCase);
+   if(header.Success){
+    if(count!=-1||!int.TryParse(header.Groups[1].Value,out count))return false;
+   }else seen++;
+  }
+  if(seen!=rows.Count||(count==-1?seen==0:count!=seen))return false;
+  var matches=rows.Where(r=>SameRuleKey(r,protocol,port)).ToArray();
+  return expected==null?matches.Length==0:matches.Length==1&&SameRuleKey(expected,protocol,port)&&matches[0].Skip(2).SequenceEqual(expected.Skip(2));
+ }
+ public static bool RuleApplied(string raw,IList<string> args,bool deleted){
+  string[] expected=deleted?null:new[]{args[1],args[2],args[3],args[4].TrimStart('0'),args.Count>5?args[5].Trim():""};
+  return RuleUnchanged(raw,args[1],args[2],expected);
  }
  public static Dictionary<string,string> Config(string file){
   var d=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);

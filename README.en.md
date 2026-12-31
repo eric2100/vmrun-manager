@@ -19,19 +19,29 @@
 
 Install VMware Workstation first, then run the downloaded EXE directly. No setup or extraction required.
 
-## 3.3.8 Beta 1 · Pre-release
+## 3.3.8 Beta 3 · Pre-release
 
-[Vmrun338-beta.1.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.1/Vmrun338-beta.1.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.1/Vmrun338-beta.1.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.1)
+[Vmrun338-beta.3.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.3)
 
 3.3.7 checks for stable releases only. For your first Beta, download it manually, verify the SHA-256 digest and run it under the same Windows account. Both executables are unsigned.
 
 **Include Beta updates** is off by default. Open **Check for updates** at the bottom right to opt in. Both manual and automatic checks then include Beta releases. The manager remembers your choice and waits for you to select **Update now** before installing.
 
-A stable release takes priority over a Beta with the same version number. Opting out does not downgrade or uninstall the current build. This release also removes the duplicate arrow on the UltraVNC and VMware connection buttons.
+A stable release takes priority over a Beta with the same version number. Opting out does not downgrade or uninstall the current build.
+
+### Changes in Beta 3
+
+- **Update now** installs the version shown in the dialog. Hover over the version message to see its SHA-256 digest. A background check cannot change your selection.
+- **Recovery** starts if the new manager exits before it is ready or takes more than 30 seconds to start. The updater tries to close the manager it launched and verifies the original SHA-256 before restoring it. If a file is locked or verification fails, compare the EXE and `.previous` with the digest in the warning. Only use a matching file. Leave your VMs running.
+- **VM status checks** block changes that require a full shutdown if the running VM list is incomplete or lock or suspend files remain. If the running VM query times out, discovery can still use local records.
+- **Networking and files** now recheck the selected VMware NAT network and rule before editing or deleting a forwarding rule. The Files tab loads the local folder in the background when opened and preserves leading and trailing spaces in guest filenames. Scroll the workspace in smaller windows.
+- **Disk jobs** show progress and estimated time remaining during copying and verification. Select **Cancel disk job** to stop. Incomplete `.partial` folders may still take up space. Do not use their contents. For encrypted or vTPM VMs, the log explains that only the archive can be verified.
+
+The screenshots below are from earlier versions. Some buttons and layouts may differ.
 
 ## 3.3.7 · Stable · Check for updates and install in one click
 
-Download the EXE above once if you are upgrading from an earlier version. Starting with 3.3.7, the manager checks GitHub for stable releases on startup and every 24 hours. Use **Check for updates** at the bottom right to check manually or turn off automatic checks.
+To upgrade to the stable version, download `Vmrun337.exe` at the top of this page. Starting with 3.3.7, the manager checks GitHub for stable releases on startup and every 24 hours. Use **Check for updates** at the bottom right to check manually or turn off automatic checks.
 
 Save any edits and close other manager windows. Select **Update now** to download the new EXE from this project, verify its GitHub SHA-256 digest, assembly name and version, and run its self-test. Only the manager restarts. Running VMs stay online.
 
@@ -46,6 +56,8 @@ Select a VM and open **VNC connections**. Each VM keeps its own address, port an
 1. **Connect with UltraVNC.** Install UltraVNC Server in the Windows guest, set a password and enable file transfer. Enter the guest’s LAN or Tailscale IPv4 address and listening port. Click **Test**, then **Save and connect**. You can also create a desktop shortcut. Allow only trusted peers and keep VNC off the public internet.
 2. **Send and receive files.** After signing in, click the yellow folder in Viewer. Select a local file on the left and click **Send >>** to upload. Select a guest file on the right and click **<< Receive** to download. The connection test checks the VNC greeting only. Mark transfers as verified after testing both directions.
 3. **Watch startup with VMware.** Choose **Boot console** at the bottom right for startup or recovery. Configure VMware’s built-in VNC first. It works before the guest service starts and does not support UltraVNC file transfer.
+
+**UltraVNC service repair** runs inside the Windows guest. Run the manager as administrator and choose **Inspect this computer**. Confirming **Back up and repair** saves a configuration backup, restarts UltraVNC and adds a firewall rule for the specified private or Tailscale IPv4 address if needed. This disconnects active sessions. The tool warns about rules that may allow additional peers and leaves existing rules in place. Review which peers can actually connect.
 
 **Live preview.** Switching to a running VM requests one frame. Auto-refresh defaults to 5 seconds. Enter 1–300 seconds and press Enter. Uncheck the option to keep only the refresh on switch. The manager remembers your settings and pauses periodic captures while minimized or on another tab.
 
@@ -139,7 +151,7 @@ Suppose a client should reach guest TCP port 8080 through port 18080 on the host
 | VMware NAT | For a VMware NAT network, configure a TCP or UDP rule on the corresponding VMnet. |
 | Windows PortProxy | To have Windows listen for TCP instead, set the IPv4 listener and destination, for example `192.0.2.10:18080 → 192.168.56.50:8080`. |
 
-Choose one forwarding method per listener. A listening socket alone cannot confirm end-to-end access. Check the guest service and firewalls, then test from a client. The tool leaves firewall rules unchanged.
+Choose one forwarding method per listener. A listening socket alone cannot confirm end-to-end access. Check the guest service and firewalls, then test from a client. Configuring NAT or PortProxy forwarding leaves firewall rules unchanged.
 
 ![Separate controls for the adapter, VMware NAT and Windows PortProxy](docs/images/network-1.png)
 
@@ -158,11 +170,13 @@ Use 64-bit Windows, Windows PowerShell 5.1 and .NET Framework 4.x with WPF and t
 ```powershell
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
-.\Build.ps1
-.\Vmrun338-beta.1.exe
+.\Build.ps1 -BetaNumber 3
+.\Vmrun338-beta.3.exe
 ```
 
-The build runs tests and produces a single executable. If needed, press **Ctrl+O** to import an existing `.vmx`. Check compatibility on a test VM first. Settings live in `%LOCALAPPDATA%\VmrunManager`.
+The default build uses isolated test data and runs disk safety checks. To exercise VMware disk tools and 7-Zip on temporary disks, set `$env:VMRUN_DISK_TESTS='1'` in the same PowerShell window before building. These tests cannot verify the behavior of your VMs, network or firewall.
+
+If a VM is missing when you start the manager, press **Ctrl+O** to import its `.vmx`. Check compatibility on a test VM first. Settings remain in `%LOCALAPPDATA%\VmrunManager`.
 
 ## Scope and issue reports
 

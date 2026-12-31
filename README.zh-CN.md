@@ -19,19 +19,29 @@
 
 请先安装 VMware Workstation，下载后直接运行 EXE，无需解压或安装管理工具。
 
-## 3.3.8 Beta 1 · 测试版
+## 3.3.8 Beta 3 · 测试版
 
-[Vmrun338-beta.1.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.1/Vmrun338-beta.1.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.1/Vmrun338-beta.1.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.1)
+[Vmrun338-beta.3.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.3)
 
 3.3.7 只接收正式版。首次试用 Beta 请手动下载，核对 SHA-256 后使用原 Windows 账户运行。两个版本的 EXE 均未签名。
 
 **接收 Beta 版更新** 默认不勾选。打开右下角的「检查更新」，勾选后，手动检查和后台自动检查都会包含 Beta。程序会记住选择，仍需点击「一键更新」才会安装。
 
-相同版本号优先选择正式版。取消勾选不会降级，也不会移除已安装的 Beta。本版还修复了 UltraVNC 和 VMware 连接按钮重复显示箭头的问题。
+相同版本号优先选择正式版。取消勾选不会降级，也不会移除已安装的 Beta。
+
+### Beta 3 的更新
+
+- **一键更新**　只安装对话框显示的版本。将鼠标移到版本提示上可查看 SHA-256。即使后台检查发现其他版本，也不会改变本次选择。
+- **失败恢复**　新版在就绪前退出，或启动超过 30 秒仍未就绪时，更新程序会尝试关闭本次启动的管理工具，核对旧文件的 SHA-256 后恢复。若文件被锁定或验证失败，请根据提示核对 EXE 和 `.previous`，只使用与旧版哈希值一致的文件。无需关闭虚拟机。
+- **虚拟机状态**　运行列表不完整，或文件夹内仍有锁定、挂起记录时，会阻止需要关机的更改。读取运行列表超时后，仍可从本地记录检测虚拟机。
+- **网络与文件**　修改或删除 VMware NAT 转发规则前会重新核对所选网络和规则。打开「文件」时才在后台加载本地文件夹，客户机文件名会保留首尾空格。小窗口可滚动查看工作区。
+- **磁盘与备份**　复制和验证时会显示进度及预计剩余时间，可点击「取消磁盘任务」。未完成的 `.partial` 文件夹可能仍占用空间，请勿使用其中的文件。加密或 vTPM 虚拟机会注明仅验证压缩包。
+
+下方截图沿用以前的版本，按钮和布局可能略有不同。
 
 ## 3.3.7 · 正式版 · 自动检查与一键更新
 
-首次从旧版升级，请下载上方 EXE。从 3.3.7 开始，程序会在启动时和每隔 24 小时向 GitHub 查询最新正式版。点击右下角「检查更新」可手动查询或关闭自动检查。
+从旧版升级到正式版时，请下载页首的 `Vmrun337.exe`。从 3.3.7 开始，程序会在启动时和每隔 24 小时向 GitHub 查询最新正式版。点击右下角「检查更新」可手动查询或关闭自动检查。
 
 有新版时，请先保存编辑中的内容并关闭其他管理窗口，再点击「一键更新」。程序从本项目下载 EXE，核对 GitHub 提供的 SHA-256、程序集名称和版本，并执行自检。更新只重启管理工具，虚拟机继续运行。
 
@@ -46,6 +56,8 @@
 1. **UltraVNC 直连**　在客户机 Windows 中安装 UltraVNC Server、设置密码并启用文件传输。输入客户机的局域网或 Tailscale IPv4 地址及实际监听端口，点击「测试连接」，再点「保存并连接」。也可创建桌面快捷方式。仅允许可信来源连接，避免将 VNC 暴露在公网。
 2. **双向传输**　登录后点击 Viewer 工具栏上的黄色文件夹。左侧是本机，右侧是客户机。选择左侧文件点「发送 >>」上传，选择右侧文件点「<< 接收」下载。连接测试只检查 VNC 响应，两个方向都测试成功后再勾选传输确认。
 3. **VMware 开机控制台**　查看启动或恢复画面时，点击右下角的「开机控制台」。需先设置 VMware 内置 VNC。客户机服务尚未启动时也可使用这条连接，不支持 UltraVNC 文件传输。
+
+**UltraVNC 服务修复**　在客户机 Windows 内以管理员身份打开「检查这台电脑」。确认「备份并修复服务」后，工具会备份配置、重新启动 UltraVNC，并按需为指定的内网或 Tailscale IPv4 添加防火墙允许规则。现有连接会中断。工具会提示可能允许其他来源的规则，并保留现有规则。请另行核对实际可连接的来源。
 
 **画面刷新**　切换到运行中的虚拟机时，控制台先抓取一次画面。默认每 5 秒刷新，可输入 1–300 秒后按 Enter。取消勾选可停止定时刷新，切换时仍会更新。最小化或切换选项卡时暂停，自动保存设置。
 
@@ -139,7 +151,7 @@
 | VMware NAT 转发 | 使用 VMware NAT 时，在对应的 VMnet 设置 TCP 或 UDP 规则。 |
 | Windows PortProxy | 若改由 Windows 主机接收 TCP，指定监听 IPv4、端口及目的地，例如 `192.0.2.10:18080 → 192.168.56.50:8080`。 |
 
-同一个入口请选一种转发方式。主机显示「正在监听」时，仍要确认客体服务、防火墙和外部用户端的连接结果。工具不会自动开放防火墙。
+同一个入口请选择一种转发方式。主机显示「正在监听」时，仍要确认客户机服务、防火墙和外部客户端的连接结果。设置 NAT 或 PortProxy 转发不会自动开放防火墙。
 
 ![网卡、VMware NAT 转发与 Windows PortProxy 各自独立](docs/images/network-2.png)
 
@@ -158,11 +170,13 @@
 ```powershell
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
-.\Build.ps1
-.\Vmrun338-beta.1.exe
+.\Build.ps1 -BetaNumber 3
+.\Vmrun338-beta.3.exe
 ```
 
-构建脚本会运行测试并生成单个 EXE。若未自动找到，按 **Ctrl+O** 导入既有的 `.vmx`，先用测试机验证兼容性。程序设置保存在 `%LOCALAPPDATA%\VmrunManager`。
+构建默认使用隔离的测试数据，包括磁盘安全检查。如需用 VMware 磁盘工具和 7-Zip 测试临时磁盘，请先在同一 PowerShell 窗口设置 `$env:VMRUN_DISK_TESTS='1'` 再构建。这些测试无法确认实际虚拟机、网络或防火墙的行为。
+
+启动管理工具后，若未自动找到虚拟机，请按 **Ctrl+O** 导入现有的 `.vmx`。请先用测试机验证兼容性。程序设置仍保存在 `%LOCALAPPDATA%\VmrunManager`。
 
 ## 使用范围与问题反馈
 

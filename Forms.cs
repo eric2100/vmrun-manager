@@ -15,9 +15,11 @@ partial class Manager{
     var tree=pages["Snapshots"].tree;var node=tree==null?null:tree.SelectedItem as TreeViewItem;
     return node==null?"":(string)node.Tag;
    case "網路名稱":return net.Text;
-   case "協定":return p.Pick(0).ToLowerInvariant();
-   case "主機埠":case "客體 IP":case "客體埠":case "說明":
-    return p.Pick(0).ToLowerInvariant()=="tcp"||p.Pick(0).ToLowerInvariant()=="udp"?p.Pick(field==Lang.T("主機埠")?1:field==Lang.T("客體 IP")?2:field==Lang.T("客體埠")?3:4):"";
+   case "協定":case "主機埠":case "客體 IP":case "客體埠":case "說明":
+    var selected=SelectedRule();
+    if(selected==null)return "";
+    if(field=="協定")return selected[0].ToLowerInvariant();
+    return selected[field=="主機埠"?1:field=="客體 IP"?2:field=="客體埠"?3:4];
    case "程序 ID":return p.Pick(0);
    case "裝置名稱":return p.Pick(0);
    case "共用名稱":return v=="addSharedFolder"?"":p.Pick(0);
@@ -33,6 +35,31 @@ partial class Manager{
    case "程式完整路徑":return remote;
   }
   return "";
+ }
+ string[] SelectedRule(){
+  var p=pages["Networks"];
+  return ruleNetwork!=null&&String.Equals(ruleNetwork,net.Text,StringComparison.OrdinalIgnoreCase)&&p.list!=null
+    ?p.list.SelectedItem as string[]:null;
+ }
+ async Task CheckForwarding(string verb,List<string> args,string[] selectedRule){
+  var nets=Data.Parse("listHostNetworks",await InvokeTool(Run,"-T ws listHostNetworks",null));
+  var selected=nets.SingleOrDefault(r=>r[0].Equals(args[0],StringComparison.OrdinalIgnoreCase)&&r[1].Equals("nat",StringComparison.OrdinalIgnoreCase));
+  if(selected==null)throw new IOException(Lang.T("請指定 VMware NAT 網路。"));
+  if(verb=="setPortForwarding"&&!OnSubnet(args[3],selected[3],selected[4]))throw new IOException(PortText("這個 IP 不在所選 NAT 網段。請先確認虛擬機網卡與 IP。","The address is outside the selected NAT subnet. Check the VM adapter and IP.","此 IP 不在所选 NAT 网段。请先确认虚拟机网卡和 IP。"));
+  string changed=PortText("規則已變更或無法辨識，請重新讀取轉送規則。","Rule changed or unrecognized. Refresh the rules first.","规则已更改或无法识别，请重新读取转发规则。");
+  var query="-T ws listPortForwardings "+Kit.Args(args[0]);
+  var before=await InvokeTool(Run,query,null);
+  if(selectedRule==null){
+   // A manually entered key has no selected row to compare against.
+   selectedRule=Data.Parse("listPortForwardings",before).FirstOrDefault(r=>Data.SameRuleKey(r,args[1],args[2]));
+   if(selectedRule==null&&verb=="deletePortForwarding")throw new IOException(changed);
+   if(selectedRule!=null){
+    if(!Data.RuleUnchanged(before,args[1],args[2],selectedRule))throw new IOException(changed);
+    if(!Confirm(Lang.T(catalog[verb][2])+"\n"+args[0]+"   "+String.Join("   ",selectedRule)+"\n→ "+String.Join("   ",args)))throw new OperationCanceledException();
+    before=await InvokeTool(Run,query,null);
+   }
+  }
+  if(!Data.RuleUnchanged(before,args[1],args[2],selectedRule))throw new IOException(changed);
  }
  string Label(string s){
   switch(s){
@@ -121,6 +148,7 @@ partial class Manager{
    var spec=catalog[verb];bool global=Data.Global(verb);
    if(!global&&current==null){Status(Lang.T("請先選取虛擬機。"));return;}
    var values=new Dictionary<string,string>();var args=new List<string>();
+   var rule=(verb=="setPortForwarding"||verb=="deletePortForwarding")?SelectedRule():null;
    bool guest=spec[0].StartsWith("客體");
    if(verb=="listSnapshots")args.Add("showTree");
    else if(verb=="listPortForwardings"&&Data.Valid("網路名稱",net.Text))args.Add(net.Text);
@@ -133,6 +161,8 @@ partial class Manager{
      else args.Add(key.EndsWith("=")?key.Substring(1)+value:value);
     }
    }
+   if(rule!=null&&(!String.Equals(args[0],ruleNetwork,StringComparison.OrdinalIgnoreCase)||!Data.SameRuleKey(rule,args[1],args[2])))
+    throw new IOException(PortText("網路、協定或主機埠與選取的規則不符。請先重新讀取目標網路的規則。","The network, protocol or host port differs from the selection. Reload the target network's rules first.","网络、协议或主机端口与所选规则不符。请先重新读取目标网络的规则。"));
    var a=new List<string>{"-T","ws"};
    if(guest){a.Add("-gu");a.Add(account);}
    a.Add(verb);if(!global)a.Add(current.FilePath);a.AddRange(args);
@@ -145,20 +175,24 @@ partial class Manager{
    var page=pages[PageId(spec[0])];
    Execute(async vm=>{
     if(verb=="deleteVM"||verb=="upgradevm")await Off(vm.FilePath);
-    if(verb=="setPortForwarding"||verb=="deletePortForwarding"){
-     var nets=Data.Parse("listHostNetworks",await InvokeTool(Run,"-T ws listHostNetworks",null));
-     var selected=nets.FirstOrDefault(r=>r[0].Equals(args[0],StringComparison.OrdinalIgnoreCase)&&r[1].Equals("nat",StringComparison.OrdinalIgnoreCase));
-     if(verb=="setPortForwarding"&&selected!=null&&!OnSubnet(args[3],selected[3],selected[4]))throw new IOException(PortText("這個 IP 不在所選 NAT 網段。請先確認虛擬機網卡與 IP。","The address is outside the selected NAT subnet. Check the VM adapter and IP.","此 IP 不在所选 NAT 网段。请先确认虚拟机网卡和 IP。"));
-     if(selected==null)throw new IOException(Lang.T("請指定 VMware NAT 網路。"));
-    }
+    if(verb=="setPortForwarding"||verb=="deletePortForwarding")await CheckForwarding(verb,args,rule);
     string pass=global?null:await Unlock(vm,false);
     string gp=guest?Ask(Lang.T("客體登入"),account+Lang.T(" 的客體密碼（不儲存）"),true,ref temp,false):null;
     if(guest&&String.IsNullOrEmpty(gp))throw new ArgumentException(Lang.T("客體密碼不可空白。"));
     if(verb=="deleteVM"||verb=="upgradevm")await Off(vm.FilePath);
     if(verb=="stop"||verb=="reset")await VerifyTools(vm,pass);
     string result=await InvokeTool(Run,cmd,pass,gp);
+    if(verb=="setPortForwarding"||verb=="deletePortForwarding"){
+     Present(verb,args,result,page);
+     var after=await InvokeTool(Run,"-T ws listPortForwardings "+Kit.Args(args[0]),null);
+     if(!Data.RuleApplied(after,args,verb=="deletePortForwarding"))
+      throw new IOException(PortText("無法確認變更結果，請重新讀取轉送規則。","Could not verify the change. Refresh the rules.","无法确认更改结果，请重新读取转发规则。"));
+     Present("listPortForwardings",args,after,page);
+     Status(Lang.T(spec[2])+Lang.T(" 已完成。"));
+     return;
+    }
     if(verb=="pause")paused.Add(vm.FilePath);if(verb=="unpause")paused.Remove(vm.FilePath);
-    Present(verb,args,result,page);
+    Present(verb,args,result,page,pass,gp);
     Status(Lang.T(spec[2])+Lang.T(" 已完成。"));
    },global);
   }catch(OperationCanceledException){Status(Lang.T("已取消。"));}catch(Exception e){Status(e.Message);}

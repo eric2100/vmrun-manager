@@ -143,7 +143,8 @@ partial class Manager {
   pages["Networks"].Report(Lang.T("主機網路為 Host 共用設定。只有 NAT 網路支援連接埠轉送。"));
   pages["Networks"].Table(Lang.T("名稱:115|類型:110|DHCP:85|子網路:160|遮罩:165"),new string[0][]);
   remotePath.Text=@"C:\";remoteList.ItemsSource=null;net.Text="vmnet8";net.ItemsSource=null;
-  snapNames.Clear();netRows.Clear();remoteFolder="";RefreshLocal();
+  snapNames.Clear();netRows.Clear();remoteFolder="";ruleNetwork=null;
+  localList.SelectedItem=null;
   pages["Tools"].Report(Lang.T("選取功能後填寫參數。可在視窗底部複製最近的指令。"));
  }
  void BuildAdmin(){

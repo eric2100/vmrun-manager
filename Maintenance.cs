@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Diagnostics;
@@ -11,9 +12,10 @@ partial class Manager{
  class Maintenance{
   public TextBox Log=new TextBox{IsReadOnly=true,TextWrapping=TextWrapping.Wrap,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Padding=new Thickness(10),MinHeight=115,MaxHeight=240};
   public ProgressBar Bar=new ProgressBar{Height=5,Margin=new Thickness(0,8,0,8),Maximum=100};
+  public TextBlock Progress=new TextBlock{TextWrapping=TextWrapping.Wrap};
   public string Output;
   public void Write(string s){Log.AppendText(DateTime.Now.ToString("HH:mm:ss")+"   "+s+Environment.NewLine);Log.ScrollToEnd();}
-  public void Reset(){Log.Clear();Bar.Value=0;Output=null;}
+  public void Reset(){Log.Clear();Progress.Text="";Bar.Value=0;Output=null;}
  }
  Maintenance disks=new Maintenance(),quick=new Maintenance();
  ComboBox diskChoice=new ComboBox{MinWidth=200,MaxWidth=340},diskType=new ComboBox{MinWidth=150};
@@ -71,7 +73,24 @@ partial class Manager{
    else Status(PortText("尚無輸出","No output yet","暂无输出"));
   });
   ActionButton(bottom,PortText("複製報告","Copy report","复制报告"),()=>{try{if(m.Log.Text.Length>0)Clipboard.SetText(m.Log.Text);}catch(Exception ex){Status(ex.Message);}});
-  top.Children.Add(m.Bar);root.Children.Add(m.Log);
+  top.Children.Add(m.Bar);top.Children.Add(m.Progress);root.Children.Add(m.Log);
+ }
+ Action<long,long> DiskProgress(Maintenance m){
+  var clock=new Stopwatch();
+  long next=0;
+  return (done,total)=>{
+   if(!clock.IsRunning)clock.Start();
+   long ms=clock.ElapsedMilliseconds;
+   if(ms<next&&done<total)return;
+   next=ms+250;
+   window.Dispatcher.Invoke(new Action(()=>{
+    m.Bar.IsIndeterminate=done>=total;
+    m.Bar.Value=100d*done/total;
+    string eta=ms<1000||done<1048576||done>=total?"":"   "+PortText("預估剩餘","ETA","预计剩余")+" "+
+     TimeSpan.FromSeconds(Math.Ceiling((total-done)/(double)done*ms/1000)).ToString("c");
+    m.Progress.Text=PortText("複製及驗證","Copy and verify","复制及验证")+"   "+DiskLab.Size(done)+" / "+DiskLab.Size(total)+eta;
+   }));
+  };
  }
  void BeginDisk(Maintenance m,string op,string name){
   if(current==null||busy){Status(PortText("請先選擇虛擬機","Select a VM first","请先选择虚拟机"));return;}
@@ -88,15 +107,37 @@ partial class Manager{
   if(!Confirm(name+"    "+details+"\n"+current.FilePath+"\n"+(m==disks?disk:"")+"\n→ "+dir+"\n\n"+PortText("完整複製此資料夾（含私人檔案）。不覆寫來源。請勿在複製時啟動虛擬機。確定繼續？","Copy the entire folder including private files? Keep the VM off while copying. Originals are preserved.","复制整个目录（含私人文件），不覆盖源文件。复制时请勿启动虚拟机。继续？")))return;
   Execute(async vm=>{
    m.Reset();m.Bar.IsIndeterminate=true;m.Write(name+"   "+vm.Name);
+   using(var cancel=new CancellationTokenSource()){
+   // VmPanel is disabled while busy, so the disk action must live on WaitBar.
+   var bar=Find<DockPanel>("WaitBar");
+   var stop=new Button{Content=PortText("取消磁碟作業","Cancel disk job","取消磁盘任务")};
+   stop.Click+=delegate{stop.IsEnabled=false;cancel.Cancel();};
+   DockPanel.SetDock(stop,Dock.Right);bar.Children.Insert(0,stop);
+   Btn("CancelWait").Visibility=Visibility.Collapsed;
    try{
     string path=vm.FilePath;
+    var update=DiskProgress(m);
+    Action<string> log=msg=>window.Dispatcher.Invoke(new Action(()=>{
+     m.Write(msg);
+     if(msg.StartsWith("vmware-vdiskmanager ")){
+      m.Progress.Text=PortText("正在處理磁碟副本","Processing copied disks","正在处理磁盘副本");
+      ShowRaw(DiskLab.Tool,msg.Substring("vmware-vdiskmanager ".Length),true);
+     }else if(msg.StartsWith("7z "))m.Progress.Text=PortText("正在封存及驗證","Archiving and verifying","正在压缩并验证");
+    }));
     m.Output=await Task.Run(()=>DiskLab.Work(path,disk==null?"":Path.Combine(Path.GetDirectoryName(path),disk),dir,op,mb,type,
-      ()=>Kit.Offline(path,Inventory(),false),msg=>window.Dispatcher.Invoke(new Action(()=>{m.Write(msg);if(msg.StartsWith("vmware-vdiskmanager "))ShowRaw(DiskLab.Tool,msg.Substring("vmware-vdiskmanager ".Length),true);}))));
+      ()=>Kit.Offline(path,Inventory(),false),log,cancel.Token,update));
     m.Bar.Value=100;m.Write("✓ "+Lang.T("已完成")+"   "+m.Output);Status(m.Output);
     if(op=="convert")m.Write(PortText("新磁碟為 converted.vmdk，未變更 VMX 指向。","Output: converted.vmdk. VMX unchanged.","新磁盘为 converted.vmdk，VMX 未改变。"));
     if(op=="expand")m.Write(PortText("請在客體內另行延伸分割區。","Extend the partition inside the guest separately.","请在客户机内另行扩展分区。"));
-    if(vm.Encrypted)m.Write(PortText("僅驗證封存，未驗證加密磁碟鏈。","Archive verified, encrypted chain not verified.","仅验证压缩包，未验证加密磁盘链。"));
-   }catch(Exception e){m.Write("× "+e.Message);throw;}finally{m.Bar.IsIndeterminate=false;}
+   }catch(OperationCanceledException){m.Write(Lang.T("已取消。"));throw;}
+   catch(Exception e){m.Write("× "+e.Message);throw;}
+   finally{
+    bar.Children.Remove(stop);Btn("CancelWait").Visibility=Visibility.Visible;
+    m.Bar.IsIndeterminate=false;
+    if(m.Output==null)m.Bar.Value=0;
+    m.Progress.Text=m.Output!=null?"":PortText("未完成。請勿使用 .partial 資料夾內的檔案。","Incomplete. Do not use files in .partial folders.","未完成。请勿使用 .partial 目录内的文件。");
+   }
+   }
   });
  }
  void InspectVM(Maintenance m,bool netOnly){
@@ -104,26 +145,27 @@ partial class Manager{
   Execute(async vm=>{
    m.Reset();m.Write(vm.Name);m.Bar.IsIndeterminate=true;
    try{
-    string inv=await Task.Run(()=>Inventory());
-    bool active=Machine.Running(vm.FilePath,inv);
+    var state=VmState.Parse(await Task.Run(()=>Inventory()));
+    if(state==null)throw new IOException(Lang.T("無法讀取 VMware 執行清單。"));
+    bool active=state.Active(vm.FilePath);
     m.Write(active?Lang.T("執行中"):Lang.T("未執行"));
     if(!netOnly){
      var dir=Path.GetDirectoryName(vm.FilePath);
      try{
-      long bytes=Directory.GetFiles(dir,"*.vmdk").Sum(x=>new FileInfo(x).Length);
+      long bytes=await Task.Run(()=>Directory.EnumerateFiles(dir,"*.vmdk").Sum(x=>new FileInfo(x).Length));
       m.Write("VMDK   "+DiskLab.Size(bytes));
       if(!active){
        var info=await Task.Run(()=>DiskLab.Scan(vm.FilePath));
        m.Write(PortText("資料夾","Folder","目录")+"   "+DiskLab.Size(info.Bytes));
        foreach(string p in info.Disks)m.Write(Path.GetFileName(p)+(info.Encrypted?"   🔒":"   "+info.Kind(p)+"   "+PortText("容量","Capacity","容量")+" "+DiskLab.Size(info.Capacity(p))));
       }else m.Write(PortText("執行中，略過離線檢查。","Offline checks skipped while running.","运行中，跳过离线检查。"));
-     }catch(Exception e){m.Write("! "+e.Message);}
+     }catch(OperationCanceledException){throw;}catch(Exception e){m.Write("! "+e.Message);}
      if(m==disks)return;
     }
     var pw=await Unlock(vm,false);
     Func<string,string,Task> read=async (label,args)=>{
      try{m.Write(label+"\n"+(await InvokeTool(Run,"-T ws "+args,pw)).Trim());}
-     catch(Exception e){m.Write(label+"  ! "+e.Message);}
+     catch(OperationCanceledException){throw;}catch(Exception e){m.Write(label+"  ! "+e.Message);}
     };
     if(!netOnly){
      await read(Lang.T("快照"),"listSnapshots "+Kit.Args(vm.FilePath));
@@ -134,12 +176,13 @@ partial class Manager{
      await GetNetwork(vm,pw);
      foreach(var nic in adapters)m.Write(nic.Id+"   "+ModeName(nic.Mode)+"   "+(nic.Live?Lang.T("已連線"):Lang.T("未連線")));
      m.Write("IPv4    "+guestIp+"   "+gatewayLabel.Text+"   "+gatewayText.Text+"\nHTTPS    "+onlineText.Text);
-    }catch(Exception e){m.Write("! "+e.Message);}
+    }catch(OperationCanceledException){throw;}catch(Exception e){m.Write("! "+e.Message);}
     if(netOnly){
      var listeners=IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners();
-     m.Write("Windows PortProxy   "+Forward.List().Length);
-     foreach(var r in Forward.List())m.Write(r.Source+" → "+r.Destination+"   "+(listeners.Any(l=>l.ToString()==r.Source)?"✓ TCP":"? TCP"));
-     try{m.Write("VMnet8\n"+await InvokeTool(Run,"-T ws listPortForwardings vmnet8",null));}catch(Exception e){m.Write(e.Message);}
+     var rules=Forward.List();
+     m.Write("Windows PortProxy   "+rules.Length);
+     foreach(var r in rules)m.Write(r.Source+" → "+r.Destination+"   "+(listeners.Any(l=>l.ToString()==r.Source)?"✓ TCP":"? TCP"));
+     try{m.Write("VMnet8\n"+await InvokeTool(Run,"-T ws listPortForwardings vmnet8",null));}catch(OperationCanceledException){throw;}catch(Exception e){m.Write(e.Message);}
     }
    }catch(Exception e){m.Write("× "+e.Message);throw;}
    finally{m.Bar.IsIndeterminate=false;Status(vm.Name+"   "+m.Log.LineCount);}
