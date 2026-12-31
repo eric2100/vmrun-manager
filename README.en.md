@@ -8,6 +8,10 @@
 
 [3.3.6 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.6) · [3.3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.3/Vmrun333.exe) · [3.3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [Previous release 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
 
+[Patched build SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.6/Vmrun336.exe.sha256)
+
+`d99a156aa63871e6c7fc47058e06e2c68b5e77cba36c26c3ca64d751475680b9`
+
 > [!WARNING]
 > **Windows SmartScreen may show a warning.** This project does not currently use a free code-signing service. Version 3.3.6 of `Vmrun336.exe` is unsigned, so Windows may flag it as an unrecognized app when you download or first run it.
 >
@@ -26,6 +30,8 @@ Select a VM and open **VNC connections**. Each VM keeps its own address, port an
 3. **Watch startup with VMware.** Choose **Boot console** at the bottom right for startup or recovery. Configure VMware’s built-in VNC first. It works before the guest service starts and does not support UltraVNC file transfer.
 
 **Live preview.** Switching to a running VM requests one frame. Auto-refresh defaults to 5 seconds. Enter 1–300 seconds and press Enter. Uncheck the option to keep only the refresh on switch. The manager remembers your settings and pauses periodic captures while minimized or on another tab.
+
+**3.3.6 fix · Automatic previews for encrypted VMs** — Save the VM’s encryption password in the **Password** tab first. On selection and periodic refresh, the manager uses Windows DPAPI to read the current user’s saved password for that VM. If no usable password is available, background capture skips the frame without prompting. Unencrypted VMs skip password lookup.
 
 ![UltraVNC at top right and Boot console at bottom right](docs/images/console-1.png)
 

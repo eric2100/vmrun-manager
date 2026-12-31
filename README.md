@@ -8,6 +8,10 @@
 
 [3.3.6 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.6) · [3.3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.3/Vmrun333.exe) · [3.3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [保留舊版 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
 
+[修正版 SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.6/Vmrun336.exe.sha256)
+
+`d99a156aa63871e6c7fc47058e06e2c68b5e77cba36c26c3ca64d751475680b9`
+
 > [!WARNING]
 > **Windows SmartScreen 可能顯示警告。** 本專案目前未採用免費的程式碼簽章方案，3.3.6 版的 `Vmrun336.exe` 未經數位簽章。下載或首次執行時，Windows 可能提示無法辨識此應用程式。
 >
@@ -26,6 +30,8 @@
 3. **VMware 開機主控台**　要看開機或復原畫面時，按主控台右下角的「開機主控台」。需先設定 VMware 內建 VNC，這條連線可在客體服務啟動前使用，不支援 UltraVNC 傳檔。
 
 **畫面更新**　切換到執行中的虛擬機時，主控台會先擷取一次。預設每 5 秒更新，可輸入 1–300 秒後按 Enter。取消勾選可停止定時擷取，切換時仍會更新。最小化或切換分頁時暫停，自動記住設定。
+
+**3.3.6 修正｜加密虛擬機自動預覽**　先在「開機密碼」記住該台虛擬機的解密密碼。切換到執行中的虛擬機及定時更新時，管理工具會透過 Windows DPAPI 讀取目前使用者為該台 VM 儲存的密碼。沒有可用的密碼時，背景預覽會略過擷取，不會跳出密碼視窗。未加密的 VM 不讀取密碼。
 
 ![主控台右上方的 UltraVNC 和右下方的開機主控台](docs/images/console-0.png)
 

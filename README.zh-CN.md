@@ -8,6 +8,10 @@
 
 [3.3.6 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.6) · [3.3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.3/Vmrun333.exe) · [3.3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [保留旧版 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
 
+[修正版 SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.6/Vmrun336.exe.sha256)
+
+`d99a156aa63871e6c7fc47058e06e2c68b5e77cba36c26c3ca64d751475680b9`
+
 > [!WARNING]
 > **Windows SmartScreen 可能会显示警告。** 本项目目前未采用免费的代码签名方案，3.3.6 版的 `Vmrun336.exe` 未经数字签名。下载或首次运行时，Windows 可能会提示无法识别此应用。
 >
@@ -26,6 +30,8 @@
 3. **VMware 开机控制台**　查看启动或恢复画面时，点击右下角的「开机控制台」。需先设置 VMware 内置 VNC。客户机服务尚未启动时也可使用这条连接，不支持 UltraVNC 文件传输。
 
 **画面刷新**　切换到运行中的虚拟机时，控制台先抓取一次画面。默认每 5 秒刷新，可输入 1–300 秒后按 Enter。取消勾选可停止定时刷新，切换时仍会更新。最小化或切换选项卡时暂停，自动保存设置。
+
+**3.3.6 修正｜加密虚拟机自动预览**　在「开机密码」中记住该虚拟机的解密密码。切换到运行中的虚拟机及定时刷新时，管理工具会通过 Windows DPAPI 读取当前用户为该虚拟机保存的密码。没有可用密码时，后台预览会跳过本次抓图，不弹出密码窗口。未加密的虚拟机不会读取密码。
 
 ![右上角的 UltraVNC 和右下角的开机控制台](docs/images/console-2.png)
 

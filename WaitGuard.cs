@@ -46,6 +46,9 @@ sealed class WaitGuard {
  public void Wait(Process child){while(!child.WaitForExit(100))Check(child);}
 }
 sealed class FrameGate {
+ public static string Saved(bool encrypted,string selectedPath,Func<string,string> read){
+  return encrypted?read(selectedPath):null;
+ }
  bool pending;
  public bool Running{get{return running;}}
  public static int Seconds(string raw){

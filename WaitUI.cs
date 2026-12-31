@@ -119,10 +119,10 @@ partial class Manager {
    try{
     if(current==null||current.FilePath!=initialPath)throw new Exception("VM mismatch");
     var panel=Find<Image>("Screen");
-    frameActive=true;autoFrame=true;frameInterval=5;SetWorking(true);
-    await Task.Delay(7100);
+    frameActive=true;autoFrame=true;frameInterval=5;frames.Select();
+    await Task.Delay(4100);
     var first=panel.Source;string stamp=Text("PreviewTime").Text;
-    await Task.Delay(5500);
+    await Task.Delay(5700);
     string next=Text("PreviewTime").Text;
     if(first==null||panel.Source==null||first==panel.Source||stamp==next)throw new Exception("Preview refresh failed: "+stamp+" / "+next);
     Console.WriteLine(stamp+" / "+next);
@@ -141,6 +141,7 @@ partial class Manager {
  async void RefreshFrame(){
   Machine vm=current;
   int id=frameGeneration;
+  if(vm!=null&&vm.Encrypted&&busy)return;
   if(!frames.Begin(frameClock.ElapsedMilliseconds,frameActive&&!manualFrame&&vm!=null&&window.IsVisible&&window.WindowState!=WindowState.Minimized&&Find<System.Windows.Controls.TabControl>("Pages").SelectedIndex==0&&step!="vmcli.exe",autoFrame,frameInterval))return;
   try{
    var image=await Task.Run(()=>ReadFrame(vm));
@@ -157,7 +158,13 @@ partial class Manager {
   try{
    var info=new ProcessStartInfo(Cli,Machine.Quote(vm.FilePath)+" MKS captureScreenshot "+Machine.Quote(path)){
     UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=Machine.Root,RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true};
-   using(var p=Process.Start(info)){
+   if(vm.Encrypted){
+    string password=FrameGate.Saved(vm.Encrypted,vm.FilePath,Kit.Read);
+    if(String.IsNullOrEmpty(password))throw new IOException("Saved VM password unavailable");
+    string ignored;
+    if(VmConsole.Run(info,password,null,new WaitGuard(CancellationToken.None,4000),out ignored)!=0)
+     throw new IOException("Capture unavailable");
+   }else using(var p=Process.Start(info)){
     p.StandardInput.Close();
     var a=p.StandardOutput.ReadToEndAsync();var b=p.StandardError.ReadToEndAsync();
     var guard=new WaitGuard(CancellationToken.None,4000);

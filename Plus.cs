@@ -56,6 +56,7 @@ partial class Manager {
   ShowRaw(file,args,true);
   var info=new ProcessStartInfo(file,args){UseShellExecute=false,WorkingDirectory=Machine.Root,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardError=true,RedirectStandardOutput=true};
   if(password!=null||guest!=null){
+   while(frames.Running)await Task.Delay(75);
    return await Task.Run(()=>{
     string text;
     int exit=VmConsole.Run(info,password,guest,guard,out text);

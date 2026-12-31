@@ -9,6 +9,11 @@ class WaitTests{
  }
  static void Main(string[] args){
   if(args.Length!=0){if(args[0]=="hang")Thread.Sleep(30000);return;}
+  int reads=0;
+  Func<string,string> lookup=path=>{reads++;return path=="selected"?"fixture":null;};
+  Check(FrameGate.Saved(false,"selected",lookup)==null&&reads==0);
+  Check(FrameGate.Saved(true,"selected",lookup)=="fixture"&&reads==1);
+  Check(FrameGate.Saved(true,"other",lookup)==null&&reads==2);
   var auto=new FrameGate();
   Check(FrameGate.Seconds("0")==5&&FrameGate.Seconds("301")==5&&FrameGate.Seconds("bad")==5&&FrameGate.Seconds("1")==1&&FrameGate.Seconds("300")==300);
   auto.Select();
