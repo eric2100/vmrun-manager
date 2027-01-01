@@ -8,6 +8,8 @@
 
 [Vmrun339.exe.sha256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9/Vmrun339.exe.sha256) · [GitHub Releases · v3.3.9](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.9)
 
+**SHA-256** `ac52460f9e4c6338b1253b71fdcf74da5e9c23c588aa63d4c2954bd5d7c518cf`
+
 ## 3.3.9 · 正式版更新重点
 
 - **后台启动**　如果 Windows 缺少 `SetDialogDpiChangeBehavior`，管理工具只提供后台启动（`nogui`）。通过桌面快捷方式或直接打开 VMX 仍可能启动 VMware 原生界面。

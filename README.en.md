@@ -8,6 +8,8 @@
 
 [Vmrun339.exe.sha256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9/Vmrun339.exe.sha256) · [GitHub Releases · v3.3.9](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.9)
 
+**SHA-256** `ac52460f9e4c6338b1253b71fdcf74da5e9c23c588aa63d4c2954bd5d7c518cf`
+
 ## 3.3.9 · Stable release highlights
 
 - **Background start** — If Windows lacks `SetDialogDpiChangeBehavior`, the manager only offers background start (`nogui`). Desktop shortcuts and VMX file associations can still launch the VMware GUI.
