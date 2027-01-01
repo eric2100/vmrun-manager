@@ -19,9 +19,11 @@
 
 Install VMware Workstation first, then run the downloaded EXE directly. No setup or extraction required.
 
-## 3.3.8 Beta 4 · Pre-release
+## 3.3.8 Beta 5 · Pre-release
 
-[Vmrun338-beta.4.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.4)
+[Vmrun338-beta.5.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.5/Vmrun338-beta.5.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.5/Vmrun338-beta.5.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.5)
+
+**Beta 5 is a test release for one-click updates.** It uses the Beta 4 updater and adds no new features. After using **Update now** to upgrade from Beta 4 to Beta 5, open **Check for updates** → **Update log** to review the version check, download, verification, self-test, executable replacement and startup. Checks and downloads retry at most once, only for temporary network errors.
 
 3.3.7 checks for stable releases only. For your first Beta, download it manually, verify the SHA-256 digest and run it under the same Windows account. Both executables are unsigned.
 
@@ -30,6 +32,8 @@ Install VMware Workstation first, then run the downloaded EXE directly. No setup
 A stable release takes priority over a Beta with the same version number. Opting out does not downgrade or uninstall the current build.
 
 ### Changes in Beta 4
+
+[Vmrun338-beta.4.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.4)
 
 - **Update checks** share an in-progress background request when you open the dialog on the same update channel. Select **Check for updates** in the dialog to request a fresh check. A check or download can retry once after a temporary network error.
 - **Before installation**, the updater waits up to 20 seconds for an active preview, status check or VM discovery to finish. The new version has up to 60 seconds to complete its self-test. If an update fails, note the stage, error code and log ID shown in the dialog.
@@ -185,8 +189,8 @@ Use 64-bit Windows, Windows PowerShell 5.1 and .NET Framework 4.x with WPF and t
 ```powershell
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
-.\Build.ps1 -BetaNumber 4
-.\Vmrun338-beta.4.exe
+.\Build.ps1 -BetaNumber 5
+.\Vmrun338-beta.5.exe
 ```
 
 The default build uses isolated test data and runs disk safety checks. To exercise VMware disk tools and 7-Zip on temporary disks, set `$env:VMRUN_DISK_TESTS='1'` in the same PowerShell window before building. These tests cannot verify the behavior of your VMs, network or firewall.

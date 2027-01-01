@@ -19,9 +19,11 @@
 
 请先安装 VMware Workstation，下载后直接运行 EXE，无需解压或安装管理工具。
 
-## 3.3.8 Beta 4 · 测试版
+## 3.3.8 Beta 5 · 测试版
 
-[Vmrun338-beta.4.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.4)
+[Vmrun338-beta.5.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.5/Vmrun338-beta.5.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.5/Vmrun338-beta.5.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.5)
+
+**Beta 5 是一键更新验证版**，沿用 Beta 4 的更新流程，没有新增功能。从 Beta 4 一键升级到 Beta 5 后，打开“检查更新”→“更新记录”，可查看版本检查、下载、验证、自检、替换可执行文件和启动新版的记录。只有遇到临时网络错误时，检查或下载才会自动重试，最多一次。
 
 3.3.7 只接收正式版。首次试用 Beta 请手动下载，核对 SHA-256 后使用原 Windows 账户运行。两个版本的 EXE 均未签名。
 
@@ -30,6 +32,8 @@
 相同版本号优先选择正式版。取消勾选不会降级，也不会移除已安装的 Beta。
 
 ### Beta 4 的更新
+
+[Vmrun338-beta.4.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.4)
 
 - **检查与下载**　打开更新窗口时，如果后台正在查询同一更新通道，窗口会复用这次查询。点击窗口内的“检查更新”可重新查询。遇到临时网络错误时，查询或下载最多自动重试一次。
 - **安装与故障排查**　更新前如果预览、状态查询或检测仍在运行，最多等待 20 秒。新版自检最多等待 60 秒。若更新失败，请记下窗口中显示的失败阶段、错误代码和记录编号。
@@ -185,8 +189,8 @@
 ```powershell
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
-.\Build.ps1 -BetaNumber 4
-.\Vmrun338-beta.4.exe
+.\Build.ps1 -BetaNumber 5
+.\Vmrun338-beta.5.exe
 ```
 
 构建默认使用隔离的测试数据，包括磁盘安全检查。如需用 VMware 磁盘工具和 7-Zip 测试临时磁盘，请先在同一 PowerShell 窗口设置 `$env:VMRUN_DISK_TESTS='1'` 再构建。这些测试无法确认实际虚拟机、网络或防火墙的行为。
