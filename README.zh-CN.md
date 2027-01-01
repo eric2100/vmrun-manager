@@ -10,6 +10,24 @@
 
 **SHA-256** `ac52460f9e4c6338b1253b71fdcf74da5e9c23c588aa63d4c2954bd5d7c518cf`
 
+## 3.3.10 Beta 2 · 测试版
+
+**[下载免安装 EXE · Windows x64 · Vmrun3310-beta.2.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.10-beta.2/Vmrun3310-beta.2.exe)** · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.10-beta.2/Vmrun3310-beta.2.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.10-beta.2)
+
+关闭管理窗口后，仍可追踪哪个程序启动了 `vmware.exe`。只需下载一个 EXE，无需另装 Python 或搭建通知服务。
+
+1. 打开窗口下方的 **后台监听**。如果只需要本地记录，两栏留空，点击 **一键启用监听**。
+2. 要接收 Telegram 私信，先向自己的机器人发送 `/start`，填写 **Bot Token** 和数字 **Chat ID**，点击 **测试通知**。收到消息后点击 **保存设置**。首次使用请点击 **一键启用监听**，再确认监听和 **Telegram 私信通知** 均已勾选。
+3. **自动启动后台监听** 通过 Windows 任务计划程序运行。以管理员权限启用时可随开机启动，普通账号在登录后启动。**登录后打开管理工具** 单独控制主窗口，默认关闭。
+
+![首次设置后台监听与 Telegram](docs/images/monitor-setup-zh-CN.png)
+
+**通知与记录**　默认只选择原厂界面启动。也可选择 VM 进程启动、进程结束、预览失败和恢复。进程事件仅反映 `vmware-vmx.exe` 的状态，无法判断客户机是否正常关机。预览通知需要管理窗口正在自动刷新。关闭 Telegram 仍保留最近 100 条原厂界面调用记录，父进程已退出时可能显示 `unknown`。
+
+**隐私与验证**　启用时会在 `%LOCALAPPDATA%\VmrunManager\Monitor` 创建后台程序。Bot Token 和 Chat ID 通过当前 Windows 账号的 DPAPI 加密。通知可能包含计算机名、虚拟机名、进程名和 PID。截图采用实际界面和示例记录，身份信息栏留空。本版未签名，请先核对下载文件的 SHA-256。
+
+![深色模式下选择通知项目和查看调用来源](docs/images/monitor-alerts-zh-CN.png)
+
 ## 3.3.9 · 正式版更新重点
 
 - **后台启动**　如果 Windows 缺少 `SetDialogDpiChangeBehavior`，管理工具只提供后台启动（`nogui`）。通过桌面快捷方式或直接打开 VMX 仍可能启动 VMware 原生界面。

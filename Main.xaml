@@ -100,6 +100,7 @@
  </DockPanel>
 </Border>
 <Border DockPanel.Dock="Bottom" Background="#EDF3FC" Padding="15,5"><DockPanel>
+ <Button Name="WatchGui" DockPanel.Dock="Right" Padding="8,3" FontSize="13" Margin="9,0,0,0"/>
  <Button Name="Updates" DockPanel.Dock="Right" Padding="8,3" FontSize="13" Margin="9,0,0,0"/>
  <TextBlock DockPanel.Dock="Right" Text="Workstation 26H2   /   @VERSION@" VerticalAlignment="Center" FontSize="13"/>
  <TextBlock Name="Info" VerticalAlignment="Center" FontSize="13" TextTrimming="CharacterEllipsis"/>

@@ -10,6 +10,24 @@
 
 **SHA-256** `ac52460f9e4c6338b1253b71fdcf74da5e9c23c588aa63d4c2954bd5d7c518cf`
 
+## 3.3.10 Beta 2 · 測試版
+
+**[下載免安裝 EXE · Windows x64 · Vmrun3310-beta.2.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.10-beta.2/Vmrun3310-beta.2.exe)** · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.10-beta.2/Vmrun3310-beta.2.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.10-beta.2)
+
+關閉管理視窗後，仍能追查哪個程式啟動了 `vmware.exe`。只需下載一支 EXE，不必另裝 Python 或架設通知服務。
+
+1. 開啟視窗下方的 **背景監聽**。只想保留本機紀錄時，兩欄留白，按 **一鍵啟用監聽**。
+2. 要接收 Telegram 私訊，先在 Telegram 對自己的機器人傳送 `/start`，填入 **Bot Token** 和數字 **Chat ID**，按 **測試通知**。收到訊息後按 **儲存設定**。首次使用請按 **一鍵啟用監聽**，再確認監聽與 **Telegram 私訊通知** 都已勾選。
+3. **自動啟動背景監聽** 會透過 Windows 工作排程器執行。以系統管理員權限啟用時可隨開機啟動，一般帳號則在登入後啟動。**登入後開啟管理工具** 只控制主視窗，預設關閉。
+
+![初次設定背景監聽與 Telegram](docs/images/monitor-setup-zh-TW.png)
+
+**通知與紀錄**　預設只選原廠介面啟動。另可選 VM 程序啟動、程序結束、預覽失敗與恢復。程序事件反映 `vmware-vmx.exe` 的狀態，無法判斷客體是否正常關機。預覽通知需要管理視窗正在自動更新。關閉 Telegram 仍會保留最近 100 筆原廠介面呼叫，來源已結束時可能顯示 `unknown`。
+
+**隱私與驗證**　啟用時會在 `%LOCALAPPDATA%\VmrunManager\Monitor` 建立背景程式。Bot Token 和 Chat ID 使用目前 Windows 帳號的 DPAPI 加密。通知可能包含電腦名稱、VM 名稱、程序名稱及 PID。下圖採用實際介面和示範紀錄，識別欄位留白。本版未簽章，請先核對下載檔的 SHA-256。
+
+![深色模式下選擇通知項目並查看呼叫來源](docs/images/monitor-alerts-zh-TW.png)
+
 ## 3.3.9 · 正式版更新重點
 
 - **背景啟動**　若 Windows 缺少 `SetDialogDpiChangeBehavior`，管理工具只提供背景啟動（`nogui`）。從桌面捷徑或直接開啟 VMX 仍可能叫起原廠介面。

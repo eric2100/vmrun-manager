@@ -87,7 +87,7 @@ partial class Manager {
   field.LostKeyboardFocus+=delegate{save();};
   field.KeyDown+=(sender,e)=>{if(e.Key==System.Windows.Input.Key.Enter){save();e.Handled=true;}};
   frameTimer.Tick+=delegate{RefreshFrame();};
-  window.Loaded+=delegate{frameTimer.Start();if(!TestMode)Task.Run((Action)WatchGui);};
+  window.Loaded+=delegate{frameTimer.Start();if(!TestMode&&!watcher.Installed)Task.Run((Action)WatchGui);};
   window.Closed+=delegate{lock(traceLock){traceClosed=true;if(guiTrace!=null)guiTrace.Dispose();}};
   window.Closed+=delegate{frameTimer.Stop();frameGeneration++;};
  }
@@ -163,6 +163,12 @@ partial class Manager {
   }catch(Exception ex){TraceGui("watch unavailable "+ex.GetType().Name);}
  }
  readonly FrameGate frames=new FrameGate();
+ string failedPreview;
+ void PreviewNotice(Machine vm,bool failure){
+  if(failure?(failedPreview==vm.FilePath):(failedPreview!=vm.FilePath))return;
+  failedPreview=failure?vm.FilePath:null;
+  try{watcher.Alert(failure?"preview":"recovery",Environment.MachineName+" · "+vm.Name+" · "+(failure?"自動預覽失敗":"自動預覽已恢復")+" "+DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));}catch(Exception){}
+ }
  int frameGeneration;
  async void RefreshFrame(){
   Machine vm=current;
@@ -173,10 +179,12 @@ partial class Manager {
    var image=await Task.Run(()=>ReadFrame(vm));
    if(id!=frameGeneration||vm!=current||!frameActive)return;
    Find<Image>("Screen").Source=image;
+   if(autoFrame&&!TestMode)PreviewNotice(vm,false);
    Find<StackPanel>("Empty").Visibility=Visibility.Collapsed;
    Text("PreviewTime").Text=DateTime.Now.ToString("HH:mm:ss");
   }catch(Exception ex){
    if(id==frameGeneration&&current==vm){
+    if(autoFrame&&!TestMode)PreviewNotice(vm,true);
     string why=ex is TimeoutException?PortText("擷取逾時","Timed out","截取超时"):
      ex is System.Security.Authentication.AuthenticationException?PortText("未儲存密碼","No saved password","未保存密码"):
      ex is System.ComponentModel.Win32Exception?PortText("無法啟動 vmcli","Cannot start vmcli","无法启动 vmcli"):

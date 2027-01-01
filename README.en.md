@@ -10,6 +10,24 @@
 
 **SHA-256** `ac52460f9e4c6338b1253b71fdcf74da5e9c23c588aa63d4c2954bd5d7c518cf`
 
+## 3.3.10 Beta 2 · Pre-release
+
+**[Download portable EXE · Windows x64 · Vmrun3310-beta.2.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.10-beta.2/Vmrun3310-beta.2.exe)** · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.10-beta.2/Vmrun3310-beta.2.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.10-beta.2)
+
+Find out what launched `vmware.exe` even after you close the manager. Download one EXE. No Python installation or separate notification server is required.
+
+1. Open **Monitor** at the bottom of the window. For local logs only, leave both fields blank and select **Enable monitor**.
+2. For private Telegram alerts, send `/start` to your bot, enter its **Bot Token** and your numeric **Chat ID**, then select **Send test**. Once the message arrives, select **Save settings**. On first use, select **Enable monitor**, then check that both monitoring and **Telegram alerts** are on.
+3. **Start monitor automatically** uses Windows Task Scheduler. Enabling the monitor as an administrator adds a boot trigger. Standard users start monitoring at sign-in. **Open manager at sign-in** controls the main window separately and defaults to off.
+
+![Initial monitor and Telegram setup](docs/images/monitor-setup-en.png)
+
+**Alerts and history** · Only VMware GUI launches are selected by default. You can also opt into VM process starts, exits, preview failures and recovery. A `vmware-vmx.exe` exit does not establish whether the guest shut down cleanly. Preview alerts require active auto-refresh in the manager. With Telegram off, the monitor still lists the last 100 GUI launches. A parent that has exited may appear as `unknown`.
+
+**Privacy and verification** · Enabling monitoring creates a helper in `%LOCALAPPDATA%\VmrunManager\Monitor`. Windows DPAPI encrypts the bot token and chat ID for the current account. Alerts may include host, VM and process names and PIDs. The screenshots show the actual UI with sample events and blank identifiers. This build is unsigned. Verify its SHA-256 before running it.
+
+![Selecting alerts and reviewing a sample launch in dark mode](docs/images/monitor-alerts-en.png)
+
 ## 3.3.9 · Stable release highlights
 
 - **Background start** — If Windows lacks `SetDialogDpiChangeBehavior`, the manager only offers background start (`nogui`). Desktop shortcuts and VMX file associations can still launch the VMware GUI.

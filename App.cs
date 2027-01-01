@@ -39,6 +39,7 @@ partial class Manager {
 
     [STAThread]
     public static void Main(string[] args) {
+        if(args.Length==1&&args[0]=="--watch-agent"){Environment.ExitCode=WatchStore.RunAgent();return;}
         UpdateTrace startup=null;
         try {
             if(args.Length==1&&args[0]=="--check"){
@@ -135,7 +136,7 @@ partial class Manager {
         Btn("Restart").Click+=delegate { Power("reset"); };
         Btn("Pause").Click+=delegate { if(current!=null) Power(paused.Contains(current.FilePath)?"unpause":"pause"); };
         Btn("Refresh").Click+=delegate { Execute(Preview); };
-        InitVncPanel();InitUpdates();
+        InitVncPanel();InitUpdates();InitWatch();
         timer.Tick+=delegate { Poll(); };
         window.Loaded+=delegate {
             if(paths.Count>0) list.SelectedIndex=Math.Max(0,paths.FindIndex(p=>p==initialPath)); else SelectVm();
