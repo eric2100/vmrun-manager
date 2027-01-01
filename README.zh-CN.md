@@ -12,6 +12,8 @@
 
 [下载免安装 EXE · Windows x64](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9-beta.1/Vmrun339-beta.1.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9-beta.1/Vmrun339-beta.1.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.9-beta.1)
 
+**SHA-256** `2952cd9c4853c0cf732514328e6fdde8ba552c7992c978d23d82a7ddf3c6552a`
+
 - **后台启动**　如果 Windows 缺少 `SetDialogDpiChangeBehavior`，管理工具只提供后台启动（`nogui`）。通过桌面快捷方式或直接打开 VMX 仍可能启动 VMware 原生界面。
 - **自动预览**　截图超时后会清理本次截图进程，并显示超时、未保存密码等原因。启用自动刷新后，会按原有间隔重试。
 - **追踪启动来源**　管理工具运行期间可记录 `vmware.exe` 的启动时间、父进程名和 PID，不记录命令行或密码。父进程已退出时，来源可能显示为 `unknown`。

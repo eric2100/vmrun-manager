@@ -12,6 +12,8 @@
 
 [Download portable EXE · Windows x64](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9-beta.1/Vmrun339-beta.1.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9-beta.1/Vmrun339-beta.1.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.9-beta.1)
 
+**SHA-256** `2952cd9c4853c0cf732514328e6fdde8ba552c7992c978d23d82a7ddf3c6552a`
+
 - **Background start** — If Windows lacks `SetDialogDpiChangeBehavior`, the manager only offers background start (`nogui`). Desktop shortcuts and VMX file associations can still launch the VMware GUI.
 - **Automatic previews** — A timeout stops the affected capture helper. The preview shows issues such as timeouts or missing saved passwords. With auto-refresh enabled, it retries at your configured interval.
 - **Launch diagnostics** — While open, the manager can record when `vmware.exe` starts and its parent process name and PID. It omits command lines and passwords. A parent that has already exited may appear as `unknown`.

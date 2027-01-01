@@ -12,6 +12,8 @@
 
 [下載免安裝 EXE · Windows x64](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9-beta.1/Vmrun339-beta.1.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9-beta.1/Vmrun339-beta.1.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.9-beta.1)
 
+**SHA-256** `2952cd9c4853c0cf732514328e6fdde8ba552c7992c978d23d82a7ddf3c6552a`
+
 - **背景啟動**　若 Windows 缺少 `SetDialogDpiChangeBehavior`，管理工具只提供背景啟動（`nogui`）。從桌面捷徑或直接開啟 VMX 仍可能叫起原廠介面。
 - **自動預覽**　截圖逾時會清理該次擷取程序，並顯示逾時、未儲存密碼等原因。啟用自動更新後，會依原設定間隔重試。
 - **追查啟動來源**　管理工具執行期間可記錄 `vmware.exe` 的啟動時間、父程序名稱和 PID，不記錄命令列或密碼。父程序已結束時，來源可能顯示為 `unknown`。
