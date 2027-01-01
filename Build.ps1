@@ -19,10 +19,16 @@ Push-Location $PSScriptRoot
 try{
 $framework="$env:windir\Microsoft.NET\Framework64\v4.0.30319"
 $csc="$framework\csc.exe"
-& $csc /nologo /codepage:65001 /r:System.Web.Extensions.dll /out:UpdateTests.exe UpdateTests.cs ReleaseInfo.cs
+& $csc /nologo /codepage:65001 /r:System.Web.Extensions.dll /out:UpdateTests.exe UpdateTests.cs ReleaseInfo.cs UpdateTrace.cs UpdateNetwork.cs
 if($LASTEXITCODE){throw "update tests build"}
 & .\UpdateTests.exe
 if($LASTEXITCODE){throw "update tests"}
+foreach($suite in "TraceTests","NetworkUpdateTests"){
+ & $csc /nologo /codepage:65001 /out:"$suite.exe" "$suite.cs" UpdateTrace.cs UpdateNetwork.cs
+ if($LASTEXITCODE){throw "$suite build"}
+ & ".\$suite.exe"
+ if($LASTEXITCODE){throw $suite}
+}
 & $csc /nologo /out:WaitTests.exe WaitTests.cs WaitGuard.cs
 if($LASTEXITCODE){throw "wait tests build"}
 & .\WaitTests.exe
@@ -42,7 +48,7 @@ foreach($suite in "Tests","PlusTests","Test2","LanguageTests","NetTests","Migrat
  & ".\$suite.exe"
  if($LASTEXITCODE){throw $suite}
 }
-& $csc /nologo /codepage:65001 /target:winexe /r:System.Web.Extensions.dll /platform:x64 /optimize+ /out:"$binary" "$meta" ReleaseInfo.cs UpdateUI.cs /resource:Main.xaml,Main.xaml /resource:Controls.xaml,Controls.xaml /r:"$framework\WPF\PresentationCore.dll" /r:"$framework\WPF\PresentationFramework.dll" /r:"$framework\WPF\WindowsBase.dll" /r:System.Xaml.dll /r:System.Security.dll /r:System.Windows.Forms.dll WaitGuard.cs WaitUI.cs Transfer.cs TransferUI.cs VncPanel.cs GuestService.cs /r:System.ServiceProcess.dll /r:System.Management.dll /r:Microsoft.CSharp.dll Machine.cs VmState.cs VmConsole.cs Kit.cs App.cs Keys.cs Plus.cs Equipment.cs Workspace.cs Files.cs Forms.cs Data.cs Audit.cs Lang.cs Appearance.cs Ports.cs NetCore.cs Network.cs Proxy.cs Probe.cs Maintenance.cs DiskLab.cs VmLibrary.cs /resource:Labels.tsv,Labels.tsv
+& $csc /nologo /codepage:65001 /target:winexe /r:System.Web.Extensions.dll /platform:x64 /optimize+ /out:"$binary" "$meta" ReleaseInfo.cs UpdateTrace.cs UpdateNetwork.cs UpdateUI.cs /resource:Main.xaml,Main.xaml /resource:Controls.xaml,Controls.xaml /r:"$framework\WPF\PresentationCore.dll" /r:"$framework\WPF\PresentationFramework.dll" /r:"$framework\WPF\WindowsBase.dll" /r:System.Xaml.dll /r:System.Security.dll /r:System.Windows.Forms.dll WaitGuard.cs WaitUI.cs Transfer.cs TransferUI.cs VncPanel.cs GuestService.cs /r:System.ServiceProcess.dll /r:System.Management.dll /r:Microsoft.CSharp.dll Machine.cs VmState.cs VmConsole.cs Kit.cs App.cs Keys.cs Plus.cs Equipment.cs Workspace.cs Files.cs Forms.cs Data.cs Audit.cs Lang.cs Appearance.cs Ports.cs NetCore.cs Network.cs Proxy.cs Probe.cs Maintenance.cs DiskLab.cs VmLibrary.cs /resource:Labels.tsv,Labels.tsv
 if($LASTEXITCODE){throw "build"}
 & $csc /nologo /codepage:65001 /r:System.Security.dll /out:DiskTests.exe DiskTests.cs DiskLab.cs Machine.cs VmState.cs Kit.cs Lang.cs Data.cs WaitGuard.cs /resource:Labels.tsv,Labels.tsv
 if($LASTEXITCODE){throw "disk tests build"}

@@ -39,8 +39,25 @@ partial class Manager {
 
     [STAThread]
     public static void Main(string[] args) {
+        UpdateTrace startup=null;
         try {
+            if(args.Length==1&&args[0]=="--check"){
+                var name=Path.GetFileName(Assembly.GetExecutingAssembly().Location);
+                var match=System.Text.RegularExpressions.Regex.Match(name,@"\.([0-9a-f]{32})\.update\.exe$");
+                if(match.Success){
+                    startup=UpdateTrace.ForToken(match.Groups[1].Value);
+                    startup.Log("self-test-startup");
+                }
+            }
+            if(args.Length==2&&args[0]=="--updated"&&ReleaseInfo.Token(args[1])){
+                startup=UpdateTrace.ForToken(args[1]);
+                startup.Log("updated-startup");
+            }
             if(args.Length==4&&args[0]=="--replace"){
+                if(ReleaseInfo.Token(args[2])){
+                    startup=UpdateTrace.ForToken(args[2]);
+                    startup.Log("helper-startup");
+                }
                 Lang.Load(Pref);
                 Environment.ExitCode=ReleaseInfo.Replace(args,message=>MessageBox.Show(message,"vmrun Manager",MessageBoxButton.OK,MessageBoxImage.Warning),Lang.Index);return;
             }
@@ -53,7 +70,12 @@ partial class Manager {
             if(args.Length==1&&args[0]=="--switch-test"){CheckSwitch(app);return;}
             if(args.Length==3&&args[0]=="--audit"){Lang.Index=int.Parse(args[1]);Lang.Dark=args[2]=="1";}
             if(args.Length==1&&args[0]=="--wait-test"){new Manager().TestWaiting();return;}
-            if(args.Length==1&&args[0]=="--check"){CheckProfiles();return;}
+            if(args.Length==1&&args[0]=="--check"){
+                if(startup!=null)startup.Log("self-test-profiles");
+                CheckProfiles();
+                if(startup!=null)startup.Log("self-test-complete");
+                return;
+            }
             var manager=new Manager();
             if(args.Length>=1&&args[0]=="--audit"){manager.TestKeys();manager.Audit();return;}
             if(args.Length==2&&args[0]=="--frame-test"){manager.TestFrames(app,args[1]);return;}
@@ -64,7 +86,8 @@ partial class Manager {
             manager.UpdateStartup(args);app.Run(manager.window);
         } catch(Exception e) {
             Environment.ExitCode=1;
-            if(args.Length!=0)Console.Error.WriteLine(e.ToString());else MessageBox.Show(e.Message,Lang.T("啟動失敗"));
+            if(startup!=null){startup.Error(e);Console.Error.WriteLine(startup.Failed);}
+            else if(args.Length!=0)Console.Error.WriteLine(e.ToString());else MessageBox.Show(e.Message,Lang.T("啟動失敗"));
         } finally {
             if(TestMode&&Directory.Exists(Folder)){
                 try{Directory.Delete(Folder,true);}catch(IOException){}catch(UnauthorizedAccessException){}

@@ -19,9 +19,9 @@
 
 請先安裝 VMware Workstation。下載後直接執行 EXE，免解壓縮、免安裝管理工具。
 
-## 3.3.8 Beta 3 · 測試版
+## 3.3.8 Beta 4 · 測試版
 
-[Vmrun338-beta.3.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.3)
+[Vmrun338-beta.4.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.4)
 
 3.3.7 只接收正式版。首次試用 Beta，請手動下載，確認 SHA-256 後在同一 Windows 帳號下執行。兩版 EXE 均未簽章。
 
@@ -29,7 +29,22 @@
 
 同一版號優先採用正式版。取消勾選不會降級，也不會移除已安裝的 Beta。
 
+### Beta 4 的更新
+
+- **檢查與下載**　開啟更新視窗時，若背景正在查詢同一個更新頻道，視窗會沿用這次查詢。按視窗內的「檢查更新」可重新查詢。遇到暫時性網路錯誤時，查詢或下載最多自動重試一次。
+- **安裝與故障排查**　更新前若預覽、狀態查詢或偵測仍在執行，最多等候 20 秒。新版自測最多等候 60 秒。若更新失敗，請記下畫面上的失敗階段、錯誤碼與紀錄編號。
+
+#### 查看更新紀錄
+
+按右下角的「檢查更新」→「更新紀錄」，可查看最近 8 份紀錄。有新版時，右下角的按鈕會顯示「一鍵更新」及版本號。
+
+紀錄存放在 `%LOCALAPPDATA%\VmrunManager\UpdateLogs`，保留最近 32 份，每份上限 64 KiB。內容包含時間、版本、更新階段、耗時、重試次數及錯誤碼。程式不會自動上傳紀錄，也不會記錄密碼、私人檔案路徑或完整下載網址。回報問題時，請先檢查內容，再分享相關片段。
+
+**從舊版一鍵升級到 Beta 4** 時，紀錄從 Beta 4 開始自測才產生。舊版執行的查詢、下載及驗證不會補登。若這些步驟失敗，可能沒有這次升級的紀錄。
+
 ### Beta 3 的更新
+
+[Vmrun338-beta.3.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.3)
 
 - **一鍵更新**　只安裝對話框顯示的版本。將滑鼠移到版本提示上可查看 SHA-256。背景檢查即使找到其他版本，也不會改變這次選擇。
 - **失敗回復**　新版在就緒前退出，或啟動超過 30 秒仍未就緒時，更新器會嘗試關閉這次啟動的管理工具，核對舊檔 SHA-256 後回復。若檔案被鎖定或驗證失敗，請依提示比對 EXE 和 `.previous`，只使用與舊版雜湊相符的檔案。無需關閉虛擬機。
@@ -170,8 +185,8 @@
 ```powershell
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
-.\Build.ps1 -BetaNumber 3
-.\Vmrun338-beta.3.exe
+.\Build.ps1 -BetaNumber 4
+.\Vmrun338-beta.4.exe
 ```
 
 建置預設使用隔離的測試資料，包含磁碟安全檢查。若要用 VMware 磁碟工具和 7-Zip 測試暫存磁碟，請先在同一個 PowerShell 視窗設定 `$env:VMRUN_DISK_TESTS='1'` 再建置。這些測試無法確認實際虛擬機、網路或防火牆的行為。

@@ -75,154 +75,243 @@ sealed class ReleaseInfo {
   return new ReleaseInfo(v,n,a.digest.Substring(7),
    "https://github.com/"+Repo+"/releases/download/"+r.tag_name+"/"+name+"?asset="+a.id,a.size);
  }
- static byte[] Get(string url,int limit){
-  ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
-  for(int hop=0;hop<5;hop++){
-   var u=new Uri(url);
-   Require(u.Scheme=="https"&&u.IsDefaultPort&&(u.Host=="api.github.com"||u.Host=="github.com"||u.Host=="release-assets.githubusercontent.com"||u.Host=="objects.githubusercontent.com"));
-   var req=(HttpWebRequest)WebRequest.Create(u);
-   req.UserAgent="vmrun-manager/"+Current.ToString(3);req.Timeout=15000;req.ReadWriteTimeout=15000;req.AllowAutoRedirect=false;
-   req.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
-   using(var response=(HttpWebResponse)req.GetResponse()){
-    if((int)response.StatusCode/100==3){url=response.Headers["Location"];continue;}
-    Require(response.StatusCode==HttpStatusCode.OK&&response.ContentLength<=limit);
-    using(var input=response.GetResponseStream())using(var buf=new MemoryStream()){
-     byte[] block=new byte[32768];int n;
-     while((n=input.Read(block,0,block.Length))>0){Require(buf.Length+n<=limit);buf.Write(block,0,n);}
-     return buf.ToArray();
-    }
-   }
-  }
-  throw new IOException("GitHub redirect limit");
+ static byte[] Get(string url,int limit,UpdateTrace trace,bool manual){
+  return UpdateNetwork.Fetch(url,limit,trace,manual);
  }
- public static ReleaseInfo Latest(bool includeBeta=false){
+ public static ReleaseInfo Latest(bool includeBeta,UpdateTrace trace,bool manual){
   string endpoint="https://api.github.com/repos/"+Repo+"/releases";
-  if(!includeBeta)return Parse(Encoding.UTF8.GetString(Get(endpoint+"/latest",1024*1024)),Current,CurrentBeta>0);
-  return Choose(Encoding.UTF8.GetString(Get(endpoint+"?per_page=100",4*1024*1024)),Current,CurrentBeta,true);
+  endpoint+=includeBeta?"?per_page=100"+(manual?"&page=1":""):"/latest";
+  string json=Encoding.UTF8.GetString(Get(endpoint,(includeBeta?4:1)*1024*1024,trace,manual));
+  trace.Log("metadata-parse");
+  return includeBeta?Choose(json,Current,CurrentBeta,true):Parse(json,Current,CurrentBeta>0);
  }
  public static string Sha(string file){
   using(var h=SHA256.Create())using(var f=File.OpenRead(file))return BitConverter.ToString(h.ComputeHash(f)).Replace("-","").ToLowerInvariant();
  }
  static void Identity(AssemblyName a){Require(a.Name=="Vmrun"+a.Version.ToString(3).Replace(".",""));}
- public static void Verify(string path,Version expected,string hash,int expectedBeta=0){
+ public static void Verify(string path,Version expected,string hash,int expectedBeta=0,UpdateTrace trace=null){
+  if(trace!=null)trace.Log("verify-hash");
   Require(Sha(path)==hash);
-  var a=AssemblyName.GetAssemblyName(path);Identity(a);Require(a.Version==expected&&InstalledBeta(a,path)==expectedBeta);
+  if(trace!=null)trace.Log("verify-identity","sha256=matched");
+  var a=AssemblyName.GetAssemblyName(path);Identity(a);
+  if(trace!=null)trace.Log("verify-version","expected="+expected+" beta="+expectedBeta+" actual="+a.Version);
+  Require(a.Version==expected&&InstalledBeta(a,path)==expectedBeta);
  }
  sealed class StartupPending:IOException {}
- // The only process we can stop is the unready manager just launched by this helper.
- internal static bool AwaitStartup(Process child,EventWaitHandle ready,int timeout){
+ // Only called for direct children launched for this attempt. Never terminate a VM or process tree.
+ static void StopUnready(Process child){
+  try{if(!child.HasExited)child.Kill();}
+  catch(InvalidOperationException){if(!child.HasExited)throw;}
+  if(!child.WaitForExit(5000))throw new StartupPending();
+ }
+ static bool Signaled(Process child,EventWaitHandle signal,int timeout){
+  var watch=Stopwatch.StartNew();
+  while(!child.HasExited){
+   int left=timeout-(int)watch.ElapsedMilliseconds;
+   if(signal.WaitOne(Math.Max(0,Math.Min(100,left))))return !child.HasExited;
+   if(left<=0)break;
+  }
+  return false;
+ }
+ internal static void AwaitSelfTest(Process child,int timeout,UpdateTrace trace){
+  trace.Log("self-test","timeoutMs="+timeout);
+  if(!child.WaitForExit(timeout)){
+   trace.Log("self-test-timeout");StopUnready(child);
+   throw new TimeoutException("Update self-test timed out.");
+  }
+  if(child.ExitCode!=0){
+   trace.Log("self-test-exit","exit="+child.ExitCode);
+   throw new IOException("Update self-test failed.");
+  }
+  trace.Log("self-test-passed");
+ }
+ internal static void AwaitPreparation(Process child,EventWaitHandle signal,int timeout,UpdateTrace trace){
+  trace.Log("helper-wait","timeoutMs="+timeout);
+  if(Signaled(child,signal,timeout)){trace.Log("helper-ready");return;}
+  if(child.HasExited){
+   trace.Log("helper-exit","exit="+child.ExitCode);
+   throw new IOException("Update helper exited before preparing the replacement.");
+  }
+  // The parent stays open, so the helper cannot have replaced it yet.
+  trace.Log("helper-timeout");StopUnready(child);
+  throw new TimeoutException("Update helper did not respond.");
+ }
+ internal static bool AwaitStartup(Process child,EventWaitHandle ready,int timeout,UpdateTrace trace){
   try{
-   var timer=Stopwatch.StartNew();
-   while(timer.ElapsedMilliseconds<timeout){
-    if(ready.WaitOne(100))return true;
-    if(child.HasExited)return false;
-   }
-   if(ready.WaitOne(0))return true;
-   if(!child.HasExited&&child.CloseMainWindow()&&child.WaitForExit(2000))return false;
-   if(ready.WaitOne(0))return true;
-   if(!child.HasExited)child.Kill();
-   if(child.WaitForExit(5000))return false;
-  }catch(Exception){
+   trace.Log("startup-wait","timeoutMs="+timeout);
+   if(Signaled(child,ready,timeout)){trace.Log("startup-ready");return true;}
+   if(child.HasExited){trace.Log("startup-exit","exit="+child.ExitCode);return false;}
+   trace.Log("startup-timeout");
+   if(child.CloseMainWindow()&&child.WaitForExit(2000)){trace.Log("startup-closed");return false;}
+   if(!child.HasExited&&ready.WaitOne(0)&&!child.HasExited){trace.Log("startup-ready");return true;}
+   StopUnready(child);trace.Log("startup-stopped");return false;
+  }catch(Exception ex){
+   trace.Error(ex);
    if(child.HasExited)return false;
+   throw new StartupPending();
   }
-  throw new StartupPending();
  }
- static void Restore(string target,string backup,string oldHash){
-  for(int attempt=0;;attempt++){
-   try{
-    Require(Sha(backup)==oldHash);
-    File.Replace(backup,target,null);
-    break;
-   }catch(IOException){if(attempt>=10)throw;}
-   catch(UnauthorizedAccessException){if(attempt>=10)throw;}
-   Thread.Sleep(100);
-  }
-  Require(Sha(target)==oldHash);
+ // Check transient locks before replacing. Never retry File.Replace itself.
+ static void CheckTarget(string target,string hash,UpdateTrace trace){
+  trace.RetrySharing(()=>{
+   using(var file=new FileStream(target,FileMode.Open,FileAccess.Read,FileShare.None)){}
+   if(hash!=null)Require(Sha(target)==hash);
+  });
  }
- public static bool Swap(string target,string staged,Func<bool> start,string oldHash=null){
+ static void Restore(string target,string backup,string oldHash,UpdateTrace trace){
+  trace.Log("rollback-check");
+  trace.RetrySharing(()=>Require(Sha(backup)==oldHash));
+  CheckTarget(target,null,trace);
+  trace.Log("rollback-replace");
+  File.Replace(backup,target,null);
+  trace.Log("rollback-verify");
+  trace.RetrySharing(()=>Require(Sha(target)==oldHash));
+  trace.Log("rollback-verified");
+ }
+ public static bool Swap(string target,string staged,Func<bool> start,UpdateTrace trace,string oldHash=null){
   string backup=target+".previous";
-  if(oldHash==null)oldHash=Sha(target);
-  else Require(Sha(target)==oldHash);
+  trace.Log("target-check");
+  if(oldHash==null)trace.RetrySharing(()=>oldHash=Sha(target));
+  CheckTarget(target,oldHash,trace);
+  trace.Log("replace");
   File.Replace(staged,target,backup);
   try{
-   Require(Sha(backup)==oldHash);
-   if(start())return true;
+   trace.Log("backup-verify");
+   trace.RetrySharing(()=>Require(Sha(backup)==oldHash));
+   trace.Log("startup-launch");
+   if(start()){trace.Log("install-complete");return true;}
   }
   catch(StartupPending){throw;}
-  catch(Exception){/* Launch failed before the manager could signal readiness. */}
-  Restore(target,backup,oldHash);
+  catch(Exception ex){trace.Error(ex);}
+  Restore(target,backup,oldHash,trace);
   return false;
  }
  static string Self{get{return Assembly.GetExecutingAssembly().Location;}}
  static Process Launch(string file,string args){
   return Process.Start(new ProcessStartInfo(file,args){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(file)});
  }
- public void Prepare(){
+ static void Cleanup(string file,UpdateTrace trace,string expectedHash=null){
+  string stage=trace.Stage;
+  try{
+   trace.Log("cleanup");
+   if(expectedHash!=null)trace.RetrySharing(()=>Require(Sha(file)==expectedHash));
+   trace.RetrySharing(()=>File.Delete(file));
+   trace.Log("cleanup-complete");
+  }catch(Exception ex){trace.Error(ex);}
+  finally{trace.Log(stage,"cleanup=finished");}
+ }
+ public void Prepare(UpdateTrace trace){
+  trace.Log("preflight");
   Require(Newer(Version,BetaNumber,Current,CurrentBeta));
+  trace.Log("other-windows");
   using(var me=Process.GetCurrentProcess()){
    foreach(var p in Process.GetProcessesByName(me.ProcessName))using(p){
-    if(p.Id!=me.Id&&String.Equals(p.MainModule.FileName,Self,StringComparison.OrdinalIgnoreCase))
-     throw new IOException("Close other manager windows.");
+    if(p.Id==me.Id)continue;
+    try{
+     if(String.Equals(p.MainModule.FileName,Self,StringComparison.OrdinalIgnoreCase))
+      throw new IOException("Close other manager windows.");
+    }catch(InvalidOperationException){if(!p.HasExited)throw;}
+     catch(System.ComponentModel.Win32Exception){if(!p.HasExited)throw;}
    }
   }
-  var data=Get(Url,Size);Require(data.Length==Size);
-  var token=Guid.NewGuid().ToString("N");
+  trace.Log("download");
+  var data=Get(Url,Size,trace,false);Require(data.Length==Size);
+  var token=trace.Token;
   string helper=Self+"."+token+".update.exe";
-  using(var f=new FileStream(helper,FileMode.CreateNew,FileAccess.Write,FileShare.None))f.Write(data,0,data.Length);
+  FileStream created=null;
   try{
-   Verify(helper,Version,Hash,BetaNumber);
-   using(var check=Launch(helper,"--check")){
-    if(!check.WaitForExit(30000)||check.ExitCode!=0)throw new IOException("Update self-test failed");
-   }
+   trace.Log("write-helper","bytes="+data.Length);
+   trace.RetrySharing(()=>created=new FileStream(helper,FileMode.CreateNew,FileAccess.Write,FileShare.None));
+   using(created)created.Write(data,0,data.Length);
+   trace.Log("verify-helper");
+   trace.RetrySharing(()=>Verify(helper,Version,Hash,BetaNumber,trace));
+   trace.Log("self-test");
+   using(var check=LaunchVerified(helper,"--check",Hash,trace))AwaitSelfTest(check,60000,trace);
+   trace.Log("helper-launch");
    using(var signal=new EventWaitHandle(false,EventResetMode.ManualReset,"Local\\VmrunPrepare"+token)){
-    using(var p=Launch(helper,"--replace "+Process.GetCurrentProcess().Id+" "+token+" "+Hash)){
-     if(!signal.WaitOne(12000))throw new IOException("Close other manager windows and retry.");
+    using(var me=Process.GetCurrentProcess()){
+     string arguments="--replace "+me.Id+" "+token+" "+Hash;
+     using(var p=LaunchVerified(helper,arguments,Hash,trace))AwaitPreparation(p,signal,30000,trace);
     }
    }
-  }catch{try{File.Delete(helper);}catch{}throw;}
+  }catch{
+   // A helper stopped before handoff may not have reached its own finally block.
+   if(created!=null&&trace.Stage=="helper-timeout"&&File.Exists(helper+".new"))
+    Cleanup(helper+".new",trace,Hash);
+   if(created!=null)Cleanup(helper,trace);
+   throw;
+  }
  }
  public static bool Token(string s){return Regex.IsMatch(s??"",@"\A[0-9a-f]{32}\z");}
  public static int Replace(string[] args,Action<string> warn,int language){
   string token=args[2],suffix="."+token+".update.exe";
   Require(Token(token)&&Self.EndsWith(suffix,StringComparison.OrdinalIgnoreCase));
+  var trace=UpdateTrace.ForToken(token);
   string target=Self.Substring(0,Self.Length-suffix.Length),staged=Self+".new";
-  Verify(Self,Current,args[3],CurrentBeta);
-  var old=AssemblyName.GetAssemblyName(target);Identity(old);Require(Newer(Current,CurrentBeta,old.Version,InstalledBeta(old,target)));
-  string oldHash=Sha(target);
+  trace.Log("helper-verify");
+  trace.RetrySharing(()=>Verify(Self,Current,args[3],CurrentBeta,trace));
+  trace.Log("original-verify");
+  string oldHash=null;
+  trace.RetrySharing(()=>{
+   using(new FileStream(target,FileMode.Open,FileAccess.Read,FileShare.Read)){
+    var old=AssemblyName.GetAssemblyName(target);Identity(old);
+    Require(Newer(Current,CurrentBeta,old.Version,InstalledBeta(old,target)));
+    oldHash=Sha(target);
+   }
+  });
+  trace.Log("parent-verify");
   using(var parent=Process.GetProcessById(int.Parse(args[1]))){
    Require(String.Equals(parent.MainModule.FileName,target,StringComparison.OrdinalIgnoreCase));
-   File.Copy(Self,staged,false);
+   FileStream created=null;
    try{
-    Verify(staged,Current,args[3],CurrentBeta);
-    using(var e=EventWaitHandle.OpenExisting("Local\\VmrunPrepare"+token))e.Set();
+    trace.Log("stage-copy");
+    trace.RetrySharing(()=>created=new FileStream(staged,FileMode.CreateNew,FileAccess.Write,FileShare.None));
+    using(created){
+     FileStream source=null;
+     trace.RetrySharing(()=>source=File.OpenRead(Self));
+     using(source)source.CopyTo(created);
+    }
+    trace.Log("stage-verify");
+    trace.RetrySharing(()=>Verify(staged,Current,args[3],CurrentBeta,trace));
+    trace.Log("helper-signal");
+    using(var e=EventWaitHandle.OpenExisting("Local\\VmrunPrepare"+token))Require(e.Set());
+    trace.Log("parent-wait","timeoutMs=30000");
     if(!parent.WaitForExit(30000)){
-     warn(language==1?"The previous manager did not close. Close its windows and retry the update.":
-      language==2?"旧版管理工具尚未关闭，请关闭它的窗口后重试更新。":"舊版管理工具尚未關閉，請關閉它的視窗後重試更新。");
+     trace.Log("parent-timeout");
+     warn((language==1?"The previous manager did not close. Close its windows and retry the update.":
+      language==2?"旧版管理工具尚未关闭，请关闭它的窗口后重试更新。":"舊版管理工具尚未關閉，請關閉它的視窗後重試更新。")+"\n#"+trace.Id);
      return 2;
     }
+    trace.Log("parent-exit");
     try{
      using(var ready=new EventWaitHandle(false,EventResetMode.ManualReset,"Local\\VmrunReady"+token)){
       if(Swap(target,staged,()=>{
-       using(var p=LaunchVerified(target,"--updated "+token,args[3]))return AwaitStartup(p,ready,30000);
-      },oldHash))return 0;
+       using(var p=LaunchVerified(target,"--updated "+token,args[3],trace))return AwaitStartup(p,ready,30000,trace);
+      },trace,oldHash))return 0;
      }
-     using(LaunchVerified(target,"--rollback",oldHash)){}
+     trace.Log("rollback-launch");
+     using(LaunchVerified(target,"--rollback",oldHash,trace)){}
+     trace.Log("rollback-launched");
      return 3;
-    }catch(Exception){
+    }catch(Exception ex){
+     trace.Error(ex);
      string backup=target+".previous";
      string message=language==1?"Update failed. Close all manager windows to release file locks. If the EXE does not match the old SHA-256, restore it from .previous only if that backup matches. Leave your VMs running.":
       language==2?"更新失败。请关闭所有管理工具窗口，解除文件锁定。若 EXE 与旧版 SHA-256 不符，仅在 .previous 备份符合时才用它还原。无需关闭虚拟机。":
       "更新失敗。請關閉所有管理工具視窗，解除檔案鎖定。若 EXE 與舊版 SHA-256 不符，僅在 .previous 備份相符時才用它回復。無需關閉虛擬機。";
-     warn(message+"\n\n"+target+"\n"+backup+"\nSHA-256  "+oldHash);
+     warn(message+"\n\n"+target+"\n"+backup+"\nSHA-256  "+oldHash+"\n"+trace.Failed);
      return 4;
     }
-   }finally{if(File.Exists(staged))File.Delete(staged);}
+   }catch(Exception ex){trace.Error(ex);throw;}
+   finally{if(created!=null&&File.Exists(staged))Cleanup(staged,trace);}
   }
  }
- internal static Process LaunchVerified(string target,string arguments,string expectedHash){
+ internal static Process LaunchVerified(string target,string arguments,string expectedHash,UpdateTrace trace){
   // Pin the verified file until Process.Start has opened it. All Betas share AssemblyVersion.
-  using(new FileStream(target,FileMode.Open,FileAccess.Read,FileShare.Read)){
-   Require(Sha(target)==expectedHash);
+  FileStream pinned=null;
+  trace.RetrySharing(()=>pinned=new FileStream(target,FileMode.Open,FileAccess.Read,FileShare.Read));
+  using(pinned){
+   trace.RetrySharing(()=>Require(Sha(target)==expectedHash));
    return Launch(target,arguments);
   }
  }

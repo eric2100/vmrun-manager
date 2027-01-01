@@ -7,6 +7,8 @@ class UpdateTests{
  static void Reject(Action f){try{f();}catch(InvalidDataException){return;}throw new Exception("accepted unsafe update");}
  static void Main(string[] args){
   if(args.Length==1&&args[0]=="--test-stall"){Thread.Sleep(10000);return;}
+  if(args.Length==1&&args[0]=="--test-exit"){Environment.ExitCode=17;return;}
+  if(args.Length==1&&args[0]=="--test-ok")return;
   try{TestUpdates();}catch(Exception ex){Console.Error.WriteLine(ex);Environment.ExitCode=1;}
  }
  static void TestUpdates(){
@@ -38,23 +40,56 @@ class UpdateTests{
   Reject(()=>ReleaseInfo.Parse(json.Replace("12345","999999999"),here));
   var dir=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"))).FullName;
   try{
+  var trace=new UpdateTrace(dir);
   Check(!ReleaseInfo.AcceptsBeta(dir));
   ReleaseInfo.SetBeta(dir,true);Check(ReleaseInfo.AcceptsBeta(dir));
   ReleaseInfo.SetBeta(dir,false);Check(!ReleaseInfo.AcceptsBeta(dir));
   string target=Path.Combine(dir,"Manager test.exe"),candidate=target+".new",data=Path.Combine(dir,"machines.txt");
   File.WriteAllText(data,"unchanged");File.WriteAllText(target,"old");File.WriteAllText(candidate,"bad");
-  Reject(()=>ReleaseInfo.Verify(candidate,next.Version,digest));
+  Reject(()=>ReleaseInfo.Verify(candidate,next.Version,digest,0,trace));
   string self=Assembly.GetExecutingAssembly().Location;
-  Reject(()=>ReleaseInfo.Verify(self,here,ReleaseInfo.Sha(self)));
-  Check(!ReleaseInfo.Swap(target,candidate,()=>false)&&File.ReadAllText(target)=="old");
+  // A stale readiness signal must never approve a child known to have failed.
+  using(var stale=new EventWaitHandle(true,EventResetMode.ManualReset))
+  using(var failedChild=ReleaseInfo.LaunchVerified(self,"--test-exit",ReleaseInfo.Sha(self),trace)){
+   Check(failedChild.WaitForExit(5000)&&failedChild.ExitCode==17);
+   if(ReleaseInfo.AwaitStartup(failedChild,stale,250,trace))throw new Exception("Failed manager accepted as ready");
+   try{ReleaseInfo.AwaitPreparation(failedChild,stale,5000,trace);throw new Exception("Unexpected handshake");}
+   catch(IOException){Check(trace.Stage=="helper-exit");}
+   try{ReleaseInfo.AwaitSelfTest(failedChild,5000,trace);throw new Exception("Failed self-test accepted");}
+   catch(IOException){Check(trace.Stage=="self-test-exit");}
+  }
+  using(var healthy=ReleaseInfo.LaunchVerified(self,"--test-ok",ReleaseInfo.Sha(self),trace))
+   ReleaseInfo.AwaitSelfTest(healthy,5000,trace);
+  using(var pending=new EventWaitHandle(false,EventResetMode.ManualReset))
+  using(var helper=ReleaseInfo.LaunchVerified(self,"--test-stall",ReleaseInfo.Sha(self),trace)){
+   pending.Set();
+   ReleaseInfo.AwaitPreparation(helper,pending,200,trace);
+   Check(trace.Stage=="helper-ready"&&!helper.HasExited);
+   pending.Reset();
+   try{ReleaseInfo.AwaitPreparation(helper,pending,200,trace);throw new Exception("Unexpected handshake");}
+   catch(TimeoutException){Check(trace.Stage=="helper-timeout"&&helper.HasExited);}
+  }
+  using(var check=ReleaseInfo.LaunchVerified(self,"--test-stall",ReleaseInfo.Sha(self),trace)){
+   try{ReleaseInfo.AwaitSelfTest(check,200,trace);throw new Exception("Self-test should time out");}
+   catch(TimeoutException){Check(trace.Stage=="self-test-timeout"&&check.HasExited);}
+  }
+  Reject(()=>ReleaseInfo.Verify(self,here,ReleaseInfo.Sha(self),0,trace));
+  Check(!ReleaseInfo.Swap(target,candidate,()=>false,trace)&&File.ReadAllText(target)=="old");
   File.WriteAllText(candidate,"new");
-  Check(ReleaseInfo.Swap(target,candidate,()=>true)&&File.ReadAllText(target)=="new"&&File.ReadAllText(target+".previous")=="old");
+  int launched=0;
+  using(var reader=File.OpenRead(target)){
+   var release=new Thread(()=>{Thread.Sleep(100);reader.Dispose();});
+   release.Start();
+   try{Check(ReleaseInfo.Swap(target,candidate,()=>{launched++;return true;},trace));}
+   finally{release.Join();}
+  }
+  Check(launched==1&&File.ReadAllText(target)=="new"&&File.ReadAllText(target+".previous")=="old");
   Check(File.ReadAllText(data)=="unchanged");
   // The backup must match the original bytes, even when both binaries share AssemblyVersion.
   File.WriteAllText(candidate,"beta3");
   bool rejected=false;
   try{
-   ReleaseInfo.Swap(target,candidate,()=>{File.WriteAllText(target+".previous","other beta");return false;});
+   ReleaseInfo.Swap(target,candidate,()=>{File.WriteAllText(target+".previous","other beta");return false;},trace);
   }catch(InvalidDataException){rejected=true;}
   if(!rejected||File.ReadAllText(target)!="beta3"||File.ReadAllText(target+".previous")!="other beta")
    throw new Exception("Unverified backup accepted for rollback");
@@ -70,16 +105,16 @@ class UpdateTests{
   using(var signal=new EventWaitHandle(false,EventResetMode.ManualReset)){
    bool timedOut=false;
    Check(!ReleaseInfo.Swap(target,candidate,()=>{
-    using(var child=ReleaseInfo.LaunchVerified(target,"--test-stall",ReleaseInfo.Sha(self))){
-     bool ready=ReleaseInfo.AwaitStartup(child,signal,250);
+    using(var child=ReleaseInfo.LaunchVerified(target,"--test-stall",ReleaseInfo.Sha(self),trace)){
+     bool ready=ReleaseInfo.AwaitStartup(child,signal,250,trace);
      timedOut=child.HasExited&&!ready;
      return ready;
     }
-   },original));
+   },trace,original));
    Check(timedOut&&ReleaseInfo.Sha(target)==original);
   }
   File.Copy(self,candidate);
-  Check(!ReleaseInfo.Swap(target,candidate,()=>{throw new IOException("Failed to launch");},original));
+  Check(!ReleaseInfo.Swap(target,candidate,()=>{throw new IOException("Failed to launch "+target);},trace,original));
   Check(ReleaseInfo.Sha(target)==original);
   File.Copy(self,candidate);
   FileStream locked=null;
@@ -88,14 +123,20 @@ class UpdateTests{
    ReleaseInfo.Swap(target,candidate,()=>{
     locked=new FileStream(target,FileMode.Open,FileAccess.Read,FileShare.Read);
     return false;
-   },original);
+   },trace,original);
   }catch(IOException){failed=true;}catch(UnauthorizedAccessException){failed=true;}
   finally{if(locked!=null)locked.Dispose();}
   Check(failed&&ReleaseInfo.Sha(target)!=original&&ReleaseInfo.Sha(target+".previous")==original);
-  Reject(()=>ReleaseInfo.LaunchVerified(target,"--test-stall",original));
+  Reject(()=>ReleaseInfo.LaunchVerified(target,"--test-stall",original,trace));
   File.Copy(self,candidate);
-  Reject(()=>ReleaseInfo.Swap(target,candidate,()=>true,original));
+  Reject(()=>ReleaseInfo.Swap(target,candidate,()=>true,trace,original));
   Check(File.ReadAllText(data)=="unchanged");
+  var logs=Directory.GetFiles(dir,"update-*.log");
+  Check(logs.Length==1);
+  string log=File.ReadAllText(logs[0]);
+  foreach(string key in new[]{"helper-ready","helper-exit","helper-timeout","self-test-exit","self-test-timeout","startup-timeout","rollback-verified"})
+   if(!log.Contains(key))throw new Exception("Missing trace: "+key);
+  Check(!log.Contains(trace.Token)&&!log.Contains(dir)&&!log.Contains("Manager test.exe"));
   }finally{
    foreach(string file in Directory.GetFiles(dir))File.Delete(file);
    Directory.Delete(dir);

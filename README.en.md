@@ -19,9 +19,9 @@
 
 Install VMware Workstation first, then run the downloaded EXE directly. No setup or extraction required.
 
-## 3.3.8 Beta 3 · Pre-release
+## 3.3.8 Beta 4 · Pre-release
 
-[Vmrun338-beta.3.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.3)
+[Vmrun338-beta.4.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.4)
 
 3.3.7 checks for stable releases only. For your first Beta, download it manually, verify the SHA-256 digest and run it under the same Windows account. Both executables are unsigned.
 
@@ -29,7 +29,22 @@ Install VMware Workstation first, then run the downloaded EXE directly. No setup
 
 A stable release takes priority over a Beta with the same version number. Opting out does not downgrade or uninstall the current build.
 
+### Changes in Beta 4
+
+- **Update checks** share an in-progress background request when you open the dialog on the same update channel. Select **Check for updates** in the dialog to request a fresh check. A check or download can retry once after a temporary network error.
+- **Before installation**, the updater waits up to 20 seconds for an active preview, status check or VM discovery to finish. The new version has up to 60 seconds to complete its self-test. If an update fails, note the stage, error code and log ID shown in the dialog.
+
+#### View update logs
+
+Select **Check for updates** → **Update log** at the bottom right to see the eight most recent logs. When an update is available, the button at the bottom right shows **Update now** and the version number.
+
+The manager keeps the 32 most recent logs in `%LOCALAPPDATA%\VmrunManager\UpdateLogs`, each limited to 64 KiB. Logs include timestamps, versions, update stages, elapsed time, retries and error codes. The manager never uploads logs automatically. It excludes passwords, private file paths and full download URLs. Review the relevant lines before sharing them in a report.
+
+**When updating from an older version to Beta 4**, logging starts when Beta 4 begins its self-test. The older version's checks, download and verification leave no entries. If one of those steps fails, there may be no log for that update.
+
 ### Changes in Beta 3
+
+[Vmrun338-beta.3.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.3)
 
 - **Update now** installs the version shown in the dialog. Hover over the version message to see its SHA-256 digest. A background check cannot change your selection.
 - **Recovery** starts if the new manager exits before it is ready or takes more than 30 seconds to start. The updater tries to close the manager it launched and verifies the original SHA-256 before restoring it. If a file is locked or verification fails, compare the EXE and `.previous` with the digest in the warning. Only use a matching file. Leave your VMs running.
@@ -170,8 +185,8 @@ Use 64-bit Windows, Windows PowerShell 5.1 and .NET Framework 4.x with WPF and t
 ```powershell
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
-.\Build.ps1 -BetaNumber 3
-.\Vmrun338-beta.3.exe
+.\Build.ps1 -BetaNumber 4
+.\Vmrun338-beta.4.exe
 ```
 
 The default build uses isolated test data and runs disk safety checks. To exercise VMware disk tools and 7-Zip on temporary disks, set `$env:VMRUN_DISK_TESTS='1'` in the same PowerShell window before building. These tests cannot verify the behavior of your VMs, network or firewall.
