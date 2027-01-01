@@ -14,6 +14,8 @@
 
 **[下载免安装 EXE · Windows x64 · Vmrun3310-beta.2.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.10-beta.2/Vmrun3310-beta.2.exe)** · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.10-beta.2/Vmrun3310-beta.2.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.10-beta.2)
 
+**SHA-256** `4a389315eb7d923bd3f5c1ec04195a33ab9453567570ad4743a7b040899ebd5c`
+
 关闭管理窗口后，仍可追踪哪个程序启动了 `vmware.exe`。只需下载一个 EXE，无需另装 Python 或搭建通知服务。
 
 1. 打开窗口下方的 **后台监听**。如果只需要本地记录，两栏留空，点击 **一键启用监听**。
