@@ -4,46 +4,42 @@
 
 **Windows 桌面工具，整合 VMware Workstation 的虛擬機操作、網路診斷與連接埠轉送。**
 
-**正式版 · [直接下載 3.3.8 免安裝版 · Windows x64 · Vmrun338.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8/Vmrun338.exe)**
+**正式版 · [直接下載 3.3.9 免安裝版 · Windows x64 · Vmrun339.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9/Vmrun339.exe)**
 
-[Vmrun338.exe.sha256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8/Vmrun338.exe.sha256) · [GitHub Releases · v3.3.8](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8)
+[Vmrun339.exe.sha256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9/Vmrun339.exe.sha256) · [GitHub Releases · v3.3.9](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.9)
 
-## 3.3.9 Beta 1 · 測試版
-
-[下載免安裝 EXE · Windows x64](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9-beta.1/Vmrun339-beta.1.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9-beta.1/Vmrun339-beta.1.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.9-beta.1)
-
-**SHA-256** `2952cd9c4853c0cf732514328e6fdde8ba552c7992c978d23d82a7ddf3c6552a`
+## 3.3.9 · 正式版更新重點
 
 - **背景啟動**　若 Windows 缺少 `SetDialogDpiChangeBehavior`，管理工具只提供背景啟動（`nogui`）。從桌面捷徑或直接開啟 VMX 仍可能叫起原廠介面。
 - **自動預覽**　截圖逾時會清理該次擷取程序，並顯示逾時、未儲存密碼等原因。啟用自動更新後，會依原設定間隔重試。
 - **追查啟動來源**　管理工具執行期間可記錄 `vmware.exe` 的啟動時間、父程序名稱和 PID，不記錄命令列或密碼。父程序已結束時，來源可能顯示為 `unknown`。
 
-測試版未經數位簽章。若要透過程式更新，請在「檢查更新」勾選「接收 Beta 版更新」。
-
 `%LOCALAPPDATA%\VmrunManager\gui-source.log`
 
 ```powershell
-Get-FileHash .\Vmrun339-beta.1.exe -Algorithm SHA256
+Get-FileHash .\Vmrun339.exe -Algorithm SHA256
 ```
 
-## 3.3.8 · 正式版下載驗證
+## 3.3.9 · 正式版下載驗證
 
 > [!WARNING]
-> **Windows SmartScreen 可能顯示警告。** `Vmrun338.exe` 未經數位簽章，Windows 可能會將它列為無法辨識的應用程式。
+> **Windows SmartScreen 可能顯示警告。** `Vmrun339.exe` 未經數位簽章，Windows 可能會將它列為無法辨識的應用程式。
 >
-> 手動下載後，請在下載資料夾開啟 PowerShell，執行 `Get-FileHash .\Vmrun338.exe -Algorithm SHA256`，並與上方 `Vmrun338.exe.sha256` 的第一欄比對。若不一致，請勿執行。
+> 手動下載後，請在下載資料夾開啟 PowerShell，執行 `Get-FileHash .\Vmrun339.exe -Algorithm SHA256`，並與上方 `Vmrun339.exe.sha256` 的第一欄比對。若不一致，請勿執行。
 
 請先安裝 VMware Workstation。下載後直接執行 EXE，免解壓縮、免安裝管理工具。
 
-## 升級至 3.3.8 正式版
+## 升級至 3.3.9 正式版
 
-**從 3.3.7 或 3.3.8 Beta 5 升級**　儲存編輯中的內容，關閉其他管理視窗。按右下角「檢查更新」，確認顯示 **3.3.8** 且沒有 Beta 字樣，再按「一鍵更新」。同一版號優先採用正式版，無需勾選 Beta 更新。
+**從 3.3.8 或 3.3.9 Beta 1 升級**　儲存編輯中的內容，關閉其他管理視窗。按右下角「檢查更新」，確認顯示 **3.3.9** 且沒有 Beta 字樣，再按「一鍵更新」。同一版號優先採用正式版，無需勾選 Beta 更新。
 
-程式會下載並驗證新版，執行自測後只重啟管理工具，虛擬機繼續執行。一鍵更新沿用原檔名，請從視窗標題確認版本。若使用 3.3.6 或更舊版本，請手動下載頁首的 `Vmrun338.exe`。
+程式會下載並驗證新版，執行自測後只重啟管理工具，虛擬機繼續執行。一鍵更新沿用原檔名，請從視窗標題確認版本。若使用 3.3.6 或更舊版本，請手動下載頁首的 `Vmrun339.exe`。
 
 請沿用同一個 Windows 帳號和 VMX 路徑，並將 EXE 放在可寫入的資料夾。升級會保留虛擬機清單、DPAPI 加密密碼、預覽間隔、VNC、外觀與更新偏好。一鍵更新會將原執行檔備份為 `.previous`。
 
 預設在啟動時及每隔 24 小時檢查正式版。若曾勾選「接收 Beta 版更新」，升級後仍會收到後續 Beta 通知。只想接收正式版時，可在「檢查更新」取消勾選，已安裝的版本不會降級。
+
+[3.3.8](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8) · [3.3.9 Beta 1](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.9-beta.1)
 
 ## 3.3.8 更新重點
 
@@ -217,7 +213,7 @@ SHA-256 · `Vmrun337.exe` · `56c11af7ca90453fc056df7e9e30ababc94a225a51bc4f9a9d
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
 .\Build.ps1 -Stable
-.\Vmrun338.exe
+.\Vmrun339.exe
 ```
 
 建置預設使用隔離的測試資料，包含磁碟安全檢查。若要用 VMware 磁碟工具和 7-Zip 測試暫存磁碟，請先在同一個 PowerShell 視窗設定 `$env:VMRUN_DISK_TESTS='1'` 再建置。這些測試無法確認實際虛擬機、網路或防火牆的行為。

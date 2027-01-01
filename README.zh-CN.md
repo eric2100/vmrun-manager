@@ -4,46 +4,42 @@
 
 **Windows 桌面工具，集成 VMware Workstation 的虚拟机操作、网络诊断与端口转发。**
 
-**正式版 · [直接下载 3.3.8 免安装版 · Windows x64 · Vmrun338.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8/Vmrun338.exe)**
+**正式版 · [直接下载 3.3.9 免安装版 · Windows x64 · Vmrun339.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9/Vmrun339.exe)**
 
-[Vmrun338.exe.sha256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8/Vmrun338.exe.sha256) · [GitHub Releases · v3.3.8](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8)
+[Vmrun339.exe.sha256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9/Vmrun339.exe.sha256) · [GitHub Releases · v3.3.9](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.9)
 
-## 3.3.9 Beta 1 · 测试版
-
-[下载免安装 EXE · Windows x64](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9-beta.1/Vmrun339-beta.1.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9-beta.1/Vmrun339-beta.1.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.9-beta.1)
-
-**SHA-256** `2952cd9c4853c0cf732514328e6fdde8ba552c7992c978d23d82a7ddf3c6552a`
+## 3.3.9 · 正式版更新重点
 
 - **后台启动**　如果 Windows 缺少 `SetDialogDpiChangeBehavior`，管理工具只提供后台启动（`nogui`）。通过桌面快捷方式或直接打开 VMX 仍可能启动 VMware 原生界面。
 - **自动预览**　截图超时后会清理本次截图进程，并显示超时、未保存密码等原因。启用自动刷新后，会按原有间隔重试。
 - **追踪启动来源**　管理工具运行期间可记录 `vmware.exe` 的启动时间、父进程名和 PID，不记录命令行或密码。父进程已退出时，来源可能显示为 `unknown`。
 
-测试版未经数字签名。如需通过程序更新，请在“检查更新”中勾选“接收 Beta 版更新”。
-
 `%LOCALAPPDATA%\VmrunManager\gui-source.log`
 
 ```powershell
-Get-FileHash .\Vmrun339-beta.1.exe -Algorithm SHA256
+Get-FileHash .\Vmrun339.exe -Algorithm SHA256
 ```
 
-## 3.3.8 · 正式版下载验证
+## 3.3.9 · 正式版下载验证
 
 > [!WARNING]
-> **Windows SmartScreen 可能会显示警告。** `Vmrun338.exe` 未经数字签名，Windows 可能会将它列为无法识别的应用。
+> **Windows SmartScreen 可能会显示警告。** `Vmrun339.exe` 未经数字签名，Windows 可能会将它列为无法识别的应用。
 >
-> 手动下载后，请在下载目录中打开 PowerShell，执行 `Get-FileHash .\Vmrun338.exe -Algorithm SHA256`，并与上方 `Vmrun338.exe.sha256` 的第一列进行比对。如果不一致，请勿运行。
+> 手动下载后，请在下载目录中打开 PowerShell，执行 `Get-FileHash .\Vmrun339.exe -Algorithm SHA256`，并与上方 `Vmrun339.exe.sha256` 的第一列进行比对。如果不一致，请勿运行。
 
 请先安装 VMware Workstation，下载后直接运行 EXE，无需解压或安装管理工具。
 
-## 升级到 3.3.8 正式版
+## 升级到 3.3.9 正式版
 
-**从 3.3.7 或 3.3.8 Beta 5 升级**　保存编辑中的内容，关闭其他管理窗口。点击右下角的“检查更新”，确认显示 **3.3.8** 且没有 Beta 字样，再点击“一键更新”。相同版本号优先选择正式版，无需勾选 Beta 更新。
+**从 3.3.8 或 3.3.9 Beta 1 升级**　保存编辑中的内容，关闭其他管理窗口。点击右下角的“检查更新”，确认显示 **3.3.9** 且没有 Beta 字样，再点击“一键更新”。相同版本号优先选择正式版，无需勾选 Beta 更新。
 
-程序会下载并验证新版，完成自检后只重启管理工具，虚拟机继续运行。一键更新沿用原文件名，请通过窗口标题确认版本。如果使用 3.3.6 或更早版本，请手动下载页首的 `Vmrun338.exe`。
+程序会下载并验证新版，完成自检后只重启管理工具，虚拟机继续运行。一键更新沿用原文件名，请通过窗口标题确认版本。如果使用 3.3.6 或更早版本，请手动下载页首的 `Vmrun339.exe`。
 
 请使用原 Windows 账户并保持 VMX 路径不变，将 EXE 放在可写入的文件夹中。升级会保留虚拟机列表、DPAPI 加密密码、预览间隔、VNC、外观和更新偏好。一键更新会将原可执行文件备份为 `.previous`。
 
 默认在启动时和每隔 24 小时检查正式版。如果曾勾选“接收 Beta 版更新”，升级后仍会收到后续 Beta 通知。若只想接收正式版，可在“检查更新”中取消勾选，已安装的版本不会降级。
+
+[3.3.8](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8) · [3.3.9 Beta 1](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.9-beta.1)
 
 ## 3.3.8 更新重点
 
@@ -217,7 +213,7 @@ SHA-256 · `Vmrun337.exe` · `56c11af7ca90453fc056df7e9e30ababc94a225a51bc4f9a9d
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
 .\Build.ps1 -Stable
-.\Vmrun338.exe
+.\Vmrun339.exe
 ```
 
 构建默认使用隔离的测试数据，包括磁盘安全检查。如需用 VMware 磁盘工具和 7-Zip 测试临时磁盘，请先在同一 PowerShell 窗口设置 `$env:VMRUN_DISK_TESTS='1'` 再构建。这些测试无法确认实际虚拟机、网络或防火墙的行为。

@@ -4,46 +4,42 @@
 
 **A Windows desktop tool for managing VMware Workstation VMs, diagnosing connectivity and configuring port forwarding.**
 
-**Stable · [Download 3.3.8 portable · Windows x64 · Vmrun338.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8/Vmrun338.exe)**
+**Stable · [Download 3.3.9 portable · Windows x64 · Vmrun339.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9/Vmrun339.exe)**
 
-[Vmrun338.exe.sha256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8/Vmrun338.exe.sha256) · [GitHub Releases · v3.3.8](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8)
+[Vmrun339.exe.sha256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9/Vmrun339.exe.sha256) · [GitHub Releases · v3.3.9](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.9)
 
-## 3.3.9 Beta 1 · Pre-release
-
-[Download portable EXE · Windows x64](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9-beta.1/Vmrun339-beta.1.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9-beta.1/Vmrun339-beta.1.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.9-beta.1)
-
-**SHA-256** `2952cd9c4853c0cf732514328e6fdde8ba552c7992c978d23d82a7ddf3c6552a`
+## 3.3.9 · Stable release highlights
 
 - **Background start** — If Windows lacks `SetDialogDpiChangeBehavior`, the manager only offers background start (`nogui`). Desktop shortcuts and VMX file associations can still launch the VMware GUI.
 - **Automatic previews** — A timeout stops the affected capture helper. The preview shows issues such as timeouts or missing saved passwords. With auto-refresh enabled, it retries at your configured interval.
 - **Launch diagnostics** — While open, the manager can record when `vmware.exe` starts and its parent process name and PID. It omits command lines and passwords. A parent that has already exited may appear as `unknown`.
 
-This beta is unsigned. To install through the updater, enable beta updates in Check for Updates.
-
 `%LOCALAPPDATA%\VmrunManager\gui-source.log`
 
 ```powershell
-Get-FileHash .\Vmrun339-beta.1.exe -Algorithm SHA256
+Get-FileHash .\Vmrun339.exe -Algorithm SHA256
 ```
 
-## 3.3.8 · Verify the stable download
+## 3.3.9 · Verify the stable download
 
 > [!WARNING]
-> **Windows SmartScreen may show a warning.** `Vmrun338.exe` is unsigned, so Windows may flag it as an unrecognized app.
+> **Windows SmartScreen may show a warning.** `Vmrun339.exe` is unsigned, so Windows may flag it as an unrecognized app.
 >
-> For a manual download, open PowerShell in the download folder and run `Get-FileHash .\Vmrun338.exe -Algorithm SHA256`. Compare the result with the first field in `Vmrun338.exe.sha256` above. If the values differ, do not run the file.
+> For a manual download, open PowerShell in the download folder and run `Get-FileHash .\Vmrun339.exe -Algorithm SHA256`. Compare the result with the first field in `Vmrun339.exe.sha256` above. If the values differ, do not run the file.
 
 Install VMware Workstation first, then run the downloaded EXE directly. No setup or extraction required.
 
-## Upgrade to 3.3.8 stable
+## Upgrade to 3.3.9 stable
 
-**From 3.3.7 or 3.3.8 Beta 5**, save your work and close other manager windows. Select **Check for updates** at the bottom right, confirm that the dialog shows **3.3.8** without a Beta label, then select **Update now**. The stable release takes priority over a Beta with the same version number. You can leave Beta updates off.
+**From 3.3.8 or 3.3.9 Beta 1**, save your work and close other manager windows. Select **Check for updates** at the bottom right, confirm that the dialog shows **3.3.9** without a Beta label, then select **Update now**. The stable release takes priority over a Beta with the same version number. You can leave Beta updates off.
 
-The manager downloads and verifies the new version, runs a self-test and restarts only the manager. Your VMs keep running. In-app updates keep the original filename, so check the window title for the installed version. For 3.3.6 or earlier, download `Vmrun338.exe` at the top of this page.
+The manager downloads and verifies the new version, runs a self-test and restarts only the manager. Your VMs keep running. In-app updates keep the original filename, so check the window title for the installed version. For 3.3.6 or earlier, download `Vmrun339.exe` at the top of this page.
 
 Use the same Windows account and VMX paths, and keep the EXE in a writable folder. The upgrade preserves your VM list, DPAPI-protected passwords, preview interval, VNC settings, appearance and update preferences. An in-app update saves the previous executable as `.previous`.
 
 By default, the manager checks for stable releases at startup and every 24 hours. If you previously enabled **Include Beta updates**, you will continue to receive notifications about future Betas. Clear this option under **Check for updates** to receive stable releases only. This will not downgrade the installed version.
+
+[3.3.8](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8) · [3.3.9 Beta 1](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.9-beta.1)
 
 ## What's new in 3.3.8
 
@@ -217,7 +213,7 @@ Use 64-bit Windows, Windows PowerShell 5.1 and .NET Framework 4.x with WPF and t
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
 .\Build.ps1 -Stable
-.\Vmrun338.exe
+.\Vmrun339.exe
 ```
 
 The default build uses isolated test data and runs disk safety checks. To exercise VMware disk tools and 7-Zip on temporary disks, set `$env:VMRUN_DISK_TESTS='1'` in the same PowerShell window before building. These tests cannot verify the behavior of your VMs, network or firewall.
