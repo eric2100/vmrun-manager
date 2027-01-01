@@ -8,6 +8,24 @@
 
 [Vmrun338.exe.sha256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8/Vmrun338.exe.sha256) · [GitHub Releases · v3.3.8](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8)
 
+## 3.3.9 Beta 1 · Pre-release
+
+[Download portable EXE · Windows x64](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9-beta.1/Vmrun339-beta.1.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9-beta.1/Vmrun339-beta.1.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.9-beta.1)
+
+- **Background start** — If Windows lacks `SetDialogDpiChangeBehavior`, the manager only offers background start (`nogui`). Desktop shortcuts and VMX file associations can still launch the VMware GUI.
+- **Automatic previews** — A timeout stops the affected capture helper. The preview shows issues such as timeouts or missing saved passwords. With auto-refresh enabled, it retries at your configured interval.
+- **Launch diagnostics** — While open, the manager can record when `vmware.exe` starts and its parent process name and PID. It omits command lines and passwords. A parent that has already exited may appear as `unknown`.
+
+This beta is unsigned. To install through the updater, enable beta updates in Check for Updates.
+
+`%LOCALAPPDATA%\VmrunManager\gui-source.log`
+
+```powershell
+Get-FileHash .\Vmrun339-beta.1.exe -Algorithm SHA256
+```
+
+## 3.3.8 · Verify the stable download
+
 > [!WARNING]
 > **Windows SmartScreen may show a warning.** `Vmrun338.exe` is unsigned, so Windows may flag it as an unrecognized app.
 >

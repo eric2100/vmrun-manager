@@ -8,6 +8,24 @@
 
 [Vmrun338.exe.sha256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8/Vmrun338.exe.sha256) · [GitHub Releases · v3.3.8](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8)
 
+## 3.3.9 Beta 1 · 測試版
+
+[下載免安裝 EXE · Windows x64](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9-beta.1/Vmrun339-beta.1.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.9-beta.1/Vmrun339-beta.1.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.9-beta.1)
+
+- **背景啟動**　若 Windows 缺少 `SetDialogDpiChangeBehavior`，管理工具只提供背景啟動（`nogui`）。從桌面捷徑或直接開啟 VMX 仍可能叫起原廠介面。
+- **自動預覽**　截圖逾時會清理該次擷取程序，並顯示逾時、未儲存密碼等原因。啟用自動更新後，會依原設定間隔重試。
+- **追查啟動來源**　管理工具執行期間可記錄 `vmware.exe` 的啟動時間、父程序名稱和 PID，不記錄命令列或密碼。父程序已結束時，來源可能顯示為 `unknown`。
+
+測試版未經數位簽章。若要透過程式更新，請在「檢查更新」勾選「接收 Beta 版更新」。
+
+`%LOCALAPPDATA%\VmrunManager\gui-source.log`
+
+```powershell
+Get-FileHash .\Vmrun339-beta.1.exe -Algorithm SHA256
+```
+
+## 3.3.8 · 正式版下載驗證
+
 > [!WARNING]
 > **Windows SmartScreen 可能顯示警告。** `Vmrun338.exe` 未經數位簽章，Windows 可能會將它列為無法辨識的應用程式。
 >

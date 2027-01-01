@@ -87,7 +87,8 @@ partial class Manager {
   field.LostKeyboardFocus+=delegate{save();};
   field.KeyDown+=(sender,e)=>{if(e.Key==System.Windows.Input.Key.Enter){save();e.Handled=true;}};
   frameTimer.Tick+=delegate{RefreshFrame();};
-  window.Loaded+=delegate{frameTimer.Start();};
+  window.Loaded+=delegate{frameTimer.Start();if(!TestMode)Task.Run((Action)WatchGui);};
+  window.Closed+=delegate{lock(traceLock){traceClosed=true;if(guiTrace!=null)guiTrace.Dispose();}};
   window.Closed+=delegate{frameTimer.Stop();frameGeneration++;};
  }
  void PickMachine(){
@@ -136,6 +137,31 @@ partial class Manager {
   };
   Environment.ExitCode=app.Run(window);
  }
+ readonly object traceLock=new object();
+ bool traceClosed;
+ System.Management.ManagementEventWatcher guiTrace;
+ static void TraceGui(string message){
+  try{File.AppendAllText(Path.Combine(Folder,"gui-source.log"),DateTime.Now.ToString("o")+" "+message+Environment.NewLine);}
+  catch(IOException){}catch(UnauthorizedAccessException){}
+ }
+ void WatchGui(){
+  try{
+   var watcher=new System.Management.ManagementEventWatcher("SELECT * FROM Win32_ProcessStartTrace WHERE ProcessName='vmware.exe'");
+   watcher.EventArrived+=(sender,e)=>{
+    try{
+     int pid=Convert.ToInt32(e.NewEvent["ParentProcessID"]);
+     string name="unknown";
+     try{using(var p=Process.GetProcessById(pid)){
+      if(p.StartTime.ToFileTime()<=Convert.ToInt64(e.NewEvent["TIME_CREATED"]))name=p.ProcessName;
+     }}catch(Exception){}
+     TraceGui("vmware.exe parent="+name+" pid="+pid);
+    }catch(Exception){TraceGui("source unavailable");}
+   };
+   watcher.Start();
+   lock(traceLock){if(traceClosed)watcher.Dispose();else guiTrace=watcher;}
+   TraceGui("watching gui="+PreviewSafety.Gui);
+  }catch(Exception ex){TraceGui("watch unavailable "+ex.GetType().Name);}
+ }
  readonly FrameGate frames=new FrameGate();
  int frameGeneration;
  async void RefreshFrame(){
@@ -149,8 +175,15 @@ partial class Manager {
    Find<Image>("Screen").Source=image;
    Find<StackPanel>("Empty").Visibility=Visibility.Collapsed;
    Text("PreviewTime").Text=DateTime.Now.ToString("HH:mm:ss");
-  }catch(Exception){
-   if(id==frameGeneration&&current==vm)Text("PreviewTime").Text=PortText("預覽暫時無法更新","Preview unavailable","预览暂时无法更新");
+  }catch(Exception ex){
+   if(id==frameGeneration&&current==vm){
+    string why=ex is TimeoutException?PortText("擷取逾時","Timed out","截取超时"):
+     ex is System.Security.Authentication.AuthenticationException?PortText("未儲存密碼","No saved password","未保存密码"):
+     ex is System.ComponentModel.Win32Exception?PortText("無法啟動 vmcli","Cannot start vmcli","无法启动 vmcli"):
+     PortText("擷取失敗","Capture failed","截取失败");
+    Text("PreviewTime").Text=why+(autoFrame?PortText("，將重試"," • retrying","，将重试"):"");
+    frames.Schedule(frameClock.ElapsedMilliseconds,frameInterval);
+   }
   }finally{frames.End();}
  }
  static System.Windows.Media.Imaging.BitmapImage ReadFrame(Machine vm){
@@ -160,11 +193,11 @@ partial class Manager {
     UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=Machine.Root,RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true};
    if(vm.Encrypted){
     string password=FrameGate.Saved(vm.Encrypted,vm.FilePath,Kit.Read);
-    if(String.IsNullOrEmpty(password))throw new IOException("Saved VM password unavailable");
+    if(String.IsNullOrEmpty(password))throw new System.Security.Authentication.AuthenticationException();
     string ignored;
     if(VmConsole.Run(info,password,null,new WaitGuard(CancellationToken.None,4000),out ignored)!=0)
      throw new IOException("Capture unavailable");
-   }else using(var p=Process.Start(info)){
+   }else using(var p=Process.Start(info))using(var job=new CaptureJob(p)){
     p.StandardInput.Close();
     var a=p.StandardOutput.ReadToEndAsync();var b=p.StandardError.ReadToEndAsync();
     var guard=new WaitGuard(CancellationToken.None,4000);

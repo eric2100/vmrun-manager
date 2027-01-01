@@ -4,6 +4,38 @@ using System.Diagnostics;
 using System.Text;
 using System.Threading;
 using System.Security.Cryptography;
+using System.Runtime.InteropServices;
+static class PreviewSafety {
+ [DllImport("kernel32.dll",CharSet=CharSet.Unicode)] static extern IntPtr GetModuleHandle(string name);
+ [DllImport("kernel32.dll",ExactSpelling=true,CharSet=CharSet.Ansi)] static extern IntPtr GetProcAddress(IntPtr module,string name);
+ public static readonly bool Gui=GetProcAddress(GetModuleHandle("user32.dll"),"SetDialogDpiChangeBehavior")!=IntPtr.Zero;
+ public static string Mode(string args,bool gui){
+  if(gui||!String.Equals(WaitGuard.Verb(args),"start",StringComparison.OrdinalIgnoreCase))return args;
+  var m=System.Text.RegularExpressions.Regex.Match(args,@"\s+""?(no)?gui""?\s*$",System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+  if(!m.Success)return args+" nogui";
+  return m.Groups[1].Success?args:args.Substring(0,m.Index)+" nogui";
+ }
+}
+// Private, non-inheritable job for one screenshot helper. Never attach VM power commands.
+sealed class CaptureJob : IDisposable {
+ [DllImport("kernel32.dll",SetLastError=true)] static extern IntPtr CreateJobObject(IntPtr attributes,string name);
+ [DllImport("kernel32.dll",SetLastError=true)] static extern bool SetInformationJobObject(IntPtr job,int kind,byte[] info,int size);
+ [DllImport("kernel32.dll",SetLastError=true)] static extern bool AssignProcessToJobObject(IntPtr job,IntPtr child);
+ [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
+ IntPtr job;
+ public CaptureJob(Process child){
+  try{
+   job=CreateJobObject(IntPtr.Zero,null);
+   // JOBOBJECT_EXTENDED_LIMIT_INFORMATION, LimitFlags = KILL_ON_JOB_CLOSE.
+   byte[] info=new byte[IntPtr.Size==8?144:112];
+   BitConverter.GetBytes(0x2000).CopyTo(info,16);
+   if(job==IntPtr.Zero||!SetInformationJobObject(job,9,info,info.Length)||
+      (!child.HasExited&&!AssignProcessToJobObject(job,child.Handle)&&!child.HasExited))
+    throw new IOException("Capture isolation failed");
+  }catch{Dispose();if(!child.HasExited)child.Kill();throw;}
+ }
+ public void Dispose(){if(job!=IntPtr.Zero){CloseHandle(job);job=IntPtr.Zero;}}
+}
 sealed class WaitGuard {
  readonly Stopwatch watch=Stopwatch.StartNew();
  readonly CancellationToken cancel;

@@ -3,7 +3,7 @@ param(
  [Parameter(ParameterSetName='Beta')][ValidateRange(1,9999)][int]$BetaNumber=1,
  [Parameter(ParameterSetName='Stable',Mandatory=$true)][switch]$Stable
 )
-$version='3.3.8'
+$version='3.3.9'
 $base='Vmrun'+$version.Replace('.','')
 $suffix=if($Stable){''}else{"-beta.$BetaNumber"}
 $label=if($Stable){$version}else{"$version Beta $BetaNumber"}

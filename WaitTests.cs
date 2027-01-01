@@ -9,6 +9,15 @@ class WaitTests{
  }
  static void Main(string[] args){
   if(args.Length!=0){if(args[0]=="hang")Thread.Sleep(30000);return;}
+  Check(PreviewSafety.Mode("-T ws start \"a b.vmx\" gui",false)=="-T ws start \"a b.vmx\" nogui");
+  Check(PreviewSafety.Mode("\"-T\" \"ws\" \"start\" \"a.vmx\"",false).EndsWith(" nogui"));
+  Check(PreviewSafety.Mode("-T ws start a.vmx gui",true).EndsWith(" gui"));
+  Check(PreviewSafety.Mode("-T ws stop a.vmx soft",false).EndsWith(" soft"));
+  Check(PreviewSafety.Mode("-T ws start a.vmx nogui",false)=="-T ws start a.vmx nogui");
+  using(var test=Child("hang")){
+   try{using(var job=new CaptureJob(test)){} Check(test.WaitForExit(3000));}
+   finally{if(!test.HasExited)test.Kill();}
+  }
   int reads=0;
   Func<string,string> lookup=path=>{reads++;return path=="selected"?"fixture":null;};
   Check(FrameGate.Saved(false,"selected",lookup)==null&&reads==0);

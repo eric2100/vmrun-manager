@@ -57,6 +57,7 @@ partial class Manager {
   return text;
  }
  async Task<string> RunCommand(string file,string args,string password,string guest,WaitGuard guard){
+  if(file==Run)args=PreviewSafety.Mode(args,PreviewSafety.Gui);
   ShowRaw(file,args,true);
   var info=new ProcessStartInfo(file,args){UseShellExecute=false,WorkingDirectory=Machine.Root,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardError=true,RedirectStandardOutput=true};
   if(password!=null||guest!=null){

@@ -39,7 +39,9 @@ static class VmConsole {
    info.CreateNoWindow=false;
    info.RedirectStandardInput=false;
     guard.BeforeStart();
-    using(var p=Process.Start(info)){
+    using(var p=Process.Start(info))
+    using(var job=Path.GetFileName(info.FileName).Equals("vmcli.exe",StringComparison.OrdinalIgnoreCase)&&
+     info.Arguments.Contains("\" MKS captureScreenshot \"")?new CaptureJob(p):null){
     var stdout=p.StandardOutput.ReadToEndAsync();var stderr=p.StandardError.ReadToEndAsync();
     bool supplied=false;
     foreach(string value in new[]{password,guest}){

@@ -108,6 +108,10 @@ partial class Manager{
    Func<string> read;
    if(part.Contains("=")&&!part.StartsWith("*")){
     var choices=part.Split('=')[1].Split(',');
+    if(v=="start"&&!PreviewSafety.Gui){
+     choices=new[]{"nogui"};
+     panel.Children.Add(new TextBlock{Text=PortText("系統缺少 DPI 功能，只能背景啟動。","DPI API unavailable. Background start only.","系统缺少 DPI 功能，只能后台启动。")});
+    }
     var pick=new ComboBox{ItemsSource=choices.Select(Label).ToArray(),SelectedIndex=Math.Max(0,Array.IndexOf(choices,seed)),Padding=new Thickness(6)};
     panel.Children.Add(pick);read=()=>choices[pick.SelectedIndex];
    }else if((k=="快照名稱"&&v!="snapshot")||k=="-snapshot"||k=="裝置名稱"||k=="網路名稱"){
