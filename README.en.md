@@ -4,67 +4,74 @@
 
 **A Windows desktop tool for managing VMware Workstation VMs, diagnosing connectivity and configuring port forwarding.**
 
-**Stable · [Download 3.3.7 portable · Windows x64 · Vmrun337.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.7/Vmrun337.exe)**
+**Stable · [Download 3.3.8 portable · Windows x64 · Vmrun338.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8/Vmrun338.exe)**
 
-[3.3.7 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.7) · [3.3.6 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.6/Vmrun336.exe?build=6072bc9) · [3.3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.3/Vmrun333.exe) · [3.3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [Previous release 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
-
-[SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.7/Vmrun337.exe.sha256)
-
-`56c11af7ca90453fc056df7e9e30ababc94a225a51bc4f9a9d366a0737154787`
+[Vmrun338.exe.sha256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8/Vmrun338.exe.sha256) · [GitHub Releases · v3.3.8](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8)
 
 > [!WARNING]
-> **Windows SmartScreen may show a warning.** This project does not currently use a free code-signing service. Version 3.3.7 of `Vmrun337.exe` is unsigned, so Windows may flag it as an unrecognized app when you download or first run it.
+> **Windows SmartScreen may show a warning.** `Vmrun338.exe` is unsigned, so Windows may flag it as an unrecognized app.
 >
-> Before running the app, open PowerShell in the download folder, run `Get-FileHash .\Vmrun337.exe -Algorithm SHA256`, and compare the result with the SHA-256 published on [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.7). If the values differ, do not run the file.
+> For a manual download, open PowerShell in the download folder and run `Get-FileHash .\Vmrun338.exe -Algorithm SHA256`. Compare the result with the first field in `Vmrun338.exe.sha256` above. If the values differ, do not run the file.
 
 Install VMware Workstation first, then run the downloaded EXE directly. No setup or extraction required.
 
-## 3.3.8 Beta 5 · Pre-release
+## Upgrade to 3.3.8 stable
 
-[Vmrun338-beta.5.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.5/Vmrun338-beta.5.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.5/Vmrun338-beta.5.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.5)
+**From 3.3.7 or 3.3.8 Beta 5**, save your work and close other manager windows. Select **Check for updates** at the bottom right, confirm that the dialog shows **3.3.8** without a Beta label, then select **Update now**. The stable release takes priority over a Beta with the same version number. You can leave Beta updates off.
 
-**Beta 5 is a test release for one-click updates.** It uses the Beta 4 updater and adds no new features. After using **Update now** to upgrade from Beta 4 to Beta 5, open **Check for updates** → **Update log** to review the version check, download, verification, self-test, executable replacement and startup. Checks and downloads retry at most once, only for temporary network errors.
+The manager downloads and verifies the new version, runs a self-test and restarts only the manager. Your VMs keep running. In-app updates keep the original filename, so check the window title for the installed version. For 3.3.6 or earlier, download `Vmrun338.exe` at the top of this page.
 
-3.3.7 checks for stable releases only. For your first Beta, download it manually, verify the SHA-256 digest and run it under the same Windows account. Both executables are unsigned.
+Use the same Windows account and VMX paths, and keep the EXE in a writable folder. The upgrade preserves your VM list, DPAPI-protected passwords, preview interval, VNC settings, appearance and update preferences. An in-app update saves the previous executable as `.previous`.
 
-**Include Beta updates** is off by default. Open **Check for updates** at the bottom right to opt in. Both manual and automatic checks then include Beta releases. The manager remembers your choice and waits for you to select **Update now** before installing.
+By default, the manager checks for stable releases at startup and every 24 hours. If you previously enabled **Include Beta updates**, you will continue to receive notifications about future Betas. Clear this option under **Check for updates** to receive stable releases only. This will not downgrade the installed version.
 
-A stable release takes priority over a Beta with the same version number. Opting out does not downgrade or uninstall the current build.
+## What's new in 3.3.8
 
-### Changes in Beta 4
-
-[Vmrun338-beta.4.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.4)
-
+- **Redesigned workspace** with a navy sidebar for VMs, power states and common tools. Switch the workspace on the right between light and dark themes.
+- **Find a VM** with **Ctrl+F**. Type part of the VMX filename. The full list and your current selection stay in place as you type. Press **Enter** to select the next match or **Esc** to clear the search and return to the list.
 - **Update checks** share an in-progress background request when you open the dialog on the same update channel. Select **Check for updates** in the dialog to request a fresh check. A check or download can retry once after a temporary network error.
 - **Before installation**, the updater waits up to 20 seconds for an active preview, status check or VM discovery to finish. The new version has up to 60 seconds to complete its self-test. If an update fails, note the stage, error code and log ID shown in the dialog.
-
-#### View update logs
-
-Select **Check for updates** → **Update log** at the bottom right to see the eight most recent logs. When an update is available, the button at the bottom right shows **Update now** and the version number.
-
-The manager keeps the 32 most recent logs in `%LOCALAPPDATA%\VmrunManager\UpdateLogs`, each limited to 64 KiB. Logs include timestamps, versions, update stages, elapsed time, retries and error codes. The manager never uploads logs automatically. It excludes passwords, private file paths and full download URLs. Review the relevant lines before sharing them in a report.
-
-**When updating from an older version to Beta 4**, logging starts when Beta 4 begins its self-test. The older version's checks, download and verification leave no entries. If one of those steps fails, there may be no log for that update.
-
-### Changes in Beta 3
-
-[Vmrun338-beta.3.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.3)
-
 - **Update now** installs the version shown in the dialog. Hover over the version message to see its SHA-256 digest. A background check cannot change your selection.
 - **Recovery** starts if the new manager exits before it is ready or takes more than 30 seconds to start. The updater tries to close the manager it launched and verifies the original SHA-256 before restoring it. If a file is locked or verification fails, compare the EXE and `.previous` with the digest in the warning. Only use a matching file. Leave your VMs running.
 - **VM status checks** block changes that require a full shutdown if the running VM list is incomplete or lock or suspend files remain. If the running VM query times out, discovery can still use local records.
 - **Networking and files** now recheck the selected VMware NAT network and rule before editing or deleting a forwarding rule. The Files tab loads the local folder in the background when opened and preserves leading and trailing spaces in guest filenames. Scroll the workspace in smaller windows.
 - **Disk jobs** show progress and estimated time remaining during copying and verification. Select **Cancel disk job** to stop. Incomplete `.partial` folders may still take up space. Do not use their contents. For encrypted or vTPM VMs, the log explains that only the archive can be verified.
 
-The screenshots below are from earlier versions. Some buttons and layouts may differ.
+### View update logs
 
-## 3.3.7 · Stable · Check for updates and install in one click
+Select **Check for updates** → **Update log** at the bottom right to see the eight most recent logs. When an update is available, the button at the bottom right shows **Update now** and the version number.
 
-To upgrade to the stable version, download `Vmrun337.exe` at the top of this page. Starting with 3.3.7, the manager checks GitHub for stable releases on startup and every 24 hours. Use **Check for updates** at the bottom right to check manually or turn off automatic checks.
+The manager keeps the 32 most recent logs in `%LOCALAPPDATA%\VmrunManager\UpdateLogs`, each limited to 64 KiB. Logs include timestamps, versions, update stages, elapsed time, retries and error codes. The manager never uploads logs automatically. It excludes passwords, private file paths and full download URLs. Review the relevant lines before sharing them in a report.
 
-Save any edits and close other manager windows. Select **Update now** to download the new EXE from this project, verify its GitHub SHA-256 digest, assembly name and version, and run its self-test. Only the manager restarts. Running VMs stay online.
+**From Beta 5**, the in-app update logs the version check, download, verification, self-test, file replacement and startup. **From 3.3.7**, logging starts when 3.3.8 begins its self-test. If 3.3.7 fails during the check or download, you may have no log for that attempt.
 
-Keep the same Windows account and VMX paths. Your library, DPAPI-protected passwords, preview interval, VNC and appearance settings stay in place. Use a writable folder. The old executable is retained as `.previous`. If the new app exits before it signals readiness, the updater attempts to restore the old version.
+## Previous releases and downloads
+
+### 3.3.7 · Previous stable release
+
+[Vmrun337.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.7/Vmrun337.exe) · [Vmrun337.exe.sha256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.7/Vmrun337.exe.sha256) · [GitHub Releases · v3.3.7](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.7)
+
+SHA-256 · `Vmrun337.exe` · `56c11af7ca90453fc056df7e9e30ababc94a225a51bc4f9a9d366a0737154787`
+
+Version 3.3.7 introduced automatic checks and one-click updates for stable releases only.
+
+**Earlier releases** · [3.3.6 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.6/Vmrun336.exe?build=6072bc9) · [3.3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.3/Vmrun333.exe) · [3.3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [Previous release 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
+
+### 3.3.8 Beta history
+
+**Beta 5** · A verification build for checking the complete update log when upgrading from Beta 4.
+
+[Vmrun338-beta.5.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.5/Vmrun338-beta.5.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.5/Vmrun338-beta.5.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.5)
+
+**Beta 4** · Introduced local update logs and retries for temporary network errors. Updates from earlier versions began logging at the Beta 4 self-test.
+
+[Vmrun338-beta.4.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.4)
+
+**Beta 3** · Improved update recovery, VM status checks, networking, file handling and disk backups.
+
+[Vmrun338-beta.3.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.3)
+
+The screenshots below use sample data with no connection to a live VM.
 
 ## 3.3.6 · Desktop access and the boot console
 
@@ -82,7 +89,7 @@ Select a VM and open **VNC connections**. Each VM keeps its own address, port an
 
 **3.3.6 fix · Automatic previews for encrypted VMs** — Save the VM’s encryption password in the **Password** tab first. On selection and periodic refresh, the manager uses Windows DPAPI to read the current user’s saved password for that VM. If no usable password is available, background capture skips the frame without prompting. Unencrypted VMs skip password lookup.
 
-![UltraVNC at top right and Boot console at bottom right](docs/images/console-1.png)
+![Windows Lab console with the preview area, UltraVNC connection and Boot console controls](docs/images/console-1.png)
 
 The screenshots use a demo VM and a documentation address. Supply your own values. In a direct Tailscale test, we uploaded a 1 MiB random file to the guest desktop and downloaded it to an empty local folder. Both SHA-256 hashes matched.
 
@@ -109,7 +116,7 @@ At startup, the sidebar keeps your current list and adds discovered VMs in the b
 - **Powered-off VMs** can be found through the current Windows user's VMware `inventory.vmls`, recent entries in `preferences.ini`, and the `Virtual Machines` and `My Virtual Machines` folders under Documents, including one level of subfolders.
 - **Upgrades** merge existing local VMX paths from `%LOCALAPPDATA%\*-VMwareManager\machines.txt`. Legacy lists are left untouched. Changes to an existing catalog create a `machines.txt.bak` backup.
 
-Discovery deduplicates full paths and skips whole-drive and network-share scans. Temporarily unavailable entries stay in the catalog. Removed entries stay hidden until you reimport them with **Ctrl+O**. Use the same shortcut for custom locations. The feature screenshots below show 3.3.
+Discovery deduplicates full paths and skips whole-drive and network-share scans. Temporarily unavailable entries stay in the catalog. Removed entries stay hidden until you reimport them with **Ctrl+O**. Use the same shortcut for custom locations.
 
 ## With Workstation and vmrun already available, is this reinventing the wheel?
 
@@ -132,7 +139,7 @@ For example, TCP port 18080 is listening on the host, but clients cannot connect
 
 Select a disk and choose **Analyze space** to compare virtual capacity with VMDK file size. The demo disk below has 64 MiB of capacity but its sparse file takes just 0.06 MiB. **Compact** reclaims eligible space. **Expand** increases capacity and leaves partition resizing to the guest OS.
 
-![Space analysis and disk conversion controls on a 64 MiB test disk](docs/images/disks-1.png)
+![Disk selector with controls for space analysis, expansion and conversion](docs/images/disks-1.png)
 
 Check the disk chain, defragment or attempt a repair on a copy. Convert to a single or split disk with sparse or preallocated storage. Conversion writes `converted.vmdk` and leaves the VMX attachment unchanged.
 
@@ -145,7 +152,7 @@ Check the disk chain, defragment or attempt a repair on a copy. Convert to a sin
 | Reclaim disk space | **Optimize all** defragments and compacts sparse disks on a copy, then checks their chains. Savings depend on disk contents. |
 | Back up or move a VM | **Back up** and **Portable archive** create and test a 7z archive. Portable uses higher compression. Handle external ISOs and host networking separately. |
 
-![Health check on a powered-off lab VM with zero snapshots and a disconnected NAT adapter](docs/images/quick-1.png)
+![Utilities for health checks, network diagnosis, disk optimization, backups and portable archives](docs/images/quick-1.png)
 
 > [!IMPORTANT]
 > Shut down the VM normally before disk maintenance or archiving. Choose a local destination outside the source folder. The tool copies the entire folder, verifies each file with SHA-256 and keeps both the original and the working copy. Allow space for the copy and output. Check for private files before sharing.
@@ -180,7 +187,7 @@ Choose one forwarding method per listener. A listening socket alone cannot confi
 - **Live network switching** — Switch between NAT, bridged and host-only on supported systems. Expect a brief disconnect and keep a separate management path available.
 - **Guest operations** — Transfer files, manage shares, list processes and launch programs. Some actions require VMware Tools and guest credentials.
 - **VNC and credentials** — Launch UltraVNC Viewer against a loopback listener. Optionally remember the VM encryption password using Windows DPAPI under the current user. Guest credentials are separate.
-- **Keyboard and appearance** — Traditional Chinese is the default. English, Simplified Chinese and light and dark themes are available. Press **F1** to search 22 shortcuts or **Alt+1 through Alt+0** to switch between the first ten tabs.
+- **Keyboard and appearance** — Traditional Chinese is the default. English, Simplified Chinese and light and dark themes are available. Press **F1** to search 23 shortcuts or **Alt+1 through Alt+0** to switch between the first ten tabs.
 
 ## Build and run
 
@@ -189,8 +196,8 @@ Use 64-bit Windows, Windows PowerShell 5.1 and .NET Framework 4.x with WPF and t
 ```powershell
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
-.\Build.ps1 -BetaNumber 5
-.\Vmrun338-beta.5.exe
+.\Build.ps1 -Stable
+.\Vmrun338.exe
 ```
 
 The default build uses isolated test data and runs disk safety checks. To exercise VMware disk tools and 7-Zip on temporary disks, set `$env:VMRUN_DISK_TESTS='1'` in the same PowerShell window before building. These tests cannot verify the behavior of your VMs, network or firewall.

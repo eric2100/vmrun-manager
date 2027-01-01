@@ -10,7 +10,7 @@ partial class Manager {
  readonly Dictionary<string,string> keys=new Dictionary<string,string>{
  {"Ctrl+O","Add"},{"F5","Refresh"},{"Ctrl+Shift+V","Vnc"},{"Ctrl+Shift+S","snapshot"},
  {"Ctrl+H","History"},{"Ctrl+Shift+D","Mode"},{"Ctrl+Shift+C","CopyRaw"},
- {"Ctrl+K","SearchAll"},{"F1","Guide"},{"Ctrl+L","Machines"}};
+ {"Ctrl+K","SearchAll"},{"F1","Guide"},{"Ctrl+L","Machines"},{"Ctrl+F","MachineFilter"}};
  TextBox commandSearch;
  static bool wired;
  static string Icon(string s){
@@ -63,7 +63,7 @@ partial class Manager {
     ((int)key>=(int)Key.D0&&(int)key<=(int)Key.D9?((int)key-(int)Key.D0).ToString():key.ToString());
    string id;
    if(mod.HasFlag(ModifierKeys.Windows)||!keys.TryGetValue(chord,out id)||e.OriginalSource is PasswordBox)return;
-   if(e.OriginalSource is System.Windows.Controls.Primitives.TextBoxBase&&key!=Key.F1&&chord!="Ctrl+K"&&mod!=ModifierKeys.Alt)return;
+   if(e.OriginalSource is System.Windows.Controls.Primitives.TextBoxBase&&key!=Key.F1&&chord!="Ctrl+K"&&chord!="Ctrl+F"&&mod!=ModifierKeys.Alt)return;
    if(e.OriginalSource is ComboBox&&((ComboBox)e.OriginalSource).IsDropDownOpen)return;
    e.Handled=true;
    if(!e.IsRepeat&&!busy&&window.IsEnabled)InvokeKey(id);
@@ -73,6 +73,7 @@ partial class Manager {
   var tabs=Find<TabControl>("Pages");
   if(id.StartsWith("page")){var t=(TabItem)tabs.Items[int.Parse(id.Substring(4))];if(t.IsEnabled)t.IsSelected=true;return;}
   if(id=="Machines"){if(list.SelectedItem!=null)list.ScrollIntoView(list.SelectedItem);list.Focus();return;}
+  if(id=="MachineFilter"){var field=Box(id);field.Focus();field.SelectAll();return;}
   if(id=="snapshot"){if(current!=null){tabs.SelectedIndex=2;buttons[id]();}return;}
   if(id=="Refresh"&&tabs.SelectedIndex!=0&&tabs.SelectedIndex!=3){if(tabs.SelectedIndex==2&&current!=null)buttons["listSnapshots"]();else Poll();return;}
   if(id=="Refresh"&&tabs.SelectedIndex==3){
@@ -95,7 +96,7 @@ partial class Manager {
    rows.Children.Clear();
    foreach(var p in keys){
     string id=p.Value;
-    string name=id.StartsWith("page")?((TabItem)Find<TabControl>("Pages").Items[int.Parse(id.Substring(4))]).Header.ToString():
+    string name=id=="MachineFilter"?PortText("尋找虛擬機","Find VM","查找虚拟机"):id.StartsWith("page")?((TabItem)Find<TabControl>("Pages").Items[int.Parse(id.Substring(4))]).Header.ToString():
      id=="Machines"?Lang.T("虛擬機"):id=="snapshot"?Lang.T("建立快照"):id=="Refresh"?PortText("更新主控台、網路、快照或狀態","Refresh console, network, snapshots or status","刷新控制台、网络、快照或状态"):Btn(id).Content.ToString().Replace("   "+p.Key,"");
     if((name+" "+p.Key).IndexOf(filter.Text.Trim(),StringComparison.OrdinalIgnoreCase)<0)continue;
     var row=new DockPanel{Margin=new Thickness(4,6,4,6)};
@@ -111,7 +112,7 @@ partial class Manager {
 partial class Manager {
  void TestKeys(){
   var tabs=Find<System.Windows.Controls.TabControl>("Pages");
-  if(keys["Ctrl+Alt+D"]!="page10"||keys["Ctrl+Alt+U"]!="page11"||keys.Count!=22||catalog.Count!=47||keys.ContainsValue("Stop")||keys.ContainsValue("Restart"))throw new System.Exception("unsafe keys");
+  if(keys["Ctrl+Alt+D"]!="page10"||keys["Ctrl+Alt+U"]!="page11"||keys["Ctrl+F"]!="MachineFilter"||keys.Count!=23||catalog.Count!=47||keys.ContainsValue("Stop")||keys.ContainsValue("Restart"))throw new System.Exception("unsafe keys");
   for(int i=0;i<10;i++)if(keys["Alt+"+((i+1)%10)]!="page"+i||tabs.Items.Count!=12)throw new System.Exception("navigation");
   var button=Btn("Vnc");
   var original=button.Content;

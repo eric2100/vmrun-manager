@@ -6,6 +6,10 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Windows.Automation;
+using System.Windows.Media;
 partial class Manager{
  readonly DispatcherTimer updates=new DispatcherTimer{Interval=TimeSpan.FromHours(24)};
  static string updatePref{get{return Path.Combine(Folder,"update-check.off");}}
@@ -86,43 +90,137 @@ partial class Manager{
    if(window.IsVisible&&!updateDialogOpen&&!File.Exists(updatePref)&&optIn==ReleaseInfo.AcceptsBeta(Folder)&&scan==scans[optIn?1:0])ShowRelease(result);
   }catch(Exception){if(!updateDialogOpen&&scan==scans[optIn?1:0])Btn("Updates").ToolTip=UpdateFailure(scan.Trace);}
  }
+ string UpdateProgress(string stage){
+  if(stage=="wait-idle")return PortText("正在等待背景工作完成…","Waiting for background tasks…","正在等待后台任务完成…");
+  if(stage=="download-retry")return PortText("連線中斷，準備重試…","Retrying the download…","连接中断，准备重试…");
+  if(stage.StartsWith("verify"))return PortText("正在核對 SHA-256 和版本…","Verifying SHA-256 and version…","正在核对 SHA-256 和版本…");
+  if(stage.StartsWith("self-test"))return PortText("正在測試新版…","Testing the new version…","正在测试新版…");
+  if(stage.StartsWith("helper-"))return PortText("正在準備重新啟動…","Preparing to restart…","正在准备重新启动…");
+  return PortText("正在下載新版…","Downloading the update…","正在下载新版…");
+ }
+ // Recent() separates files with a blank line. Only copy known diagnostic fields.
+ static string UpdateSummary(string text){
+  var lines=text.Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries);
+  if(lines.Length==0)return "";
+  string first=lines[0],last=lines[lines.Length-1];
+  var stamp=Regex.Match(first,@"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}").Value.Replace('T',' ');
+  var id=Regex.Match(first,@"\bid=([0-9a-f]{16})\b").Groups[1].Value;
+  string result=PortText("尚未完成","Incomplete","尚未完成");
+  if(last.Contains(" error=")||last.Contains("-timeout"))result=PortText("失敗","Failed","失败");
+  else if(last.Contains("stage=scan-result ")){
+   var version=Regex.Match(last,@"\boffer=(\d+\.\d+\.\d+(?: Beta \d+)?)\b");
+   result=version.Success?PortText("可更新至 ","Available: ","可更新至 ")+version.Groups[1].Value:PortText("已是最新版本","Up to date","已是最新版本");
+  }else if(last.Contains("stage=rollback-launched"))result=PortText("已回復上一版","Previous version restored","已恢复上一版");
+  else if(last.Contains("stage=install-complete")||last.Contains("stage=updated-complete")||last.Contains("stage=startup-ready"))
+   result=PortText("已完成更新","Updated","已完成更新");
+  int retries=Regex.Matches(text,@"\bstage=(?:metadata|download)-retry\b").Count;
+  if(retries>0)result+="   "+PortText("重試 ","Retries ","重试 ")+retries;
+  var fields=Regex.Matches(last,@"\b(?:stage=[a-z-]{1,48}|version=\d+\.\d+\.\d+(?:-beta\.\d+)?|(?:http|win32|exit|elapsedMs)=-?\d+|(?:network|error)=[a-zA-Z0-9]{1,48}|hresult=0x[0-9A-Fa-f]{8})\b");
+  return stamp+"   "+result+"   #"+id+Environment.NewLine+String.Join("  ",fields.Cast<Match>().Select(m=>m.Value));
+ }
+ void UpdateHistory(Window owner,string title){
+  string text;
+  try{text=UpdateTrace.Recent();}catch(Exception){text=PortText("無法讀取紀錄。","Cannot read the log.","无法读取记录。");}
+  var root=new DockPanel{Background=window.Background,Margin=new Thickness(20)};
+  var dlg=new Window{Owner=owner,Title=title,Content=root,Background=window.Background,Foreground=window.Foreground,
+   FontFamily=window.FontFamily,FontSize=14,WindowStartupLocation=WindowStartupLocation.CenterOwner,
+   Width=Math.Min(800,SystemParameters.WorkArea.Width),Height=Math.Min(540,SystemParameters.WorkArea.Height),MinWidth=420,MinHeight=310};
+  var top=new StackPanel();DockPanel.SetDock(top,Dock.Top);root.Children.Add(top);
+  var recent=Note(top,PortText("最近的更新活動","Recent update activity","最近的更新活动"),true);
+  recent.Margin=new Thickness(0,0,0,10);
+  var choices=new ComboBox{MaxDropDownHeight=280};
+  AutomationProperties.SetName(choices,recent.Text);top.Children.Add(choices);
+  var details=Note(top,"");details.FontSize=13;
+  var bottom=new WrapPanel{Margin=new Thickness(0,12,0,0),HorizontalAlignment=HorizontalAlignment.Right};
+  DockPanel.SetDock(bottom,Dock.Bottom);root.Children.Add(bottom);
+  var copy=new Button{Content=PortText("複製摘要","Copy summary","复制摘要"),Margin=new Thickness(0,0,8,0),
+   ToolTip=PortText("只複製時間、結果、紀錄編號和診斷欄位","Copy only the time, result, log ID and diagnostic fields","仅复制时间、结果、记录编号和诊断字段")};
+  bottom.Children.Add(copy);
+  bottom.Children.Add(new Button{Content=PortText("關閉","Close","关闭"),IsCancel=true});
+  var raw=new TextBox{IsReadOnly=true,Text=text,Padding=new Thickness(12),FontFamily=new FontFamily("Consolas, Microsoft JhengHei UI"),
+   Background=Tone("#13283F","#0C192A"),Foreground=Brushes.White,FontSize=13,TextWrapping=TextWrapping.Wrap,
+   VerticalScrollBarVisibility=ScrollBarVisibility.Auto,BorderThickness=new Thickness(0),IsReadOnlyCaretVisible=true};
+  AutomationProperties.SetName(raw,title);root.Children.Add(raw);
+  var entries=Regex.Split(text.Trim(),@"\r?\n\s*\r?\n").Where(t=>t.Length>0&&t.Contains(" stage=")).Take(8).ToArray();
+  var summaries=entries.Select(UpdateSummary).ToArray();
+  foreach(var summary in summaries)choices.Items.Add(summary.Split('\r','\n')[0]);
+  if(entries.Length==0){
+   choices.Visibility=copy.Visibility=Visibility.Collapsed;
+   details.Text=String.IsNullOrWhiteSpace(text)?PortText("尚無紀錄。","No entries yet.","暂无记录。"):text;
+   raw.Visibility=Visibility.Collapsed;
+  }else{
+   recent.Text+="   ·   "+entries.Length;
+   Action select=()=>{
+    int i=choices.SelectedIndex;if(i<0)return;
+    details.Text=summaries[i].Split('\n').Last();
+    int offset=text.IndexOf(entries[i],StringComparison.Ordinal);
+    if(offset<0)return;
+    raw.Select(offset,entries[i].Length);
+    int line=raw.GetLineIndexFromCharacterIndex(offset);
+    if(line>=0)raw.ScrollToLine(line);
+   };
+   choices.SelectionChanged+=delegate{select();};
+   dlg.Loaded+=delegate{choices.SelectedIndex=0;};
+   copy.Click+=delegate{
+    if(choices.SelectedIndex<0)return;
+    try{Clipboard.SetText(summaries[choices.SelectedIndex]);details.Text=PortText("已複製摘要","Summary copied","已复制摘要");}
+    catch(System.Runtime.InteropServices.ExternalException){details.Text=PortText("剪貼簿忙碌，請重試。","Clipboard busy. Try again.","剪贴板忙碌，请重试。");}
+   };
+  }
+  dlg.ShowDialog();
+ }
  void UpdateDialog(){
   if(busy||installing)return;
-  var root=new StackPanel{Margin=new Thickness(22)};
-  var dlg=new Window{Title=CheckLabel,Owner=window,Width=480,SizeToContent=SizeToContent.Height,ResizeMode=ResizeMode.NoResize,
+  var root=new StackPanel{Background=window.Background};
+  var dlg=new Window{Title=CheckLabel,Owner=window,Width=Math.Min(556,SystemParameters.WorkArea.Width),SizeToContent=SizeToContent.Height,ResizeMode=ResizeMode.NoResize,
    MaxHeight=SystemParameters.WorkArea.Height,WindowStartupLocation=WindowStartupLocation.CenterOwner,
-   Content=new ScrollViewer{Content=root,VerticalScrollBarVisibility=ScrollBarVisibility.Auto},Background=window.Background,Foreground=window.Foreground,FontFamily=window.FontFamily};
-  Note(root,"vmrun Manager  "+ReleaseInfo.Display,true);
-  Note(root,"GitHub  /  eric2100/vmrun-manager");
+   Content=new ScrollViewer{Content=root,Background=window.Background,VerticalScrollBarVisibility=ScrollBarVisibility.Auto},Background=window.Background,Foreground=window.Foreground,FontFamily=window.FontFamily,FontSize=14};
+  var header=new StackPanel{Background=Tone("#152F4C","#11243B")};
+  root.Children.Add(header);
+  var state=Note(header,"",true);
+  state.Foreground=Brushes.White;state.FontSize=22;state.Margin=new Thickness(24,20,24,6);
+  var subtitle=Note(header,"");
+  subtitle.Foreground=Tone("#C1DDF6","#C1DDF6");subtitle.Margin=new Thickness(24,0,24,18);
+  var progress=new ProgressBar{Height=4,Foreground=Tone("#44B1F6","#44B1F6"),Visibility=Visibility.Hidden};
+  AutomationProperties.SetName(progress,CheckLabel);header.Children.Add(progress);
+  Action<bool> working=active=>{
+   progress.IsIndeterminate=active;
+   progress.Visibility=active?Visibility.Visible:Visibility.Hidden;
+  };
+  Action<string> problem=message=>{state.FontSize=16;state.Text=message;};
+  var settings=new StackPanel{Margin=new Thickness(24,18,24,20)};root.Children.Add(settings);
+  var heading=Note(settings,PortText("更新偏好","Update preferences","更新偏好"),true);
+  heading.Margin=new Thickness(0);
   var auto=new CheckBox{Content=PortText("啟動時及每 24 小時自動檢查更新","Check for updates at startup and every 24 hours","启动时及每 24 小时自动检查更新"),IsChecked=!File.Exists(updatePref),Foreground=window.Foreground,Margin=new Thickness(0,14,0,10)};
-  root.Children.Add(auto);
+  settings.Children.Add(auto);
   var beta=new CheckBox{Content=PortText("接收 Beta 版更新","Include Beta updates","接收 Beta 版更新"),
    IsChecked=ReleaseInfo.AcceptsBeta(Folder),Foreground=window.Foreground,Margin=new Thickness(0,0,0,4)};
-  root.Children.Add(beta);
-  Note(root,PortText("預設只檢查正式版。勾選後，手動和自動檢查也會列入測試版。取消勾選不會降級。",
-   "Stable releases only by default. Opt in to include test builds in both manual and automatic checks. Opting out never downgrades the app.",
-   "默认只检查正式版。勾选后，手动和自动检查也会包含测试版。取消勾选不会降级。"));
-  var state=Note(root,"",true);
+  settings.Children.Add(beta);
+  Action channel=()=>subtitle.Text="vmrun Manager  "+ReleaseInfo.Display+"    /    "+(beta.IsChecked==true?
+   PortText("正式版與 Beta","Stable and Beta","正式版和 Beta"):PortText("僅正式版","Stable only","仅正式版"));
+  channel();
+  Note(settings,PortText("勾選後，手動和自動檢查都會包含 Beta。取消勾選不會降級。",
+   "Include Beta releases in both manual and automatic checks. Opting out keeps your installed version.",
+   "勾选后，手动和自动检查都会包含 Beta。取消勾选不会降级。")).Margin=new Thickness(20,0,0,14);
   Action<Exception> preferenceError=ex=>{
    var trace=new UpdateTrace();trace.Log("preferences");trace.Error(ex);
-   state.Text=UpdateFailure(trace);
+   problem(UpdateFailure(trace));channel();
   };
   auto.Click+=delegate{
    try{if(auto.IsChecked==true)File.Delete(updatePref);else File.WriteAllText(updatePref,"off");}
    catch(Exception ex){auto.IsChecked=!File.Exists(updatePref);preferenceError(ex);}
   };
-  Note(root,PortText("更新會驗證 SHA-256，再重啟管理工具。請先儲存編輯中的內容。虛擬機會繼續執行，清單、密碼和設定都會保留。",
+  settings.Children.Add(new Border{Height=1,Background=Tone("#C9D7E5","#344F6B"),Margin=new Thickness(0,0,0,10)});
+  Note(settings,PortText("更新會驗證 SHA-256，再重啟管理工具。請先儲存編輯中的內容。虛擬機會繼續執行，清單、密碼和設定都會保留。",
    "The update verifies SHA-256 and restarts the manager. Save edits first. VMs stay running. Your list, passwords and settings are preserved.",
    "更新会验证 SHA-256，再重启管理工具。请先保存正在编辑的内容。虚拟机继续运行，列表、密码和设置都会保留。"));
-  var row=new WrapPanel{Margin=new Thickness(0,12,0,0)};root.Children.Add(row);
-  var check=new Button{Content=CheckLabel};var install=new Button{Content=UpdateLabel,IsEnabled=false};
-  row.Children.Add(check);row.Children.Add(install);
-  var logs=new Button{Content=PortText("更新紀錄","Update log","更新记录")};row.Children.Add(logs);
-  logs.Click+=delegate{
-   string text;
-   try{text=UpdateTrace.Recent();}catch(Exception){text=PortText("無法讀取紀錄。","Cannot read the log.","无法读取记录。");}
-   Detail(logs.Content.ToString(),String.IsNullOrEmpty(text)?PortText("尚無紀錄。","No entries yet.","暂无记录。"):text);
-  };
+  var repo=Note(settings,"GitHub  /  eric2100/vmrun-manager");repo.FontSize=12;
+  var row=new WrapPanel{Margin=new Thickness(0,10,0,0),HorizontalAlignment=HorizontalAlignment.Right};settings.Children.Add(row);
+  var check=new Button{Content=CheckLabel,Margin=new Thickness(0,4,8,0)};
+  var install=new Button{Content=UpdateLabel,IsEnabled=false,Margin=new Thickness(0,4,0,0),Background=Tone("#075EBC","#1768C4"),Foreground=Brushes.White,FontWeight=FontWeights.SemiBold};
+  var logs=new Button{Content=PortText("更新紀錄","Update log","更新记录"),Margin=new Thickness(0,4,8,0)};
+  row.Children.Add(logs);row.Children.Add(check);row.Children.Add(install);
+  logs.Click+=delegate{UpdateHistory(dlg,logs.Content.ToString());};
   int revision=0;
   // The background timer only updates the main button. This dialog owns its exact offer.
   ReleaseInfo offered=null;
@@ -133,21 +231,21 @@ partial class Manager{
    state.ToolTip=null;
    ShowRelease(null);
    check.IsEnabled=install.IsEnabled=false;
-   state.Text=PortText("正在檢查…","Checking…","正在检查…");
+   state.FontSize=22;state.Text=PortText("正在檢查…","Checking…","正在检查…");
    if(!dlg.IsVisible||id!=revision)return;
-   bool optIn=ReleaseInfo.AcceptsBeta(Folder);beta.IsChecked=optIn;
+   bool optIn=ReleaseInfo.AcceptsBeta(Folder);beta.IsChecked=optIn;channel();working(true);
    var query=StartScan(optIn,force?"manual":"dialog",force);
    try{
     var r=await query.Result;
     if(!dlg.IsVisible||id!=revision)return;
-    if(optIn!=ReleaseInfo.AcceptsBeta(Folder)){beta.IsChecked=!optIn;state.Text=CheckLabel;return;}
+    if(optIn!=ReleaseInfo.AcceptsBeta(Folder)){beta.IsChecked=!optIn;channel();state.Text=CheckLabel;return;}
     offered=r;offerScan=query.Trace.Id;
     ShowRelease(r);
     state.ToolTip=r==null?null:"SHA-256  "+r.Hash;
     state.Text=r==null?PortText("已是最新版本","Up to date","已是最新版本"):PortText("可更新至 ","Available: ","可更新至 ")+r.Label;
     install.IsEnabled=r!=null;
-   }catch(Exception){if(id==revision&&dlg.IsVisible)state.Text=UpdateFailure(query.Trace);}
-   finally{if(id==revision)check.IsEnabled=true;}
+   }catch(Exception){if(id==revision&&dlg.IsVisible)problem(UpdateFailure(query.Trace));}
+   finally{if(id==revision){working(false);check.IsEnabled=true;}}
   };
   beta.Click+=async delegate{
    try{ReleaseInfo.SetBeta(Folder,beta.IsChecked==true);}
@@ -167,9 +265,12 @@ partial class Manager{
    trace.Log("install","scan="+offerScan+" offer="+next.Label);
    if(next.BetaNumber>0&&!ReleaseInfo.AcceptsBeta(Folder)){trace.Log("channel","beta-disabled");await scan(true);return;}
    installing=true;root.IsEnabled=false;
-   state.Text=PortText("下載、驗證並測試新版…","Downloading, verifying and testing…","下载、验证并测试新版…");
+   state.FontSize=20;working(true);
+   var pulse=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(250)};
+   pulse.Tick+=delegate{state.Text=UpdateProgress(trace.Stage);};
    try{
     trace.Log("wait-idle","preview="+frames.Running+" poll="+polling+" discovery="+detecting);
+    state.Text=UpdateProgress(trace.Stage);pulse.Start();
     var timer=System.Diagnostics.Stopwatch.StartNew();
     while(frames.Running||polling||detecting){
      if(timer.ElapsedMilliseconds>=20000)throw new TimeoutException();
@@ -179,7 +280,8 @@ partial class Manager{
     if(next.BetaNumber>0&&!ReleaseInfo.AcceptsBeta(Folder))throw new OperationCanceledException();
     await Task.Run(()=>next.Prepare(trace));
     installing=false;dlg.Close();window.Close();
-   }catch(Exception ex){installing=false;root.IsEnabled=true;trace.Error(ex);state.Text=UpdateFailure(trace);}
+   }catch(Exception ex){installing=false;root.IsEnabled=true;trace.Error(ex);problem(UpdateFailure(trace));}
+   finally{pulse.Stop();working(false);}
   };
   dlg.ShowDialog();
  }

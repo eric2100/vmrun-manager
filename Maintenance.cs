@@ -13,7 +13,9 @@ partial class Manager{
   public TextBox Log=new TextBox{IsReadOnly=true,TextWrapping=TextWrapping.Wrap,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Padding=new Thickness(10),MinHeight=115,MaxHeight=240};
   public ProgressBar Bar=new ProgressBar{Height=5,Margin=new Thickness(0,8,0,8),Maximum=100};
   public TextBlock Progress=new TextBlock{TextWrapping=TextWrapping.Wrap};
-  public string Output;
+  public Button Open;
+  string output;
+  public string Output{get{return output;}set{output=value;if(Open!=null)Open.IsEnabled=!String.IsNullOrWhiteSpace(value);}}
   public void Write(string s){Log.AppendText(DateTime.Now.ToString("HH:mm:ss")+"   "+s+Environment.NewLine);Log.ScrollToEnd();}
   public void Reset(){Log.Clear();Progress.Text="";Bar.Value=0;Output=null;}
  }
@@ -47,12 +49,13 @@ partial class Manager{
    ActionButton(bar,PortText("一鍵健檢","Health check","一键检查"),()=>InspectVM(m,false),true);
    ActionButton(bar,PortText("網路診斷","Network diagnosis","网络诊断"),()=>InspectVM(m,true));
    ActionButton(bar,PortText("客體上網測試","Guest HTTPS test","客户机联网测试"),()=>{if(current!=null)ProbeWithReport(s=>m.Write(s));else Status(PortText("請先選擇虛擬機","Select a VM first","请先选择虚拟机"));});
-   bar=new WrapPanel();top.Children.Add(bar);
+   bar=new WrapPanel{Margin=new Thickness(0,6,0,6)};top.Children.Add(bar);
    job("slim",PortText("一鍵瘦身","Optimize all","一键瘦身"),true);
    job("backup",PortText("一鍵備份","Back up","一键备份"),false);
    job("portable",PortText("一鍵搬家","Portable archive","一键迁移"),false);
    top.Children.Add(new TextBlock{TextWrapping=TextWrapping.Wrap,Text=PortText("瘦身會重組並壓縮動態磁碟。搬家使用高壓縮率 7z，外接 ISO 與主機設定需另行處理。","Optimize defragments and compacts sparse disks. Portable uses maximum 7z compression. External ISO files and host settings are separate.","瘦身会整理并压缩动态磁盘。迁移使用高压缩率 7z，外部 ISO 和主机设置需单独处理。")});
   }else{
+   diskChoice.Margin=new Thickness(0,1,7,1);diskType.Margin=new Thickness(8,1,7,1);diskSize.Margin=new Thickness(0,1,7,1);
    bar.Children.Add(diskChoice);
    ActionButton(bar,PortText("空間分析","Analyze space","空间分析"),()=>InspectVM(m,false),true);
    job("check",PortText("檢查磁碟鏈","Check chain","检查磁盘链"),false);
@@ -67,13 +70,28 @@ partial class Manager{
    bar.Children.Add(diskType);
    job("convert",PortText("另存新格式","Convert copy","转换副本"),false);
   }
-  var bottom=new WrapPanel();DockPanel.SetDock(bottom,Dock.Bottom);root.Children.Add(bottom);
-  ActionButton(bottom,PortText("開啟輸出資料夾","Open output","打开输出目录"),()=>{
+  var bottom=new WrapPanel{Margin=new Thickness(0,8,0,0)};DockPanel.SetDock(bottom,Dock.Bottom);root.Children.Add(bottom);
+  m.Open=ActionButton(bottom,PortText("開啟輸出資料夾","Open output","打开输出目录"),()=>{
    if(m.Output!=null&&Directory.Exists(m.Output))Process.Start("explorer.exe",Kit.Args(m.Output));
    else Status(PortText("尚無輸出","No output yet","暂无输出"));
   });
-  ActionButton(bottom,PortText("複製報告","Copy report","复制报告"),()=>{try{if(m.Log.Text.Length>0)Clipboard.SetText(m.Log.Text);}catch(Exception ex){Status(ex.Message);}});
-  top.Children.Add(m.Bar);top.Children.Add(m.Progress);root.Children.Add(m.Log);
+  m.Open.IsEnabled=false;
+  var copy=ActionButton(bottom,PortText("複製報告","Copy report","复制报告"),()=>{try{if(m.Log.Text.Length>0)Clipboard.SetText(m.Log.Text);}catch(Exception ex){Status(ex.Message);}});
+  var empty=new StackPanel{VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Center,IsHitTestVisible=false,Margin=new Thickness(14)};
+  empty.Children.Add(new TextBlock{Text=PortText("操作報告","Operation report","操作报告"),FontSize=17,FontWeight=FontWeights.SemiBold,HorizontalAlignment=HorizontalAlignment.Center});
+  empty.Children.Add(new TextBlock{Text=one?
+    PortText("先按「一鍵健檢」，查看虛擬機狀態與磁碟用量。","Start with Health check to review VM status and storage.","先点“一键检查”，查看虚拟机状态与磁盘用量。"):
+    PortText("按「空間分析」查看虛擬磁碟占用的空間。","Choose Analyze space to check virtual disk usage.","点“空间分析”查看虚拟磁盘占用的空间。"),
+    Foreground=Tone("#526980","#B4C9E7"),FontSize=14,Margin=new Thickness(0,6,0,0),TextWrapping=TextWrapping.Wrap,TextAlignment=TextAlignment.Center});
+  m.Bar.Background=Tone("#DFE8F3","#354960");m.Bar.BorderThickness=new Thickness(0);m.Bar.Foreground=Tone("#075EBC","#73E4C9");
+  m.Log.BorderBrush=Tone("#D2DFEB","#354960");m.Log.Background=Tone("#F3F7FB","#101F38");
+  var region=new Grid{MinHeight=115,MaxHeight=240};region.Children.Add(m.Log);region.Children.Add(empty);
+  Action reflect=()=>{
+   copy.IsEnabled=m.Log.Text.Length>0;
+   empty.Visibility=copy.IsEnabled?Visibility.Collapsed:Visibility.Visible;
+  };
+  m.Log.TextChanged+=delegate{reflect();};reflect();
+  top.Children.Add(m.Bar);top.Children.Add(m.Progress);root.Children.Add(region);
  }
  Action<long,long> DiskProgress(Maintenance m){
   var clock=new Stopwatch();

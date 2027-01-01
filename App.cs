@@ -102,10 +102,11 @@ partial class Manager {
         window.Width=Math.Min(window.Width,SystemParameters.WorkArea.Width);window.Height=Math.Min(window.Height,SystemParameters.WorkArea.Height);
         Directory.CreateDirectory(Folder);
         paths.AddRange(library.Visible());
-        Btn("Discover").Content=PortText("重新偵測","Rescan VMs","重新检测");
+        Btn("Discover").Content=PortText("重新偵測","Rescan","重新检测");
         Btn("Discover").ToolTip=PortText("搜尋 VMware、舊版清單與預設資料夾","Find VMware VMs, older lists and default folders","搜索 VMware、旧版列表和默认目录");
         Btn("Discover").Click+=delegate{Detect(true);};
         foreach(var path in paths) AddRow(path);
+        InitMachineSearch();
         InitWait();list.SelectionChanged+=delegate { PickMachine(); };
         Btn("Add").Click+=delegate {
             var dialog=new OpenFileDialog { Filter=Lang.T("VMware 虛擬機 (*.vmx)|*.vmx"), CheckFileExists=true };
@@ -126,6 +127,7 @@ partial class Manager {
             try {library.Change(paths[index],false);}catch(Exception e){Status(e.Message);return;}
             paths.RemoveAt(index);
             list.Items.RemoveAt(index);
+            UpdateMachineCount();
             list.SelectedIndex=paths.Count-1;
         };
         Btn("Start").Click+=delegate { Power("start"); };
@@ -168,11 +170,75 @@ partial class Manager {
     void KeyWarning(string reason){
         Status(PortText("舊密碼未匯入，請檢查路徑長度與寫入權限。","Password import failed. Check path length and permissions.","旧密码未导入，请检查路径长度与写入权限。")+" "+reason);
     }
+    int MatchMachine(bool advance) {
+        string query=Box("MachineFilter").Text.Trim();
+        if(query.Length==0||paths.Count==0)return -1;
+        int start=advance?list.SelectedIndex+1:0;
+        for(int offset=0;offset<paths.Count;offset++){
+            int i=(start+offset)%paths.Count;
+            if(Path.GetFileNameWithoutExtension(paths[i]).IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0)return i;
+        }
+        return -1;
+    }
+    void UpdateMachineCount(){
+        string query=Box("MachineFilter").Text.Trim();
+        bool found=MatchMachine(false)>=0;
+        Btn("FindNext").IsEnabled=found;
+        Text("MachineCount").Text=query.Length>0&&!found?PortText("無符合項目","No match","没有匹配项"):paths.Count.ToString();
+        Text("FilterHint").Visibility=Box("MachineFilter").Text.Length==0?Visibility.Visible:Visibility.Hidden;
+    }
+    void InitMachineSearch(){
+        var field=Box("MachineFilter");
+        string label=PortText("尋找虛擬機","Find VM","查找虚拟机");
+        field.ToolTip=label+"   Ctrl+F";
+        System.Windows.Automation.AutomationProperties.SetName(field,label);
+        string next=PortText("下一筆符合項目","Next match","下一个匹配项");
+        Btn("FindNext").ToolTip=next+"   Enter";
+        System.Windows.Automation.AutomationProperties.SetName(Btn("FindNext"),next);
+        Action jump=()=>{
+            if(busy||installing)return;
+            int index=MatchMachine(true);
+            if(index<0)return;
+            list.SelectedIndex=index;
+            list.ScrollIntoView(list.SelectedItem);
+        };
+        field.TextChanged+=delegate{UpdateMachineCount();};
+        Btn("FindNext").Click+=delegate{jump();};
+        field.KeyDown+=(s,e)=>{
+            if(e.Key==System.Windows.Input.Key.Enter){e.Handled=true;if(!e.IsRepeat)jump();}
+            else if(e.Key==System.Windows.Input.Key.Escape){e.Handled=true;field.Clear();list.Focus();}
+        };
+        var rail=Find<Border>("RailPanel");
+        var shell=(FrameworkElement)window.Content;
+        var tabs=Find<TabControl>("Pages");
+        Action fit=()=>{
+            bool compact=shell.ActualWidth<960;
+            Text("FilterHint").Text=compact?label:label+"   Ctrl+F";
+            rail.Width=compact?184:206;
+            Find<ScrollViewer>("WorkspaceScroll").Margin=compact?new Thickness(10,9,10,7):new Thickness(18,14,18,9);
+            Find<DockPanel>("VmPanel").MinHeight=tabs.SelectedIndex==0?390:600;
+            foreach(var key in new[]{"Start","Pause","Restart","Stop","Suspend","Vnc"}){
+                var button=Btn(key);
+                button.Padding=compact?new Thickness(6,5,6,5):new Thickness(12,7,12,7);
+                button.FontSize=compact?13:15;
+            }
+            tabs.FontSize=compact?13:(Lang.Index==1?13:15);
+            tabs.Margin=new Thickness(0,compact?3:9,0,0);
+            foreach(TabItem t in tabs.Items){
+                t.Padding=compact?new Thickness(5,5,5,5):new Thickness(Lang.Index==1?4:7,9,Lang.Index==1?4:7,9);
+            }
+        };
+        shell.SizeChanged+=delegate{fit();};
+        tabs.SelectionChanged+=(sender,e)=>{if(e.Source==tabs)fit();};
+        fit();
+        UpdateMachineCount();
+    }
     void AddRow(string path) {
         var panel=new StackPanel { ToolTip=path };
-        panel.Children.Add(new TextBlock {Text=Path.GetFileNameWithoutExtension(path),FontSize=17,FontWeight=FontWeights.SemiBold,TextTrimming=TextTrimming.CharacterEllipsis});
-        panel.Children.Add(new TextBlock {Text=Lang.T("正在檢查"),FontSize=13,Margin=new Thickness(0,5,0,0)});
+        panel.Children.Add(new TextBlock {Text=Path.GetFileNameWithoutExtension(path),Foreground=Tone("#F1F7FF","#F1F7FF"),FontSize=16,FontWeight=FontWeights.SemiBold,TextTrimming=TextTrimming.CharacterEllipsis});
+        panel.Children.Add(new TextBlock {Text=Lang.T("正在檢查"),Foreground=Tone("#C0D0E5","#C0D0E5"),FontSize=13,Margin=new Thickness(0,3,0,0)});
         list.Items.Add(panel);
+        UpdateMachineCount();
     }
     void ClearPreview(string hint) {
         Text("PreviewTime").Text=Lang.T("靜態預覽");
@@ -188,6 +254,7 @@ partial class Manager {
         Find<DockPanel>("Actions").IsEnabled=false;
         Btn("Settings").IsEnabled=Btn("Refresh").IsEnabled=false;
         Text("VmName").Text=Lang.T("選擇虛擬機");
+        Text("ScreenName").Text=Lang.T("主控台");
         Text("Location").Text=Text("Specs").Text=Text("State").Text="";
         ClearPreview(Lang.T("按左側 ＋ 匯入現有的 .vmx 檔案"));
         if(list.SelectedIndex<0) return;
@@ -198,8 +265,9 @@ partial class Manager {
             FillHardware();LoadConfig();ResetMaintenance();
             CheckEndpoint();
             Text("VmName").Text=current.Name;
+            Text("ScreenName").Text=current.Name+"    /    "+Lang.T("主控台");
             Text("Location").Text=current.FilePath;
-            Text("Specs").Text=String.Join("     │     ",current.Os,current.Cpu+Lang.T(" 核心"),current.Memory,current.Encrypted?Lang.T("已加密"):Lang.T("未加密"));
+            Text("Specs").Text=String.Join("    ·    ",current.Os,current.Cpu+Lang.T(" 核心"),current.Memory,current.Encrypted?Lang.T("已加密"):Lang.T("未加密"));
             ClearPreview(Lang.T("按「更新畫面」擷取目前畫面。")+(current.Encrypted?Lang.T("\n可在「開機密碼」記住此機密碼。"):""));
             Status(Environment.MachineName+Lang.T("  ·  正在讀取狀態"));
             if(keyProblem!=null)KeyWarning(keyProblem);
@@ -220,12 +288,15 @@ partial class Manager {
     void QueuePoll(){window.Dispatcher.BeginInvoke(new Action(Poll));}
     async void Poll() {
         if(!window.IsLoaded || polling || busy || installing || current==null) return;
+        await ReadInventory(Inventory);
+    }
+    async Task ReadInventory(Func<string> read) {
         polling=true;
+        var selected=current;
         try {
-            var selected=current;
             bool offline=false;
             var inventory=await Task.Run(()=>{
-                var result=VmState.Parse(Inventory());
+                var result=VmState.Parse(read());
                 if(result==null)throw new IOException(Lang.T("無法讀取 VMware 執行清單。"));
                 offline=result.Offline(selected.FilePath);
                 return result;
@@ -238,10 +309,10 @@ partial class Manager {
                 bool frozen=paused.Contains(paths[i]);
                 var state=(TextBlock)((StackPanel)list.Items[i]).Children[1];
                 state.Text=frozen?Lang.T("Ⅱ  已暫停"):active?Lang.T("●  執行中"):Lang.T("○  未執行");
-                state.Foreground=frozen?Tone("#94510C","#FFCE82"):active?Tone("#116E50","#60DEBA"):Tone("#536782","#ACBBD0");
+                state.Foreground=frozen?Tone("#FFCE82","#FFCE82"):active?Tone("#73E4C9","#73E4C9"):Tone("#C0D0E5","#C0D0E5");
                 if(i!=list.SelectedIndex) continue;
                 Text("State").Text=state.Text;
-                Text("State").Foreground=state.Foreground;
+                Text("State").Foreground=frozen?Tone("#94510C","#FFCE82"):active?Tone("#116E50","#60DEBA"):Tone("#536782","#ACBBD0");
                 Find<DockPanel>("Actions").IsEnabled=true;
                 Btn("Start").IsEnabled=!active;
                 Btn("Stop").IsEnabled=Btn("Restart").IsEnabled=Btn("Refresh").IsEnabled=active && !frozen;
@@ -252,14 +323,25 @@ partial class Manager {
                 Btn("Settings").IsEnabled=true;
                 HardwareState(offline);
                 frameActive=active&&!frozen;
-                if(frameActive)RefreshFrame();
+                if(frameActive&&!TestMode)RefreshFrame();
                 if(!active) ClearPreview(Lang.T("虛擬機未執行"));
                 if(Text("Info").Text.Contains(Lang.T("正在讀取狀態"))) Status(Lang.T("主機  ·  ")+Environment.MachineName);
             }
         } catch(Exception e) {
+            if(busy||current==null)return;
+            if(current!=selected){QueuePoll();return;}
+            foreach(StackPanel row in list.Items){
+                var state=(TextBlock)row.Children[1];
+                state.Text=Lang.T("狀態未知");
+                state.Foreground=Tone("#FFCE82","#FFCE82");
+            }
             Find<DockPanel>("Actions").IsEnabled=false;
-            Btn("Settings").IsEnabled=Btn("Refresh").IsEnabled=false;
-            frameActive=false;HardwareState(false);Text("State").Text=Lang.T("狀態未知"); Status(e.Message);
+            Btn("BootVnc").IsEnabled=Btn("Settings").IsEnabled=Btn("Refresh").IsEnabled=false;
+            frameActive=false;frameGeneration++;
+            HardwareState(false);Text("State").Text=Lang.T("狀態未知");
+            Text("State").Foreground=Tone("#94510C","#FFCE82");
+            ClearPreview(Lang.T("狀態未知"));
+            Status(e.Message);
         } finally {polling=false;}
     }
     async void Execute(Func<Machine,Task> action,bool global=false) {

@@ -4,67 +4,74 @@
 
 **Windows 桌面工具，集成 VMware Workstation 的虚拟机操作、网络诊断与端口转发。**
 
-**正式版 · [直接下载 3.3.7 免安装版 · Windows x64 · Vmrun337.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.7/Vmrun337.exe)**
+**正式版 · [直接下载 3.3.8 免安装版 · Windows x64 · Vmrun338.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8/Vmrun338.exe)**
 
-[3.3.7 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.7) · [3.3.6 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.6/Vmrun336.exe?build=6072bc9) · [3.3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.3/Vmrun333.exe) · [3.3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [保留旧版 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
-
-[SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.7/Vmrun337.exe.sha256)
-
-`56c11af7ca90453fc056df7e9e30ababc94a225a51bc4f9a9d366a0737154787`
+[Vmrun338.exe.sha256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8/Vmrun338.exe.sha256) · [GitHub Releases · v3.3.8](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8)
 
 > [!WARNING]
-> **Windows SmartScreen 可能会显示警告。** 本项目目前未采用免费的代码签名方案，3.3.7 版的 `Vmrun337.exe` 未经数字签名。下载或首次运行时，Windows 可能会提示无法识别此应用。
+> **Windows SmartScreen 可能会显示警告。** `Vmrun338.exe` 未经数字签名，Windows 可能会将它列为无法识别的应用。
 >
-> 运行前，请在下载目录中打开 PowerShell，执行 `Get-FileHash .\Vmrun337.exe -Algorithm SHA256`，并与 [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.7) 公布的 SHA-256 进行比对。如果不一致，请勿运行。
+> 手动下载后，请在下载目录中打开 PowerShell，执行 `Get-FileHash .\Vmrun338.exe -Algorithm SHA256`，并与上方 `Vmrun338.exe.sha256` 的第一列进行比对。如果不一致，请勿运行。
 
 请先安装 VMware Workstation，下载后直接运行 EXE，无需解压或安装管理工具。
 
-## 3.3.8 Beta 5 · 测试版
+## 升级到 3.3.8 正式版
 
-[Vmrun338-beta.5.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.5/Vmrun338-beta.5.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.5/Vmrun338-beta.5.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.5)
+**从 3.3.7 或 3.3.8 Beta 5 升级**　保存编辑中的内容，关闭其他管理窗口。点击右下角的“检查更新”，确认显示 **3.3.8** 且没有 Beta 字样，再点击“一键更新”。相同版本号优先选择正式版，无需勾选 Beta 更新。
 
-**Beta 5 是一键更新验证版**，沿用 Beta 4 的更新流程，没有新增功能。从 Beta 4 一键升级到 Beta 5 后，打开“检查更新”→“更新记录”，可查看版本检查、下载、验证、自检、替换可执行文件和启动新版的记录。只有遇到临时网络错误时，检查或下载才会自动重试，最多一次。
+程序会下载并验证新版，完成自检后只重启管理工具，虚拟机继续运行。一键更新沿用原文件名，请通过窗口标题确认版本。如果使用 3.3.6 或更早版本，请手动下载页首的 `Vmrun338.exe`。
 
-3.3.7 只接收正式版。首次试用 Beta 请手动下载，核对 SHA-256 后使用原 Windows 账户运行。两个版本的 EXE 均未签名。
+请使用原 Windows 账户并保持 VMX 路径不变，将 EXE 放在可写入的文件夹中。升级会保留虚拟机列表、DPAPI 加密密码、预览间隔、VNC、外观和更新偏好。一键更新会将原可执行文件备份为 `.previous`。
 
-**接收 Beta 版更新** 默认不勾选。打开右下角的「检查更新」，勾选后，手动检查和后台自动检查都会包含 Beta。程序会记住选择，仍需点击「一键更新」才会安装。
+默认在启动时和每隔 24 小时检查正式版。如果曾勾选“接收 Beta 版更新”，升级后仍会收到后续 Beta 通知。若只想接收正式版，可在“检查更新”中取消勾选，已安装的版本不会降级。
 
-相同版本号优先选择正式版。取消勾选不会降级，也不会移除已安装的 Beta。
+## 3.3.8 更新重点
 
-### Beta 4 的更新
-
-[Vmrun338-beta.4.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.4)
-
+- **新版布局**　深蓝色侧栏集中显示虚拟机列表、运行状态和常用工具。右侧工作区可切换浅色或深色主题。
+- **快速查找虚拟机**　按 **Ctrl+F**，输入部分 VMX 文件名。输入时保留完整列表和当前选中项。按 **Enter** 跳到下一个匹配的虚拟机，按 **Esc** 清除搜索并返回列表。
 - **检查与下载**　打开更新窗口时，如果后台正在查询同一更新通道，窗口会复用这次查询。点击窗口内的“检查更新”可重新查询。遇到临时网络错误时，查询或下载最多自动重试一次。
 - **安装与故障排查**　更新前如果预览、状态查询或检测仍在运行，最多等待 20 秒。新版自检最多等待 60 秒。若更新失败，请记下窗口中显示的失败阶段、错误代码和记录编号。
-
-#### 查看更新记录
-
-点击右下角的“检查更新”→“更新记录”，可查看最近 8 份记录。有新版时，右下角的按钮会显示“一键更新”和版本号。
-
-记录保存在 `%LOCALAPPDATA%\VmrunManager\UpdateLogs`，保留最近 32 份，每份上限 64 KiB。内容包括时间、版本、更新阶段、耗时、重试次数和错误代码。程序不会自动上传记录，也不会记录密码、私人文件路径或完整下载网址。反馈问题时，请先检查内容，再分享相关片段。
-
-**从旧版一键升级到 Beta 4** 时，程序会在 Beta 4 启动自检后开始记录。旧版执行的查询、下载和验证不会补记。如果这些步骤失败，可能没有本次升级的记录。
-
-### Beta 3 的更新
-
-[Vmrun338-beta.3.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.3)
-
 - **一键更新**　只安装对话框显示的版本。将鼠标移到版本提示上可查看 SHA-256。即使后台检查发现其他版本，也不会改变本次选择。
 - **失败恢复**　新版在就绪前退出，或启动超过 30 秒仍未就绪时，更新程序会尝试关闭本次启动的管理工具，核对旧文件的 SHA-256 后恢复。若文件被锁定或验证失败，请根据提示核对 EXE 和 `.previous`，只使用与旧版哈希值一致的文件。无需关闭虚拟机。
 - **虚拟机状态**　运行列表不完整，或文件夹内仍有锁定、挂起记录时，会阻止需要关机的更改。读取运行列表超时后，仍可从本地记录检测虚拟机。
 - **网络与文件**　修改或删除 VMware NAT 转发规则前会重新核对所选网络和规则。打开「文件」时才在后台加载本地文件夹，客户机文件名会保留首尾空格。小窗口可滚动查看工作区。
 - **磁盘与备份**　复制和验证时会显示进度及预计剩余时间，可点击「取消磁盘任务」。未完成的 `.partial` 文件夹可能仍占用空间，请勿使用其中的文件。加密或 vTPM 虚拟机会注明仅验证压缩包。
 
-下方截图沿用以前的版本，按钮和布局可能略有不同。
+### 查看更新记录
 
-## 3.3.7 · 正式版 · 自动检查与一键更新
+点击右下角的“检查更新”→“更新记录”，可查看最近 8 份记录。有新版时，右下角的按钮会显示“一键更新”和版本号。
 
-从旧版升级到正式版时，请下载页首的 `Vmrun337.exe`。从 3.3.7 开始，程序会在启动时和每隔 24 小时向 GitHub 查询最新正式版。点击右下角「检查更新」可手动查询或关闭自动检查。
+记录保存在 `%LOCALAPPDATA%\VmrunManager\UpdateLogs`，保留最近 32 份，每份上限 64 KiB。内容包括时间、版本、更新阶段、耗时、重试次数和错误代码。程序不会自动上传记录，也不会记录密码、私人文件路径或完整下载网址。反馈问题时，请先检查内容，再分享相关片段。
 
-有新版时，请先保存编辑中的内容并关闭其他管理窗口，再点击「一键更新」。程序从本项目下载 EXE，核对 GitHub 提供的 SHA-256、程序集名称和版本，并执行自检。更新只重启管理工具，虚拟机继续运行。
+**从 Beta 5 一键升级** 可查看版本检查、下载、验证、自检、替换和启动的记录。**从 3.3.7 一键升级** 则从 3.3.8 开始自检时才有记录。如果在旧版检查或下载时失败，可能没有本次升级的记录。
 
-请使用同一 Windows 账户并保持 VMX 路径不变。更新保留列表、DPAPI 加密密码、预览间隔、VNC 和外观设置。请将 EXE 放在可写入的文件夹中。原文件保留为 `.previous`。若新版在就绪前退出，更新程序会尝试恢复旧版。
+## 历史版本与下载
+
+### 3.3.7 · 上一个正式版
+
+[Vmrun337.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.7/Vmrun337.exe) · [Vmrun337.exe.sha256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.7/Vmrun337.exe.sha256) · [GitHub Releases · v3.3.7](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.7)
+
+SHA-256 · `Vmrun337.exe` · `56c11af7ca90453fc056df7e9e30ababc94a225a51bc4f9a9d366a0737154787`
+
+3.3.7 开始支持自动检查与一键更新，只接收正式版。
+
+**更早版本** · [3.3.6 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.6/Vmrun336.exe?build=6072bc9) · [3.3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.3/Vmrun333.exe) · [3.3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [保留旧版 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
+
+### 3.3.8 Beta 测试历程
+
+**Beta 5** · 验证从 Beta 4 一键升级时，各阶段的记录能否串联。
+
+[Vmrun338-beta.5.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.5/Vmrun338-beta.5.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.5/Vmrun338-beta.5.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.5)
+
+**Beta 4** · 加入本地更新记录和临时网络错误重试。从更早版本升级到 Beta 4 时，记录从新版自检才开始。
+
+[Vmrun338-beta.4.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.4)
+
+**Beta 3** · 改进更新失败恢复、虚拟机状态检查、网络与文件操作及磁盘备份。
+
+[Vmrun338-beta.3.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.3)
+
+下方截图使用示例数据，未连接实际虚拟机。
 
 ## 3.3.6 · 直连桌面与开机控制台
 
@@ -82,7 +89,7 @@
 
 **3.3.6 修正｜加密虚拟机自动预览**　在「开机密码」中记住该虚拟机的解密密码。切换到运行中的虚拟机及定时刷新时，管理工具会通过 Windows DPAPI 读取当前用户为该虚拟机保存的密码。没有可用密码时，后台预览会跳过本次抓图，不弹出密码窗口。未加密的虚拟机不会读取密码。
 
-![右上角的 UltraVNC 和右下角的开机控制台](docs/images/console-2.png)
+![Windows Lab 控制台的预览区、UltraVNC 连接和开机控制台按钮](docs/images/console-2.png)
 
 截图使用示例虚拟机和文档示例地址，请替换为自己的设置。实际通过 Tailscale 直连，将 1 MiB 随机文件上传到客户机桌面，再下载到空文件夹，两份文件的 SHA-256 相同。
 
@@ -109,7 +116,7 @@
 - **已关机的虚拟机**　读取当前 Windows 用户的 VMware `inventory.vmls` 和 `preferences.ini` 最近使用记录，同时检查「文档」下的 `Virtual Machines` 和 `My Virtual Machines` 及其下一级目录。
 - **旧版升级**　合并 `%LOCALAPPDATA%\*-VMwareManager\machines.txt` 中仍然存在的本地 VMX 路径。原列表保持不变。修改现有列表前会备份为 `machines.txt.bak`。
 
-自动检测按完整路径去重，不扫描整个硬盘或网络共享。暂时离线的项目会保留。手动移除的项目不会自动加回。自定义路径或重新添加时，按 **Ctrl+O** 选择 VMX。下方功能截图来自 3.3。
+自动检测按完整路径去重，不扫描整个硬盘或网络共享。暂时离线的项目会保留。手动移除的项目不会自动加回。自定义路径或重新添加时，按 **Ctrl+O** 选择 VMX。
 
 ## 已经有了 Workstation 和 vmrun，为什么还要做这个工具？
 
@@ -132,7 +139,7 @@
 
 选中磁盘后，点击「空间分析」对比虚拟容量与 VMDK 文件大小。下图的示例磁盘容量为 64 MiB，动态分配的文件目前仅占 0.06 MiB。**压缩磁盘**可以回收符合条件的空间。**扩容**会增加虚拟容量，之后还需要在客户机内扩展分区。
 
-![示例磁盘的空间分析、扩容和格式转换选项](docs/images/disks-2.png)
+![磁盘管理页面的磁盘选择、空间分析、扩容和格式转换按钮](docs/images/disks-2.png)
 
 可以检查磁盘链、整理碎片或尝试修复副本。转换格式时可以选择单文件或拆分文件，以及动态分配或预分配。转换后生成 `converted.vmdk`，不会自动修改 VMX 的挂载设置。
 
@@ -145,7 +152,7 @@
 | 减少磁盘占用 | **一键瘦身**对副本中的动态磁盘整理碎片并压缩，再检查磁盘链。实际回收量取决于磁盘内容。 |
 | 备份或迁移虚拟机 | **一键备份**和**一键迁移**都会创建并测试 7z 压缩包。迁移采用更高的压缩等级，外部 ISO 和主机网络设置需要单独处理。 |
 
-![一键检查显示示例虚拟机已关机、没有快照、NAT 网卡未连接](docs/images/quick-2.png)
+![一键工具页面的健康检查、网络诊断、磁盘优化、备份和迁移按钮](docs/images/quick-2.png)
 
 > [!IMPORTANT]
 > 磁盘维护和备份前请正常关机，并在源目录之外选择本地目标目录。工具会复制整个目录，逐个文件核对 SHA-256，保留原件和工作副本。请为副本和输出文件预留空间，并检查目录中是否包含私人文件。
@@ -180,7 +187,7 @@
 - **网卡热切换**　在支持的环境中，可切换 NAT、桥接和仅主机模式。切换会短暂断线，请先保留其他管理通道。
 - **客体操作**　发送文件、管理共享文件夹、列出进程与运行程序。部分操作需要 VMware Tools 和客体账号和密码。
 - **VNC 与密码**　可启动 UltraVNC Viewer 连至本机环回地址。可选择用目前 Windows 用户的 DPAPI 记住虚拟机解密密码。客体登录密码另行输入。
-- **操作习惯**　默认繁体中文，另有英文、简体中文与深浅色。按 **F1** 搜索 22 组快捷键，**Alt+1 至 Alt+0** 切换前十个选项卡。
+- **操作习惯**　默认繁体中文，另有英文、简体中文与深浅色。按 **F1** 搜索 23 组快捷键，**Alt+1 至 Alt+0** 切换前十个选项卡。
 
 ## 从源代码运行
 
@@ -189,8 +196,8 @@
 ```powershell
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
-.\Build.ps1 -BetaNumber 5
-.\Vmrun338-beta.5.exe
+.\Build.ps1 -Stable
+.\Vmrun338.exe
 ```
 
 构建默认使用隔离的测试数据，包括磁盘安全检查。如需用 VMware 磁盘工具和 7-Zip 测试临时磁盘，请先在同一 PowerShell 窗口设置 `$env:VMRUN_DISK_TESTS='1'` 再构建。这些测试无法确认实际虚拟机、网络或防火墙的行为。

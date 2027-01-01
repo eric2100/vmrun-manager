@@ -72,6 +72,16 @@ partial class Manager {
    int result=1;
    try{
     var screen=manager.window;
+    while(manager.polling)await System.Threading.Tasks.Task.Delay(10);
+    await manager.ReadInventory(()=>"Total running VMs: 1\n"+manager.paths[0]);
+    if(!manager.Btn("Stop").IsEnabled)throw new Exception("Running VM state unavailable");
+    await manager.ReadInventory(()=>"Total running VMs: 1");
+    foreach(StackPanel row in manager.list.Items)
+     if(((TextBlock)row.Children[1]).Text!=Lang.T("狀態未知"))throw new Exception("Stale VM state after an incomplete inventory");
+    if(manager.Btn("BootVnc").IsEnabled||manager.Btn("Start").IsEnabled||manager.Btn("Stop").IsEnabled)
+     throw new Exception("Unsafe actions after an incomplete inventory");
+    await manager.ReadInventory(()=>"Total running VMs: 0");
+    if(!manager.Btn("Start").IsEnabled||manager.Btn("Stop").IsEnabled)throw new Exception("VM state did not recover");
     foreach(var code in new[]{1,2,0}){
      ((ComboBox)screen.FindName("Language")).SelectedIndex=code;
      await System.Threading.Tasks.Task.Delay(150);
@@ -155,6 +165,29 @@ partial class Manager {
   for(int i=0;i<3;i++)foreach(bool dark in new[]{false,true}){
    Lang.Index=i;Lang.Dark=dark;
    var manager=new Manager();manager.SelectVm();
+   var search=manager.window.FindName("MachineFilter") as TextBox;
+   var jump=manager.window.FindName("FindNext") as Button;
+   if(search==null||jump==null)throw new Exception("Machine quick search is unavailable");
+   manager.list.SelectedIndex=0;
+   search.Text="  lAb2  ";
+   if(!jump.IsEnabled||manager.list.SelectedIndex!=0)throw new Exception("Typing must not switch the active machine");
+   jump.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   if(manager.list.SelectedIndex!=1)throw new Exception("Find must select the matching machine");
+   search.Text="missing";
+   if(jump.IsEnabled||manager.list.SelectedIndex!=1)throw new Exception("Unavailable VM must not change selection");
+   search.Text="lab";
+   jump.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   if(manager.list.SelectedIndex!=0||manager.list.Items.Count!=2)throw new Exception("VM search must wrap and preserve the full library");
+   search.Clear();
+   foreach(var job in new[]{manager.quick,manager.disks}){
+    var parent=(DockPanel)((ScrollViewer)((TabItem)manager.Find<TabControl>("Pages").Items[job==manager.quick?11:10]).Content).Content;
+    var buttons=parent.Children.OfType<WrapPanel>().Single().Children.OfType<Button>().ToArray();
+    if(buttons.Any(b=>b.IsEnabled))throw new Exception("Empty output actions must be disabled");
+    job.Write("test");
+    if(!buttons[1].IsEnabled||buttons[0].IsEnabled)throw new Exception("Report availability");
+    job.Reset();
+    if(buttons.Any(b=>b.IsEnabled))throw new Exception("Stale report after reset");
+   }
    if(!manager.localList.AllowDrop||!manager.remoteList.AllowDrop||manager.Btn("DirectVnc").Content==null)throw new Exception("transfer controls");
    manager.DirectViewer(true);
    if(manager.checkForms()!=47||manager.Find<TabControl>("Pages").Items.Count!=12)throw new Exception("forms");
@@ -170,6 +203,12 @@ partial class Manager {
      tab.IsSelected=true;
      if(tab.Content==manager.Find<Grid>("Networks"))manager.networkTabs.SelectedIndex=1;
      v.Measure(new Size(width,height));v.Arrange(new Rect(0,0,width,height));v.UpdateLayout();
+     if(tab==manager.Find<TabControl>("Pages").Items[0]){
+      var frame=manager.Find<CheckBox>("AutoFrame");
+      if(frame.ActualHeight<12||frame.TranslatePoint(new Point(0,frame.ActualHeight),v).Y>height-55)
+       throw new Exception("Console controls require scrolling at "+width+"x"+height);
+      if(manager.Find<Grid>("PreviewArea").ActualHeight<74)throw new Exception("Preview too short at "+width);
+     }
      foreach(string id in new[]{"Networks","Files","Shared","Processes","Snapshots","Devices","Tools"}){
       if(tab.Content!=manager.Find<Grid>(id))continue;
       var area=manager.pages[id].body;

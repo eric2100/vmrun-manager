@@ -4,67 +4,74 @@
 
 **Windows 桌面工具，整合 VMware Workstation 的虛擬機操作、網路診斷與連接埠轉送。**
 
-**正式版 · [直接下載 3.3.7 免安裝版 · Windows x64 · Vmrun337.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.7/Vmrun337.exe)**
+**正式版 · [直接下載 3.3.8 免安裝版 · Windows x64 · Vmrun338.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8/Vmrun338.exe)**
 
-[3.3.7 · SHA-256](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.7) · [3.3.6 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.6/Vmrun336.exe?build=6072bc9) · [3.3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.3/Vmrun333.exe) · [3.3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [保留舊版 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
-
-[SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.7/Vmrun337.exe.sha256)
-
-`56c11af7ca90453fc056df7e9e30ababc94a225a51bc4f9a9d366a0737154787`
+[Vmrun338.exe.sha256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8/Vmrun338.exe.sha256) · [GitHub Releases · v3.3.8](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8)
 
 > [!WARNING]
-> **Windows SmartScreen 可能顯示警告。** 本專案目前未採用免費的程式碼簽章方案，3.3.7 版的 `Vmrun337.exe` 未經數位簽章。下載或首次執行時，Windows 可能提示無法辨識此應用程式。
+> **Windows SmartScreen 可能顯示警告。** `Vmrun338.exe` 未經數位簽章，Windows 可能會將它列為無法辨識的應用程式。
 >
-> 執行前，請在下載資料夾開啟 PowerShell，執行 `Get-FileHash .\Vmrun337.exe -Algorithm SHA256`，並與 [GitHub Releases](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.7) 公布的 SHA-256 比對。若不一致，請勿執行。
+> 手動下載後，請在下載資料夾開啟 PowerShell，執行 `Get-FileHash .\Vmrun338.exe -Algorithm SHA256`，並與上方 `Vmrun338.exe.sha256` 的第一欄比對。若不一致，請勿執行。
 
 請先安裝 VMware Workstation。下載後直接執行 EXE，免解壓縮、免安裝管理工具。
 
-## 3.3.8 Beta 5 · 測試版
+## 升級至 3.3.8 正式版
 
-[Vmrun338-beta.5.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.5/Vmrun338-beta.5.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.5/Vmrun338-beta.5.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.5)
+**從 3.3.7 或 3.3.8 Beta 5 升級**　儲存編輯中的內容，關閉其他管理視窗。按右下角「檢查更新」，確認顯示 **3.3.8** 且沒有 Beta 字樣，再按「一鍵更新」。同一版號優先採用正式版，無需勾選 Beta 更新。
 
-**Beta 5 是一鍵更新驗證版**，沿用 Beta 4 的更新流程，沒有新增功能。從 Beta 4 一鍵升級到 Beta 5 後，開啟「檢查更新」→「更新紀錄」，可查看檢查版本、下載、驗證、自測、替換執行檔與啟動新版的紀錄。只有遇到暫時性網路錯誤時，檢查或下載才會自動重試，最多一次。
+程式會下載並驗證新版，執行自測後只重啟管理工具，虛擬機繼續執行。一鍵更新沿用原檔名，請從視窗標題確認版本。若使用 3.3.6 或更舊版本，請手動下載頁首的 `Vmrun338.exe`。
 
-3.3.7 只接收正式版。首次試用 Beta，請手動下載，確認 SHA-256 後在同一 Windows 帳號下執行。兩版 EXE 均未簽章。
+請沿用同一個 Windows 帳號和 VMX 路徑，並將 EXE 放在可寫入的資料夾。升級會保留虛擬機清單、DPAPI 加密密碼、預覽間隔、VNC、外觀與更新偏好。一鍵更新會將原執行檔備份為 `.previous`。
 
-**接收 Beta 版更新** 預設不勾選。開啟右下角「檢查更新」，勾選後，手動檢查與背景自動檢查都會包含 Beta。程式會記住選擇，但仍需按「一鍵更新」才會安裝。
+預設在啟動時及每隔 24 小時檢查正式版。若曾勾選「接收 Beta 版更新」，升級後仍會收到後續 Beta 通知。只想接收正式版時，可在「檢查更新」取消勾選，已安裝的版本不會降級。
 
-同一版號優先採用正式版。取消勾選不會降級，也不會移除已安裝的 Beta。
+## 3.3.8 更新重點
 
-### Beta 4 的更新
-
-[Vmrun338-beta.4.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.4)
-
+- **新版面**　深藍色側欄集中顯示虛擬機清單、執行狀態和常用工具。右側工作區可切換淺色或深色主題。
+- **快速找虛擬機**　按 **Ctrl+F**，輸入部分 VMX 檔名。輸入時會保留完整清單和目前選取項目。按 **Enter** 跳到下一筆符合的虛擬機，按 **Esc** 清除搜尋並回到清單。
 - **檢查與下載**　開啟更新視窗時，若背景正在查詢同一個更新頻道，視窗會沿用這次查詢。按視窗內的「檢查更新」可重新查詢。遇到暫時性網路錯誤時，查詢或下載最多自動重試一次。
 - **安裝與故障排查**　更新前若預覽、狀態查詢或偵測仍在執行，最多等候 20 秒。新版自測最多等候 60 秒。若更新失敗，請記下畫面上的失敗階段、錯誤碼與紀錄編號。
-
-#### 查看更新紀錄
-
-按右下角的「檢查更新」→「更新紀錄」，可查看最近 8 份紀錄。有新版時，右下角的按鈕會顯示「一鍵更新」及版本號。
-
-紀錄存放在 `%LOCALAPPDATA%\VmrunManager\UpdateLogs`，保留最近 32 份，每份上限 64 KiB。內容包含時間、版本、更新階段、耗時、重試次數及錯誤碼。程式不會自動上傳紀錄，也不會記錄密碼、私人檔案路徑或完整下載網址。回報問題時，請先檢查內容，再分享相關片段。
-
-**從舊版一鍵升級到 Beta 4** 時，紀錄從 Beta 4 開始自測才產生。舊版執行的查詢、下載及驗證不會補登。若這些步驟失敗，可能沒有這次升級的紀錄。
-
-### Beta 3 的更新
-
-[Vmrun338-beta.3.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.3)
-
 - **一鍵更新**　只安裝對話框顯示的版本。將滑鼠移到版本提示上可查看 SHA-256。背景檢查即使找到其他版本，也不會改變這次選擇。
 - **失敗回復**　新版在就緒前退出，或啟動超過 30 秒仍未就緒時，更新器會嘗試關閉這次啟動的管理工具，核對舊檔 SHA-256 後回復。若檔案被鎖定或驗證失敗，請依提示比對 EXE 和 `.previous`，只使用與舊版雜湊相符的檔案。無需關閉虛擬機。
 - **虛擬機狀態**　執行清單不完整或資料夾仍有鎖定、掛起紀錄時，會阻擋需要關機的變更。讀取執行清單逾時，仍可從本機紀錄偵測虛擬機。
 - **網路與檔案**　修改或刪除 VMware NAT 轉送規則前會重新核對所選網路及規則。開啟「檔案」時才在背景載入本機資料夾，客體檔名會保留前後空白。小視窗可捲動工作區。
 - **磁碟與備份**　複製和驗證時會顯示進度與預估剩餘時間，可按「取消磁碟作業」。未完成的 `.partial` 資料夾可能仍占用空間，請勿使用其中的檔案。加密或 vTPM 虛擬機會註明僅驗證封存檔。
 
-下方截圖沿用先前版本，按鈕和版面可能略有不同。
+### 查看更新紀錄
 
-## 3.3.7 · 正式版 · 自動檢查與一鍵更新
+按右下角的「檢查更新」→「更新紀錄」，可查看最近 8 份紀錄。有新版時，右下角的按鈕會顯示「一鍵更新」及版本號。
 
-從舊版升級至正式版時，請下載頁首的 `Vmrun337.exe`。從 3.3.7 開始，開啟程式時和每隔 24 小時會向 GitHub 查詢最新正式版。按右下角「檢查更新」可手動查詢或取消自動檢查。
+紀錄存放在 `%LOCALAPPDATA%\VmrunManager\UpdateLogs`，保留最近 32 份，每份上限 64 KiB。內容包含時間、版本、更新階段、耗時、重試次數及錯誤碼。程式不會自動上傳紀錄，也不會記錄密碼、私人檔案路徑或完整下載網址。回報問題時，請先檢查內容，再分享相關片段。
 
-有新版時，先儲存編輯中的內容、關閉其他管理視窗，再按「一鍵更新」。程式會從本專案下載 EXE，核對 GitHub 提供的 SHA-256、組件版本與名稱，並執行自測。更新只重啟管理工具，虛擬機繼續執行。
+**從 Beta 5 一鍵升級** 可查看檢查版本、下載、驗證、自測、替換與啟動的紀錄。**從 3.3.7 一鍵升級** 則從 3.3.8 開始自測時才有紀錄。若在舊版檢查或下載時失敗，可能沒有這次升級的紀錄。
 
-請使用同一個 Windows 帳號並保持 VMX 路徑不變。更新保留清單、DPAPI 加密密碼、預覽間隔、VNC 和外觀設定。請將 EXE 放在可寫入的資料夾。原檔保留為 `.previous`，若新版在就緒前退出，更新器會嘗試回復。
+## 歷史版本與下載
+
+### 3.3.7 · 前一個正式版
+
+[Vmrun337.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.7/Vmrun337.exe) · [Vmrun337.exe.sha256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.7/Vmrun337.exe.sha256) · [GitHub Releases · v3.3.7](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.7)
+
+SHA-256 · `Vmrun337.exe` · `56c11af7ca90453fc056df7e9e30ababc94a225a51bc4f9a9d366a0737154787`
+
+3.3.7 開始支援自動檢查與一鍵更新，只接收正式版。
+
+**更早版本** · [3.3.6 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.6/Vmrun336.exe?build=6072bc9) · [3.3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.3/Vmrun333.exe) · [3.3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.2/Vmrun332.exe) · [3.3.1 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.1/Vmrun331.exe) · [3.3 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.0/Vmrun33.exe) · [保留舊版 3.2 · EXE](https://github.com/eric2100/vmrun-manager/releases/download/v3.2.0/Vmrun32.exe)
+
+### 3.3.8 Beta 測試歷程
+
+**Beta 5** · 驗證從 Beta 4 一鍵升級時，各階段的紀錄能否串連。
+
+[Vmrun338-beta.5.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.5/Vmrun338-beta.5.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.5/Vmrun338-beta.5.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.5)
+
+**Beta 4** · 加入本機更新紀錄與暫時性網路錯誤重試。從更早版本升級到 Beta 4 時，紀錄從新版自測才開始。
+
+[Vmrun338-beta.4.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.4/Vmrun338-beta.4.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.4)
+
+**Beta 3** · 改良更新失敗回復、虛擬機狀態檢查、網路與檔案操作及磁碟備份。
+
+[Vmrun338-beta.3.exe](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe) · [SHA-256](https://github.com/eric2100/vmrun-manager/releases/download/v3.3.8-beta.3/Vmrun338-beta.3.exe.sha256) · [GitHub Pre-release](https://github.com/eric2100/vmrun-manager/releases/tag/v3.3.8-beta.3)
+
+下方畫面使用示範資料，未連線至實際虛擬機。
 
 ## 3.3.6 · 直接連進桌面，也能看開機畫面
 
@@ -82,7 +89,7 @@
 
 **3.3.6 修正｜加密虛擬機自動預覽**　先在「開機密碼」記住該台虛擬機的解密密碼。切換到執行中的虛擬機及定時更新時，管理工具會透過 Windows DPAPI 讀取目前使用者為該台 VM 儲存的密碼。沒有可用的密碼時，背景預覽會略過擷取，不會跳出密碼視窗。未加密的 VM 不讀取密碼。
 
-![主控台右上方的 UltraVNC 和右下方的開機主控台](docs/images/console-0.png)
+![Windows Lab 主控台的預覽區、UltraVNC 連線及開機主控台按鈕](docs/images/console-0.png)
 
 截圖使用示範虛擬機及文件範例位址，請換成自己的設定。實測透過 Tailscale 直連，將 1 MiB 隨機檔案傳至客體桌面，再下載到空資料夾，兩份檔案的 SHA-256 相同。
 
@@ -109,7 +116,7 @@
 - **已關機**　讀取目前 Windows 使用者的 VMware `inventory.vmls` 與 `preferences.ini` 最近使用紀錄，也檢查「文件」下的 `Virtual Machines` 和 `My Virtual Machines` 及其下一層資料夾。
 - **舊版升級**　合併 `%LOCALAPPDATA%\*-VMwareManager\machines.txt` 內仍存在的本機 VMX 路徑。原清單保持不變。更新現有清單前會留下 `machines.txt.bak`。
 
-自動偵測以完整路徑去重，不掃描整顆硬碟或網路分享。清單內暫時離線的項目會保留。從清單移除的項目不會自動加回。自訂位置或要重新加入時，按 **Ctrl+O** 選擇 VMX。下方功能截圖取自 3.3。
+自動偵測以完整路徑去重，不掃描整顆硬碟或網路分享。清單內暫時離線的項目會保留。從清單移除的項目不會自動加回。自訂位置或要重新加入時，按 **Ctrl+O** 選擇 VMX。
 
 ## 有了 Workstation 和 vmrun，為什麼還要做這套工具？
 
@@ -132,7 +139,7 @@
 
 先選磁碟，按「空間分析」比較虛擬容量和 VMDK 檔案大小。下圖的示範磁碟容量是 64 MiB，動態配置的檔案目前只占 0.06 MiB。**壓縮**可回收符合條件的空間，**擴充**則增加虛擬容量，之後仍須在客體內延伸分割區。
 
-![示範磁碟的空間分析、擴充和轉檔選項](docs/images/disks-0.png)
+![磁碟管理頁面的磁碟選單、空間分析、擴充與轉檔按鈕](docs/images/disks-0.png)
 
 可檢查磁碟鏈、重組或嘗試修復副本，也可轉成單檔或分割檔，搭配動態或預先配置。轉檔產生 `converted.vmdk`，不會自動改寫 VMX 的掛載設定。
 
@@ -145,7 +152,7 @@
 | 減少磁碟檔案大小 | **一鍵瘦身**重組並壓縮副本內的動態磁碟，再檢查磁碟鏈。實際回收量依資料而定。 |
 | 留存或搬移虛擬機 | **一鍵備份**和**一鍵搬家**都會建立並測試 7z 封存檔。搬家使用更高壓縮等級，外部 ISO 和主機網路設定需另行處理。 |
 
-![一鍵健檢顯示示範機已關機、沒有快照、NAT 網卡未連線](docs/images/quick-0.png)
+![一鍵工具頁面的健檢、網路診斷、磁碟瘦身、備份與搬家按鈕](docs/images/quick-0.png)
 
 > [!IMPORTANT]
 > 磁碟維護與封存前請正常關機，並在來源資料夾外選擇本機目的地。工具會複製整個資料夾並逐檔比對 SHA-256，保留來源及工作副本。請預留副本和輸出檔的空間，並檢查資料夾是否含私人檔案。
@@ -180,7 +187,7 @@
 - **網卡熱切換**　在支援的環境中，可切換 NAT、橋接和僅主機模式。切換會短暫斷線，請先保留其他管理管道。
 - **客體操作**　傳送檔案、管理共用資料夾、列出程序與執行程式。部分操作需要 VMware Tools 和客體帳密。
 - **VNC 與密碼**　可啟動 UltraVNC Viewer 連至本機回送位址。可選擇用目前 Windows 使用者的 DPAPI 記住虛擬機解密密碼。客體登入密碼另行輸入。
-- **操作習慣**　預設繁體中文，另有英文、簡體中文與深淺色。按 **F1** 搜尋 22 組熱鍵，**Alt+1 至 Alt+0** 切換前十個分頁。
+- **操作習慣**　預設繁體中文，另有英文、簡體中文與深淺色。按 **F1** 搜尋 23 組熱鍵，**Alt+1 至 Alt+0** 切換前十個分頁。
 
 ## 從原始碼執行
 
@@ -189,8 +196,8 @@
 ```powershell
 git clone https://github.com/eric2100/vmrun-manager.git
 cd vmrun-manager
-.\Build.ps1 -BetaNumber 5
-.\Vmrun338-beta.5.exe
+.\Build.ps1 -Stable
+.\Vmrun338.exe
 ```
 
 建置預設使用隔離的測試資料，包含磁碟安全檢查。若要用 VMware 磁碟工具和 7-Zip 測試暫存磁碟，請先在同一個 PowerShell 視窗設定 `$env:VMRUN_DISK_TESTS='1'` 再建置。這些測試無法確認實際虛擬機、網路或防火牆的行為。
